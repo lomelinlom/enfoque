@@ -5425,6 +5425,7 @@ window.App = window.App || {};
   A.act('mini-toggle', () => T.toggle());
 
   /* ---------- Renderizado ---------- */
+  let enterTimer = 0;
   function doRender() {
     renderQueued = false;
     const r = route(); const view = A.views[r.view]; const main = $('#view');
@@ -5437,6 +5438,7 @@ window.App = window.App || {};
     if (changed) {
       current = r.path; window.scrollTo(0, 0);
       main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
+      clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove('enter'), 340);
       document.querySelectorAll('[data-route]').forEach((a) => { const on = a.dataset.route === (r.path === 'historial' ? 'estadisticas' : r.path); a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
       $('#topbar-title').textContent = view.title;
     } else window.scrollTo(0, y);

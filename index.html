@@ -1145,6 +1145,14 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 .dial-meta:empty { display: none; }
 .dial-meta .dial-tag, .dial-meta .dial-subj { margin-top: 0; min-width: 0; flex: 0 1 auto; }
 .dial-meta .dial-tag { flex-shrink: 0; max-width: 45%; }
+/* Tarea o materia: debajo del reloj, fuera del círculo */
+.focus-on { display: flex; align-items: center; justify-content: center; gap: 7px; max-width: min(340px, 90%); margin: 2px auto 0; font-size: 14px; font-weight: 600; color: var(--text-2, var(--text)); }
+.focus-on svg { color: var(--muted); flex-shrink: 0; }
+.focus-on-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.focus-on-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dial-inner .dial-tag { max-width: 100%; }
+.focus-on { margin-top: -26px; margin-bottom: 4px; position: relative; }
+body.zen .focus-on { margin-top: -30px; }
 </style>
 </head>
 <body>
@@ -3856,10 +3864,10 @@ window.App = window.App || {};
                 <span class="dial-state">${stateLabel}</span>
                 <span class="clock clock-roll" data-t="clock" data-v="${T.clockText()}" role="timer" aria-label="${T.clockText()}">${A.clockHTML(T.clockText())}</span>
                 <span class="dial-sub">${sub}</span>
-                <span class="dial-meta">${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
-                ${studying && st.mode === 'work' ?`<span class="dial-subj" style="--c:${studying.color}">${U.esc(studying.name)}</span>` : task && st.mode === 'work' ? `<span class="dial-subj">${U.esc(task.title)}</span>` : ''}</span>
+                ${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
               </div>
             </div>
+            ${studying && st.mode === 'work' ? `<div class="focus-on"><span class="focus-on-dot" style="background:${studying.color}"></span><span class="focus-on-text">${U.esc(studying.name)}</span></div>` : task && st.mode === 'work' ? `<div class="focus-on">${A.icon('checkSquare', 14)}<span class="focus-on-text">${U.esc(task.title)}</span></div>` : ''}
             <div class="today-dots" aria-label="${U.plural(day.pomos, 'pomodoro completado', 'pomodoros completados')} hoy">${dots || '<span class="hint-empty">Tu primer pomodoro del día te espera</span>'}</div>
             <div class="timer-controls">
               <button class="icon-btn lg" data-action="timer-reset" aria-label="Reiniciar periodo" title="Reiniciar">${A.icon('reset', 20)}</button>

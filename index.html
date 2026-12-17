@@ -6762,7 +6762,7 @@ window.App = window.App || {};
         ${num('repMax', t ? 'Seg. máx.' : 'Reps máx.', it.repMax)}
         ${num('rest', 'Descanso (s)', it.rest)}
         ${num('rir', 'RIR objetivo', it.rir ?? '', 'placeholder="—"')}
-        ${num('warmups', 'Calentamiento', it.warmups || '', 'placeholder="0"')}
+        ${num('warmups', 'Series de calentamiento', it.warmups || '', 'placeholder="0"')}
       </div>
       <input class="input input-sm tr-item-note" id="rt-${it.key}-notes" data-input="rt-item" data-key="${it.key}" data-f="notes" value="${U.esc(it.notes || '')}" placeholder="Nota personal (agarre, asiento, tempo…)">
     </article>`;

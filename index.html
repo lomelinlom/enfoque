@@ -1119,6 +1119,13 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 .note-when { margin-right: 4px; }
 .icon-btn.sm { width: 28px; height: 28px; }
 @media (max-width: 560px) { .note-row { grid-template-columns: minmax(0, 1fr) auto auto; } .note-when { grid-column: 1; grid-row: 2; } .note-row .icon-btn { grid-row: 1 / 3; } }
+/* Campo con botón para quitar el valor */
+.clearable { position: relative; display: block; }
+.clearable .input { padding-right: 34px; }
+.clear-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 999px; border: 0; background: var(--surface-3, rgba(127,127,127,.18)); color: var(--text-2, inherit); display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.clear-x:hover { background: var(--accent-soft, rgba(159,29,63,.18)); color: var(--accent); }
+.clearable.has-value .clear-x { display: inline-flex; }
+.clearable input[type="date"]::-webkit-calendar-picker-indicator, .clearable input[type="time"]::-webkit-calendar-picker-indicator { margin-right: 22px; }
 </style>
 </head>
 <body>
@@ -1431,7 +1438,7 @@ window.App = window.App || {};
       { id: 'sicei', name: 'SICEI', url: 'https://www.sicei.uady.mx/siceiweb/?rvn=1', color: '#2F7BF6' },
     ],
     periods: [],
-    sound: { enabled: true, volume: 0.6 },
+    sound: { enabled: true, volume: 0.6, actions: true },
     notify: { enabled: false, pomodoro: true, habits: true, tasks: true, events: true, exams: true, taskLead: 30, eventLead: 10, summary: true, summaryTime: '08:00' },
     timezone: '',
     firstDay: 1,
@@ -2426,6 +2433,25 @@ window.App = window.App || {};
     });
   };
 
+  /** Efectos cortos al completar cosas (tareas, subtareas, hábitos). */
+  N.sfx = (kind, ratio = 1) => {
+    const snd = S.settings.sound; if (!snd || snd.actions === false) return;
+    N.unlockAudio(); if (!ctx) return;
+    const vol = U.clamp(+snd.volume || 0.6, 0, 1) * 0.22;
+    const t0 = ctx.currentTime + 0.01;
+    const note = (f, at, dur, type = 'sine', v = vol, glide = 0) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t0 + at); if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, t0 + at + dur * 0.6);
+      g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(v, t0 + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+      o.connect(g).connect(ctx.destination); o.start(t0 + at); o.stop(t0 + at + dur + 0.05);
+    };
+    if (kind === 'task') { note(784, 0, 0.32, 'triangle'); note(1175, 0.09, 0.5, 'triangle'); note(2350, 0.09, 0.35, 'sine', vol * 0.25); }
+    else if (kind === 'subtask') { note(1320, 0, 0.16, 'sine', vol * 0.7, 1.15); }
+    else if (kind === 'step') { const f = 520 * Math.pow(2, U.clamp(ratio, 0, 1) * 0.75); note(f, 0, 0.18, 'sine', vol * 0.8, 1.25); }
+    else if (kind === 'habit') { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * 0.07, 0.7 - i * 0.08, 'sine', vol * 0.85)); }
+    else if (kind === 'goal') { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => note(f, i * 0.09, 0.9, 'triangle', vol * 0.7)); }
+  };
+
   N.supported = () => 'Notification' in window;
   N.permission = () => (N.supported() ? Notification.permission : 'unsupported');
   N.requestPermission = async () => {
@@ -2685,6 +2711,16 @@ window.App = window.App || {};
   };
   ui.field = (label, control, { hint = '', cls = '' } = {}) => `<label class="field ${cls}"><span class="label">${label}</span>${control}${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
   ui.input = (name, value = '', attrs = '') => `<input class="input" name="${name}" value="${U.esc(value ?? '')}" ${attrs}>`;
+  /** Campo con botón × para dejarlo vacío (fecha, hora, números opcionales). */
+  ui.clearable = (name, value = '', attrs = '') => `<span class="clearable ${value !== '' && value != null ? 'has-value' : ''}">${ui.input(name, value, attrs)}<button type="button" class="clear-x" data-clear aria-label="Quitar" title="Quitar">${A.icon('x', 13)}</button></span>`;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-clear]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const wrap = b.closest('.clearable'), inp = wrap.querySelector('input');
+    inp.value = ''; wrap.classList.remove('has-value');
+    inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
+  document.addEventListener('input', (e) => { const w = e.target.closest && e.target.closest('.clearable'); if (w) w.classList.toggle('has-value', e.target.value !== ''); }, true);
   ui.textarea = (name, value = '', attrs = '') => `<textarea class="input" name="${name}" ${attrs}>${U.esc(value ?? '')}</textarea>`;
   ui.select = (name, options, value, attrs = '') => `<select class="input" name="${name}" ${attrs}>${options.map(([v, l]) => `<option value="${U.esc(v)}" ${String(v) === String(value ?? '') ? 'selected' : ''}>${U.esc(l)}</option>`).join('')}</select>`;
   ui.categoryOptions = (withNone = false) => (withNone ? [['', 'Sin categoría']] : []).concat(A.S.categories().map((c) => [c.id, c.name]));
@@ -2852,8 +2888,8 @@ window.App = window.App || {};
       ${ui.field('Nombre', ui.input('title', t.title, 'placeholder="¿Qué hay que hacer?" maxlength="160" autofocus required'))}
       ${ui.field('Descripción', ui.textarea('description', t.description, 'rows="2" placeholder="Opcional"'))}
       <div class="grid-2">
-        ${ui.field('Fecha de vencimiento', ui.input('due', t.due, 'type="date"'))}
-        ${ui.field('Hora (opcional)', ui.input('time', t.time, 'type="time"'))}
+        ${ui.field('Fecha de vencimiento', ui.clearable('due', t.due, 'type="date"'))}
+        ${ui.field('Hora (opcional)', ui.clearable('time', t.time, 'type="time"'))}
       </div>
       <div class="field"><span class="label">Prioridad</span><div class="radio-pills">${['low', 'medium', 'high'].map((p) => `<label class="pill prio-${p}"><input type="radio" name="priority" value="${p}" ${t.priority === p ? 'checked' : ''}><span>${D.PRIORITY[p].label}</span></label>`).join('')}</div></div>
       <div class="grid-2">
@@ -2862,7 +2898,7 @@ window.App = window.App || {};
       </div>
       ${D.subjects && D.subjects().length ? ui.field('Materia', ui.select('subjectId', [['', 'Sin materia'], ...D.subjects().map((s) => [s.id, s.name])], t.subjectId || preset.subjectId || '')) : ''}
       <div class="grid-3">
-        ${ui.field('Tiempo estimado (min)', ui.input('estimateMin', t.estimateMin, 'type="number" min="0" max="1440" inputmode="numeric" placeholder="—"'))}
+        ${ui.field('Tiempo estimado (min)', ui.clearable('estimateMin', t.estimateMin, 'type="number" min="0" max="1440" inputmode="numeric" placeholder="—"'))}
         ${ui.field('Pomodoros estimados', ui.input('pomoEst', t.pomoEst, 'type="number" min="0" max="99" inputmode="numeric" placeholder="—"'))}
         ${ui.field('Pomodoros realizados', ui.input('pomoDone', t.pomoDone || 0, 'type="number" min="0" max="999" inputmode="numeric"'))}
       </div>
@@ -2901,6 +2937,7 @@ window.App = window.App || {};
         if (task) {
           S.update('tasks', task.id, rec);
           if (d.status !== task.status) D.setTaskStatus(S.get('tasks', task.id), d.status);
+          if (d.status === 'done' && task.status !== 'done') A.N.sfx('task');
           ui.toast('Tarea actualizada');
         } else {
           const created = S.create('tasks', { ...rec, status: 'pending', completedAt: null });
@@ -3102,6 +3139,7 @@ window.App = window.App || {};
   A.act('task-toggle', (el) => {
     const t = S.get('tasks', el.dataset.id); if (!t) return;
     const toDone = t.status !== 'done';
+    if (toDone) A.N.sfx('task');
     el.classList.add('pop');
     const row = el.closest('.task-row'); if (row && toDone) row.classList.add('completing');
     setTimeout(() => {
@@ -3118,6 +3156,7 @@ window.App = window.App || {};
   A.inputHandlers = A.inputHandlers || {};
   A.changeHandlers['subtask-toggle'] = (el) => {
     const t = S.get('tasks', el.dataset.id); if (!t) return;
+    if (el.checked) A.N.sfx('subtask');
     S.update('tasks', t.id, { subtasks: t.subtasks.map((s) => (s.id === el.dataset.sub ? { ...s, done: el.checked } : s)) });
   };
   V.duplicateTask = (t) => {
@@ -3140,6 +3179,8 @@ window.App = window.App || {};
       else items.push({ label: 'Marcar como pendiente', icon: 'inbox', fn: () => D.setTaskStatus(t, 'pending') });
       items.push({ label: 'Mover a hoy', icon: 'calendar', fn: () => S.update('tasks', t.id, { due: U.today() }) });
       items.push({ label: 'Mover a mañana', icon: 'calendar', fn: () => S.update('tasks', t.id, { due: U.addDays(U.today(), 1) }) });
+      if (t.time) items.push({ label: 'Quitar hora', icon: 'clock', fn: () => { S.update('tasks', t.id, { time: '' }); ui.toast('Hora quitada', { action: { label: 'Deshacer', fn: () => S.update('tasks', t.id, { time: t.time }) } }); } });
+      if (t.due) items.push({ label: 'Quitar fecha', icon: 'calendar', fn: () => { S.update('tasks', t.id, { due: null, time: '' }); ui.toast('Fecha quitada', { action: { label: 'Deshacer', fn: () => S.update('tasks', t.id, { due: t.due, time: t.time }) } }); } });
     }
     items.push({ sep: true }, { label: 'Eliminar', icon: 'trash', danger: true, fn: () => V.deleteTask(t) });
     ui.menu(el, items);
@@ -3169,14 +3210,15 @@ window.App = window.App || {};
   };
   const afterHabit = (h, k, wasDone) => {
     const nowDone = D.isDone(S.get('habits', h.id), k);
+    if (!wasDone && nowDone) A.N.sfx('habit');
     if (!wasDone && nowDone) { const st = D.streak(h); ui.toast(st.current > 1 ? `${h.name} · racha de ${st.current} ${st.unit}` : `${h.name} completado`); }
   };
   A.act('habit-toggle', (el) => {
     const h = S.get('habits', el.dataset.id); if (!h) return; const k = el.dataset.date || U.today();
     if (k > U.today()) { ui.toast('No puedes registrar días futuros.'); return; }
-    const was = D.isDone(h, k); el.classList.add('pop'); D.toggleHabit(h, k); afterHabit(h, k, was);
+    const was = D.isDone(h, k); el.classList.add('pop'); D.toggleHabit(h, k); if (!D.isDone(h, k) && D.count(h, k) > 0) A.N.sfx('step', D.count(h, k) / D.dayTarget(h)); afterHabit(h, k, was);
   });
-  A.act('habit-inc', (el) => { const h = S.get('habits', el.dataset.id); if (!h) return; const k = el.dataset.date; if (k > U.today()) return; const was = D.isDone(h, k); D.setHabitCount(h, k, D.count(h, k) + 1); afterHabit(h, k, was); });
+  A.act('habit-inc', (el) => { const h = S.get('habits', el.dataset.id); if (!h) return; const k = el.dataset.date; if (k > U.today()) return; const was = D.isDone(h, k); D.setHabitCount(h, k, D.count(h, k) + 1); if (!D.isDone(h, k)) A.N.sfx('step', D.count(h, k) / D.dayTarget(h)); afterHabit(h, k, was); });
   A.act('habit-dec', (el) => { const h = S.get('habits', el.dataset.id); if (!h) return; D.setHabitCount(h, el.dataset.date, D.count(h, el.dataset.date) - 1); });
 
   /* ---------- Acciones rápidas globales ---------- */
@@ -4006,7 +4048,7 @@ window.App = window.App || {};
     };
     box.addEventListener('click', (e) => {
       const nav = e.target.closest('[data-m]'); if (nav) { month = U.addMonths(month, +nav.dataset.m); draw(); return; }
-      const day = e.target.closest('[data-k]'); if (day && !day.disabled) { const h = S.get('habits', id); D.toggleHabit(h, day.dataset.k); draw(); }
+      const day = e.target.closest('[data-k]'); if (day && !day.disabled) { const h = S.get('habits', id); const was = D.isDone(h, day.dataset.k); D.toggleHabit(h, day.dataset.k); if (!was && D.isDone(S.get('habits', id), day.dataset.k)) A.N.sfx('habit'); draw(); }
     });
     draw();
   }
@@ -4256,7 +4298,8 @@ window.App = window.App || {};
     value = Math.max(0, Math.round(value * 100) / 100);
     const u = S.update('goals', g.id, { current: value });
     S.log('goal', g.name, { refId: g.id, value, target: g.target, unit: g.unit });
-    if (value >= g.target && (g.current || 0) < g.target) ui.toast(`Objetivo alcanzado: ${g.name}`);
+    if (value >= g.target && (g.current || 0) < g.target) { ui.toast(`Objetivo alcanzado: ${g.name}`); A.N.sfx('goal'); }
+    else if (value > (g.current || 0)) A.N.sfx('step', value / (+g.target || 1));
     return u;
   };
   A.act('goal-inc', (el) => { const g = S.get('goals', el.dataset.id); if (g) setManual(g, (+g.current || 0) + 1); });
@@ -4760,7 +4803,7 @@ window.App = window.App || {};
   A.act('set-accent', (el) => S.setSettings({ accent: el.dataset.value }));
   A.act('set-firstday', (el) => S.setSettings({ firstDay: +el.dataset.value }));
   A.act('set-h12', (el) => S.setSettings({ h12: el.dataset.value === '12' }));
-  A.act('test-sound', () => N.chime('work', true));
+  A.act('test-sound', () => { N.chime('work', true); if (S.settings.sound.actions !== false) setTimeout(() => N.sfx('task'), 1300); });
   A.changeHandlers['notify-master'] = async (el) => {
     if (!el.checked) { S.setSettings({ notify: { enabled: false } }); return; }
     const p = await N.requestPermission();
@@ -4900,7 +4943,8 @@ window.App = window.App || {};
           <section class="card"><div class="card-head"><h3>${A.icon('timer', 16)}Pomodoro</h3></div>${pomodoroFields()}</section>
 
           <section class="card"><div class="card-head"><h3>${A.icon('volume', 16)}Sonidos</h3></div>
-            ${row('Sonidos activados', 'Campanilla suave al terminar cada periodo.', tog('sound.enabled', s.sound.enabled))}
+            ${row('Sonido del Pomodoro', 'Campanilla suave al terminar cada periodo.', tog('sound.enabled', s.sound.enabled))}
+            ${row('Sonidos al completar', 'Tareas, subtareas, hábitos y objetivos.', tog('sound.actions', s.sound.actions !== false))}
             ${row('Volumen', '', `<input type="range" min="0" max="1" step="0.05" value="${s.sound.volume}" data-key="sound.volume" data-type="float" data-change="setting" aria-label="Volumen">`)}
             ${row('Probar sonido', '', `<button class="btn btn-ghost btn-sm" data-action="test-sound">${A.icon('play', 12)}Reproducir</button>`)}
           </section>

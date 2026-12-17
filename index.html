@@ -1126,6 +1126,25 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 .clear-x:hover { background: var(--accent-soft, rgba(159,29,63,.18)); color: var(--accent); }
 .clearable.has-value .clear-x { display: inline-flex; }
 .clearable input[type="date"]::-webkit-calendar-picker-indicator, .clearable input[type="time"]::-webkit-calendar-picker-indicator { margin-right: 22px; }
+/* El contenido del reloj siempre cabe dentro del círculo */
+.dial { container-type: inline-size; }
+.dial-inner { padding: 0 21%; gap: 1px; }
+.dial .clock.clock-roll, body.zen .dial .clock.clock-roll { font-size: 15.5cqw; margin: 2px 0 0; }
+.clock-roll .dg { width: .56em; }
+.dial-sub { font-size: max(11px, 4.1cqw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dial-tag { margin-top: 4px; font-size: max(10.5px, 3.7cqw); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dial-subj { margin-top: 3px; max-width: 100%; font-size: max(10.5px, 3.8cqw); }
+.dial-state { font-size: max(10px, 3.6cqw); }
+/* Tiempo extra */
+.st-ot .dial-bar { stroke: #E7B25A; }
+.st-ot .dial-state { color: #E7B25A; background: color-mix(in srgb, #E7B25A 16%, transparent); }
+.st-ot .dial .clock { color: #F1C77E; }
+.finish-btn { display: flex; margin: 4px auto 10px; gap: 8px; }
+.mini-timer.m-ot .mono { color: #E7B25A; }
+.dial-meta { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; margin-top: 5px; }
+.dial-meta:empty { display: none; }
+.dial-meta .dial-tag, .dial-meta .dial-subj { margin-top: 0; min-width: 0; flex: 0 1 auto; }
+.dial-meta .dial-tag { flex-shrink: 0; max-width: 45%; }
 </style>
 </head>
 <body>
@@ -1429,7 +1448,7 @@ window.App = window.App || {};
     theme: 'system',
     accent: '#9F1D3F',
     v: 3,
-    pomodoro: { work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false },
+    pomodoro: { work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false, overtime: true },
     presets: DEFAULT_PRESETS,
     tags: DEFAULT_TAGS,
     // Accesos rápidos en Inicio (editables).
@@ -2281,9 +2300,25 @@ window.App = window.App || {};
   T.stamp = () => (st ? st.u || 0 : 0);
 
   T.state = () => st;
-  T.remaining = (now = Date.now()) => (st.status === 'running' ? Math.max(0, st.endsAt - now) : st.remaining);
+  /** Tiempo extra: al llegar a la meta, el pomodoro sigue contando hasta que la persona lo termina. */
+  T.OT_MAX = 3 * 3600000; // si se quedó olvidado más de 3 h, se registra sin el extra
+  T.overtimeOn = () => cfg().overtime !== false;
+  const otAllowed = () => st.mode === 'work' && T.overtimeOn();
+  const rawRemaining = (now) => (st.status === 'running' ? st.endsAt - now : st.remaining);
+  T.remaining = (now = Date.now()) => Math.max(0, rawRemaining(now));
+  /** Milisegundos de tiempo extra (0 si aún no se llega a la meta). */
+  T.overtime = (now = Date.now()) => (st.mode === 'work' && st.status !== 'idle' ? Math.max(0, -rawRemaining(now)) : 0);
+  T.inOvertime = () => !!st.goalHit && st.status !== 'idle';
   T.progress = () => 1 - T.remaining() / st.duration;
-  T.focusSoFar = (now = Date.now()) => st.mode !== 'work' ? 0 : st.focusMs + (st.status === 'running' ? Math.min(now, st.endsAt) - st.segStart : 0);
+  /** Texto del reloj: cuenta atrás y, en tiempo extra, "+MM:SS" hacia adelante. */
+  T.clockText = (now = Date.now()) => {
+    if (!T.inOvertime()) return U.fmtClock(T.remaining(now));
+    const s = Math.floor(T.overtime(now) / 1000);
+    return '+' + U.pad(Math.floor(s / 60)) + ':' + U.pad(s % 60);
+  };
+  /** Posición de la tortuga: en tiempo extra da otra vuelta al reloj. */
+  T.knobProgress = () => (T.inOvertime() ? (T.overtime() % st.duration) / st.duration : T.progress());
+  T.focusSoFar = (now = Date.now()) => st.mode !== 'work' ? 0 : st.focusMs + (st.status === 'running' ? (otAllowed() ? now : Math.min(now, st.endsAt)) - st.segStart : 0);
   T.longOn = () => cfg().longEnabled !== false;
   const longDue = (cycle) => T.longOn() && cycle > 0 && cycle % Math.max(1, +cfg().longEvery || 1) === 0;
   T.nextMode = () => (st.mode === 'work' ? (longDue(st.cycle + 1) ? 'long' : 'short') : 'work');
@@ -2299,7 +2334,7 @@ window.App = window.App || {};
     if (st.status !== 'running') return;
     const now = Date.now();
     if (st.mode === 'work') st.focusMs += now - st.segStart;
-    st.remaining = Math.max(0, st.endsAt - now); st.status = 'paused'; st.endsAt = null; st.segStart = null;
+    st.remaining = otAllowed() ? st.endsAt - now : Math.max(0, st.endsAt - now); st.status = 'paused'; st.endsAt = null; st.segStart = null;
     save(); emit('state');
   };
   T.toggle = () => (st.status === 'running' ? T.pause() : T.start());
@@ -2322,16 +2357,22 @@ window.App = window.App || {};
     return rec;
   }
 
+  /** Termina a mano el pomodoro en tiempo extra: se registra como completado con todo el tiempo. */
+  T.finish = () => { if (st.status !== 'idle' && st.mode === 'work' && st.goalHit) complete(Date.now(), { manual: true }); };
   T.reset = () => {
+    if (st.goalHit) return T.finish();
     recordPartial(Date.now());
     st = fresh(st.mode, st); save(); emit('state');
   };
   T.setMode = (mode) => {
     if (!T.MODES[mode]) return;
-    if (st.status !== 'idle') recordPartial(Date.now());
+    if (st.goalHit) complete(Date.now(), { manual: true });
+    else if (st.status !== 'idle') recordPartial(Date.now());
+    if (mode === st.mode && st.status === 'idle') return;
     st = fresh(mode, st); save(); emit('state');
   };
   T.skip = () => {
+    if (st.goalHit) return T.finish();
     if (st.status !== 'idle') recordPartial(Date.now());
     const next = T.nextMode();
     if (st.mode === 'long') st.cycle = 0;
@@ -2345,17 +2386,18 @@ window.App = window.App || {};
   /** Aplica una nueva configuración de duración a un periodo que aún no ha comenzado. */
   T.refreshConfig = () => { if (st.status === 'idle' && st.duration !== T.durationOf(st.mode)) { st = fresh(st.mode, st); save(); emit('state'); } };
 
-  function complete(at) {
+  function complete(at, opts = {}) {
     // Con varios dispositivos sincronizados, registra el periodo el dispositivo que lo inició; los demás
     // esperan unos segundos su resultado y sólo lo registran si ese dispositivo no lo hizo (p. ej. estaba cerrado).
-    if (A.Sync && A.Sync.active() && st.dev && st.dev !== A.Sync.device && Date.now() - at < 20000) return;
+    if (!opts.manual && A.Sync && A.Sync.active() && st.dev && st.dev !== A.Sync.device && Date.now() - at < 20000) return;
     // Evita que dos pestañas registren el mismo periodo.
     const stored = (() => { try { return JSON.parse(U.ls.get(KEY) || 'null'); } catch (e) { return null; } })();
     if (stored && stored.periodId !== st.periodId) { st = stored; emit('state'); return; }
     const done = { ...st };
     let session;
     if (st.mode === 'work') {
-      session = saveSession({ type: 'work', start: st.periodStart, end: at, focusMs: st.focusMs + (at - st.segStart), plannedMs: st.duration, completed: true });
+      const focus = st.status === 'running' ? st.focusMs + (at - st.segStart) : st.focusMs;
+      session = saveSession({ type: 'work', start: st.periodStart, end: at, focusMs: focus, plannedMs: st.duration, overtimeMs: Math.max(0, Math.round(focus - st.duration)), completed: true });
       const t = st.taskId ? S.get('tasks', st.taskId) : null;
       if (t) S.update('tasks', t.id, { pomoDone: (t.pomoDone || 0) + 1, status: t.status === 'pending' ? 'progress' : t.status });
       st.cycle += 1;
@@ -2365,15 +2407,26 @@ window.App = window.App || {};
     }
     const next = done.mode === 'work' ? (longDue(st.cycle) ? 'long' : 'short') : 'work';
     st = fresh(next, st);
-    const late = Date.now() - at > 15000;
+    const late = !opts.manual && Date.now() - at > 15000;
     const auto = next === 'work' ? cfg().autoWork : cfg().autoBreaks;
     save();
-    emit('complete', { finished: done, session, next, late });
+    emit('complete', { finished: done, session, next, late, manual: !!opts.manual, capped: !!opts.capped });
     if (auto && !late) T.start(); else emit('state');
   }
 
   T.tick = () => {
-    if (st.status === 'running' && Date.now() >= st.endsAt) complete(st.endsAt);
+    const now = Date.now();
+    if (st.status === 'running' && now >= st.endsAt) {
+      if (!otAllowed()) complete(st.endsAt);
+      else if (now - st.endsAt > T.OT_MAX) { st.focusMs += st.endsAt - st.segStart; st.status = 'paused'; st.remaining = 0; st.segStart = null; complete(st.endsAt, { capped: true }); }
+      else if (!st.goalHit) {
+        st.goalHit = true; st.goalAt = st.endsAt; save(false);
+        emit('goal', { late: now - st.endsAt > 15000, own: !(A.Sync && A.Sync.active() && st.dev && st.dev !== A.Sync.device) });
+        emit('state');
+      }
+    } else if (st.status === 'paused' && st.goalHit && -st.remaining > T.OT_MAX) {
+      st.focusMs = Math.max(0, st.focusMs + st.remaining); st.remaining = 0; complete(st.goalAt || Date.now(), { capped: true });
+    }
     emit('tick');
   };
 
@@ -3573,13 +3626,14 @@ window.App = window.App || {};
   A.act('timer-toggle', () => T.toggle());
   A.act('timer-reset', async () => {
     const st = T.state();
-    if (st.status !== 'idle' && st.mode === 'work' && T.focusSoFar() >= 60000 && !(await ui.confirm('Se reiniciará el periodo actual. El tiempo ya concentrado quedará registrado como sesión interrumpida.', { title: 'Reiniciar periodo', confirmLabel: 'Reiniciar', danger: false }))) return;
+    if (!st.goalHit && st.status !== 'idle' && st.mode === 'work' && T.focusSoFar() >= 60000 && !(await ui.confirm('Se reiniciará el periodo actual. El tiempo ya concentrado quedará registrado como sesión interrumpida.', { title: 'Reiniciar periodo', confirmLabel: 'Reiniciar', danger: false }))) return;
     T.reset();
   });
   A.act('timer-skip', () => T.skip());
+  A.act('timer-finish', () => T.finish());
   A.act('timer-mode', async (el) => {
     const st = T.state(); const mode = el.dataset.value; if (mode === st.mode) return;
-    if (st.status !== 'idle' && !(await ui.confirm('Cambiar de modo terminará el periodo en curso.', { title: 'Cambiar de modo', confirmLabel: 'Cambiar', danger: false }))) return;
+    if (st.status !== 'idle' && !st.goalHit && !(await ui.confirm('Cambiar de modo terminará el periodo en curso.', { title: 'Cambiar de modo', confirmLabel: 'Cambiar', danger: false }))) return;
     T.setMode(mode);
   });
   A.changeHandlers['timer-task'] = (el) => (el.value.startsWith('subj:') ? T.setSubject(el.value.slice(5)) : T.setTask(el.value || null));
@@ -3729,7 +3783,7 @@ window.App = window.App || {};
   A.clockHTML = (text) => [...text].map((c) => (c === ':' ? '<span class="sep" aria-hidden="true">:</span>' : `<span class="dg" aria-hidden="true">${c}</span>`)).join('');
 
   /* ---------- Dial ---------- */
-  function dial(progress) {
+  function dial(progress, knob = progress) {
     const size = 300, stroke = 12, cx = size / 2, r = cx - stroke / 2 - 4, c = 2 * Math.PI * r;
     const ticks = Array.from({ length: 60 }, (_, i) => {
       const a = (i * 6 * Math.PI) / 180, r2 = r - stroke / 2 - 10, r1 = r2 - (i % 5 ? 5 : 10);
@@ -3742,7 +3796,7 @@ window.App = window.App || {};
       <g class="dial-ticks">${ticks}</g>
       <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" class="dial-track" stroke-width="${stroke}"/>
       <circle class="ring-bar dial-bar" data-t="ring" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="url(#dialGrad)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${cx} ${cx})"/>
-      <g data-t="knob" data-c="${cx}" transform="rotate(${(360 * U.clamp(progress || 0, 0, 1)).toFixed(2)} ${cx} ${cx})"><g transform="translate(${cx} ${(cx - r - stroke / 2 + 0.5).toFixed(1)}) scale(2.3)">${turtle()}</g></g>
+      <g data-t="knob" data-c="${cx}" transform="rotate(${(360 * U.clamp(knob || 0, 0, 1)).toFixed(2)} ${cx} ${cx})"><g transform="translate(${cx} ${(cx - r - stroke / 2 + 0.5).toFixed(1)}) scale(2.3)">${turtle()}</g></g>
     </svg>`;
   }
 
@@ -3775,8 +3829,9 @@ window.App = window.App || {};
       const shown = Math.min(day.pomos, 12);
       const dots = Array.from({ length: shown }, () => '<span class="on"></span>').join('') + (st.mode === 'work' && st.status !== 'idle' ? '<span class="cur"></span>' : '') + (day.pomos > 12 ? `<em>+${day.pomos - 12}</em>` : '');
 
-      const stateLabel = st.status === 'paused' ? 'En pausa' : running ? (st.mode === 'work' ? 'Concentrado' : 'Descansando') : 'Listo';
-      const sub = running ? `Termina a las ${U.fmtTs(st.endsAt)}` : `${T.MODES[st.mode]} · ${U.fmtMin(st.duration / 60000)}`;
+      const ot = T.inOvertime();
+      const stateLabel = ot ? (st.status === 'paused' ? 'Tiempo extra · en pausa' : 'Tiempo extra') : st.status === 'paused' ? 'En pausa' : running ? (st.mode === 'work' ? 'Concentrado' : 'Descansando') : 'Listo';
+      const sub = ot ? `Meta de ${U.fmtMin(st.duration / 60000)} cumplida` : running ? (st.mode === 'work' && T.overtimeOn() ? `Meta a las ${U.fmtTs(st.endsAt)}` : `Termina a las ${U.fmtTs(st.endsAt)}`) : `${T.MODES[st.mode]} · ${U.fmtMin(st.duration / 60000)}`;
       const studying = !task && st.subjectId ? D.subject(st.subjectId) : null;
       const curTag = D.tag(st.tag);
       const range = tagRange === 'period' && !cur ? 'week' : tagRange;
@@ -3785,7 +3840,7 @@ window.App = window.App || {};
       const tagMax = Math.max(1, ...byTag.map((x) => x.min));
       const rangeText = { today: 'hoy', week: 'esta semana', month: 'este mes', period: 'en este periodo' }[range];
 
-      return `<div class="view-focus mode-${st.mode} st-${st.status}">
+      return `<div class="view-focus mode-${st.mode} st-${st.status}${ot ? ' st-ot' : ''}">
         ${ui.pageHead('Pomodoro','Trabaja en bloques de concentración y descansa a tiempo.', `<button class="btn btn-ghost" data-action="focus-zen">${A.icon('monitor', 16)}Modo zen</button><button class="btn btn-ghost" data-action="pomodoro-settings">${A.icon('settings', 16)}Configurar</button>`)}
         <div class="focus-layout">
           <section class="card focus-stage">
@@ -3796,13 +3851,13 @@ window.App = window.App || {};
             </div>
             ${ui.segmented('timer-mode', modes, st.mode)}
             <div class="dial">
-              ${dial(T.progress())}
+              ${dial(ot ? 1 : T.progress(), T.knobProgress())}
               <div class="dial-inner">
                 <span class="dial-state">${stateLabel}</span>
-                <span class="clock clock-roll" data-t="clock" data-v="${U.fmtClock(T.remaining())}" role="timer" aria-label="${U.fmtClock(T.remaining())}">${A.clockHTML(U.fmtClock(T.remaining()))}</span>
+                <span class="clock clock-roll" data-t="clock" data-v="${T.clockText()}" role="timer" aria-label="${T.clockText()}">${A.clockHTML(T.clockText())}</span>
                 <span class="dial-sub">${sub}</span>
-                ${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
-                ${studying && st.mode === 'work' ?`<span class="dial-subj" style="--c:${studying.color}">${U.esc(studying.name)}</span>` : task && st.mode === 'work' ? `<span class="dial-subj">${U.esc(task.title)}</span>` : ''}
+                <span class="dial-meta">${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
+                ${studying && st.mode === 'work' ?`<span class="dial-subj" style="--c:${studying.color}">${U.esc(studying.name)}</span>` : task && st.mode === 'work' ? `<span class="dial-subj">${U.esc(task.title)}</span>` : ''}</span>
               </div>
             </div>
             <div class="today-dots" aria-label="${U.plural(day.pomos, 'pomodoro completado', 'pomodoros completados')} hoy">${dots || '<span class="hint-empty">Tu primer pomodoro del día te espera</span>'}</div>
@@ -3811,6 +3866,7 @@ window.App = window.App || {};
               <button class="play-btn" data-action="timer-toggle" aria-label="${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}">${A.icon(running ? 'pause' : 'play', 30)}</button>
               <button class="icon-btn lg" data-action="timer-skip" aria-label="Saltar al siguiente periodo" title="Saltar a: ${T.MODES[next]}">${A.icon('skip', 20)}</button>
             </div>
+            ${ot ? `<button class="btn btn-primary finish-btn" data-action="timer-finish">${A.icon('check', 16)}Terminar pomodoro · ${U.fmtMin(Math.round(T.focusSoFar() / 60000))}</button>` : ''}
             <p class="muted small center">Después: ${T.MODES[next].toLowerCase()} de ${U.fmtMin(T.durationOf(next) / 60000)}${longOn ? ` · descanso largo cada ${cfg.longEvery} sesiones` : ' · sin descanso largo'}</p>
             <div class="tag-row" role="group" aria-label="Etiqueta de la sesión">
               ${D.tags().map((t) => `<button class="tag-chip ${st.tag === t.id ? 'on' : ''}" style="--c:${t.color}" data-action="timer-tag" data-id="${U.esc(t.id)}" aria-pressed="${st.tag === t.id}">${U.esc(t.name)}</button>`).join('')}
@@ -3852,7 +3908,7 @@ window.App = window.App || {};
               <div class="list">${sessions.length ? sessions.map((s) => `<div class="session-row">
                 <span class="dot-${s.type === 'work' ? (s.completed ? 'work' : 'partial') : 'break'}"></span>
                 <div><div class="small">${s.type === 'work' ? U.esc(s.taskTitle || (s.completed ? 'Pomodoro' : 'Sesión interrumpida')) : T.MODES[s.type]}${s.type === 'work' && (s.tag || s.tagName) ? ` <span class="tag-mini" style="--c:${(D.tag(s.tag) || {}).color || 'var(--muted)'}">${U.esc((D.tag(s.tag) || {}).name || s.tagName)}</span>` : ''}</div>
-                <div class="muted xsmall">${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.type === 'work' ? ' · ' + U.fmtMin(s.focusMs / 60000) + (s.completed ? '' : ' (interrumpida)') : ''}</div></div>
+                <div class="muted xsmall">${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.type === 'work' ? ' · ' + U.fmtMin(s.focusMs / 60000) + (s.overtimeMs >= 60000 ? ` (+${U.fmtMin(Math.floor(s.overtimeMs / 60000))} extra)` : '') + (s.completed ? '' : ' (interrumpida)') : ''}</div></div>
               </div>`).join('') : ui.empty('timer', 'Aún no hay sesiones', 'Pulsa iniciar para tu primer bloque.')}</div>
             </section>
           </aside>
@@ -4903,6 +4959,7 @@ window.App = window.App || {};
       ${num('longEvery', 'Descanso largo cada', p.longEvery, 1, 12, 'sesiones', !longOn)}
     </div>
     ${ui.toggle('longEnabled', longOn, 'Usar descanso largo', 'data-key="pomodoro.longEnabled" data-change="setting"')}
+    ${ui.toggle('overtime', p.overtime !== false, 'Seguir contando al llegar a la meta (tiempo extra)', 'data-key="pomodoro.overtime" data-change="setting"')}
     ${ui.toggle('autoBreaks', p.autoBreaks, 'Iniciar descansos automáticamente', 'data-key="pomodoro.autoBreaks" data-change="setting"')}
     ${ui.toggle('autoWork', p.autoWork, 'Iniciar trabajo automáticamente tras el descanso', 'data-key="pomodoro.autoWork" data-change="setting"')}
     ${ui.toggle('sound', S.settings.sound.enabled, 'Sonido al terminar cada periodo', 'data-key="sound.enabled" data-change="setting"')}
@@ -5460,28 +5517,47 @@ window.App = window.App || {};
     el.dataset.v = text;
   }
   function updateTimerBits() {
-    const st = T.state(); const rem = T.remaining(); const clock = U.fmtClock(rem);
+    const st = T.state(); const clock = T.clockText(); const ot = T.inOvertime();
     document.querySelectorAll('[data-t="clock"]').forEach((el) => (el.classList.contains('clock-roll') ? rollClock(el, clock) : el.textContent !== clock && (el.textContent = clock)));
     document.querySelectorAll('[data-t="ring"]').forEach((el) => {
       const c = parseFloat(el.getAttribute('stroke-dasharray')); el.setAttribute('stroke-dashoffset', (c * (1 - T.progress())).toFixed(2));
     });
-    document.querySelectorAll('[data-t="knob"]').forEach((el) => { const c = el.dataset.c; el.setAttribute('transform', `rotate(${(360 * U.clamp(T.progress(), 0, 1)).toFixed(2)} ${c} ${c})`); });
+    document.querySelectorAll('[data-t="knob"]').forEach((el) => { const c = el.dataset.c; el.setAttribute('transform', `rotate(${(360 * U.clamp(T.knobProgress(), 0, 1)).toFixed(2)} ${c} ${c})`); });
     const mini = $('#mini-timer'); const active = st.status !== 'idle';
     mini.hidden = !active;
     if (active) {
       const task = st.taskId ? S.get('tasks', st.taskId) : null;
       const html = `<button class="mini-play" data-action="mini-toggle" aria-label="${st.status === 'running' ? 'Pausar' : 'Reanudar'}">${A.icon(st.status === 'running' ? 'pause' : 'play', 14)}</button><a href="#enfoque" class="mini-info"><span class="mono">${clock}</span><small>${task ? U.esc(task.title) : T.MODES[st.mode]}${st.status === 'paused' ? ' · pausa' : ''}</small></a>`;
-      if (mini.dataset.sig !== st.status + st.mode + (st.taskId || '')) { mini.innerHTML = html; mini.dataset.sig = st.status + st.mode + (st.taskId || ''); mini.className = 'mini-timer m-' + st.mode; }
+      const sig = st.status + st.mode + (st.taskId || '') + (ot ? 'ot' : '');
+      if (mini.dataset.sig !== sig) { mini.innerHTML = html; mini.dataset.sig = sig; mini.className = 'mini-timer m-' + st.mode + (ot ? ' m-ot' : ''); }
       else { const c = mini.querySelector('.mono'); if (c) c.textContent = clock; }
     }
-    document.title = st.status === 'running' ? `${clock} · ${st.mode === 'work' ? 'Concentración' : 'Descanso'} — Stellom` : `${A.views[route().view].title} — Stellom`;
+    document.title = st.status === 'running' ? `${clock} · ${ot ? 'Tiempo extra' : st.mode === 'work' ? 'Concentración' : 'Descanso'} — Stellom` : `${A.views[route().view].title} — Stellom`;
   }
 
   let celebrateUntil = 0;
   /** Estrellitas alrededor de la tortuga al terminar un pomodoro (sobrevive al re-render). */
   function markCelebrate() { const on = Date.now() < celebrateUntil; document.querySelectorAll('.dial').forEach((d) => d.classList.toggle('celebrate', on)); if (on) setTimeout(markCelebrate, 300); }
-  function onComplete({ finished, next, late }) {
+  /** Llegó a la meta en modo tiempo extra: avisa, pero el reloj sigue contando. */
+  function onGoal({ late, own }) {
+    if (!own) return;
+    if (!late) { N.chime('work'); celebrateUntil = Date.now() + 2600; setTimeout(markCelebrate, 60); }
+    const title = S.name() ? `¡Meta cumplida, ${S.name()}!` : '¡Meta del pomodoro cumplida!';
+    const body = 'Sigue si estás en racha: el tiempo extra también cuenta. Termínalo cuando quieras.';
+    const action = { label: 'Terminar ahora', fn: () => T.finish() };
+    if (S.settings.notify.pomodoro) N.notify(title, body, { route: '#enfoque', tag: 'pomodoro', action, duration: 10000 });
+    else ui.toast(`<strong>${U.esc(title)}</strong><span>${U.esc(body)}</span>`, { html: true, action, duration: 10000 });
+  }
+  function onComplete({ finished, next, late, manual, capped, session }) {
     const wasWork = finished.mode === 'work';
+    if (capped) { ui.toast('El pomodoro quedó abierto más de 3 horas: se guardó sin el tiempo extra.', { duration: 8000 }); return; }
+    if (manual) {
+      N.sfx('task');
+      const extra = session && session.overtimeMs >= 60000 ? ` (+${U.fmtMin(Math.floor(session.overtimeMs / 60000))} extra)` : '';
+      const auto = next === 'work' ? S.settings.pomodoro.autoWork : S.settings.pomodoro.autoBreaks;
+      ui.toast(`<strong>Pomodoro terminado · ${U.esc(U.fmtMin(Math.round(session.focusMs / 60000)))}${U.esc(extra)}</strong><span>Siguiente: ${U.esc(T.MODES[next].toLowerCase())}.</span>`, { html: true, action: auto ? null : { label: 'Iniciar descanso', fn: () => T.start() }, duration: 8000 });
+      return;
+    }
     if (!late) N.chime(wasWork ? 'work' : 'break');
     const task = finished.taskId ? S.get('tasks', finished.taskId) : null;
     const title = wasWork ? (late ? 'Pomodoro completado mientras estabas fuera' : (S.name() ? `¡Bien hecho, ${S.name()}! Pomodoro completado` : '¡Pomodoro completado!')) : 'Descanso terminado';
@@ -5534,6 +5610,7 @@ window.App = window.App || {};
     T.on('tick', updateTimerBits);
     T.on('state', A.render);
     T.on('complete', onComplete);
+    T.on('goal', onGoal);
     T.init(); N.init();
     S.on('sync', () => { if (route().view === 'settings') A.render(); });
     const syncing = A.Sync.start();

@@ -1190,18 +1190,18 @@ a.tr-row:hover, .tr-row-main[role=button]:hover { background: var(--hover); }
 .tr-live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); animation: trPulse 1.8s infinite; }
 @keyframes trPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-/* Ilustraciones: trazos negros sobre transparente; en modo oscuro se invierten */
-.ex-thumb { width: var(--s); height: var(--s); border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; color: var(--muted-2); }
-.ex-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
-.ex-thumb.photo img { object-fit: cover; padding: 0; }
-.ex-thumb.line, .ex-fig.line { background: #fff; }
-[data-theme="dark"] .ex-thumb.line, [data-theme="dark"] .ex-fig.line { background: var(--surface-2); }
-[data-theme="dark"] .ex-thumb.line img, [data-theme="dark"] .ex-fig.line img { filter: invert(.88); mix-blend-mode: screen; }
+/* Ilustraciones propias (SVG en línea; colores por tema) */
+:root, [data-theme="dark"] { --fig-ink: #ece9ee; --fig-far: #66626b; --fig-eq: #b9b4bd; --fig-acc: #d04a68; --fig-bg: var(--surface-2); }
+[data-theme="light"] { --fig-ink: #1f1c22; --fig-far: #aaa5ae; --fig-eq: #4f4a55; --fig-acc: #a3203f; --fig-bg: var(--surface-2); }
+.ex-thumb { width: var(--s); height: var(--s); border-radius: 10px; background: var(--fig-bg); border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; color: var(--muted-2); }
+.ex-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ex-thumb svg, .ex-fig svg { display: block; width: 100%; height: 100%; }
 .ex-figure { display: grid; gap: 10px; }
 .ex-figure.n2 { grid-template-columns: 1fr 1fr; }
-.ex-fig { margin: 0; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; }
-.ex-fig img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-.ex-fig.photo img { object-fit: contain; padding: 0; background: #fff; }
+.ex-fig { margin: 0; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; position: relative; aspect-ratio: 1 / 1; background: var(--fig-bg); }
+.ex-fig.big { grid-column: 1 / -1; aspect-ratio: auto; height: min(70vw, 300px); }
+.ex-fig .ex-anim { width: 100%; height: 100%; }
+.ex-fig.photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .ex-fig figcaption { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); padding: 2px 7px; border-radius: 999px; }
 .ex-figure.empty { min-height: 200px; place-items: center; align-content: center; text-align: center; gap: 6px; color: var(--muted); padding: 20px; border: 1px dashed var(--border-strong); border-radius: 12px; }
 .ex-figure.empty .ic { color: var(--muted-2); }
@@ -5741,12 +5741,10 @@ window.App = window.App || {};
 </script>
 <script>
 /* Biblioteca base de ejercicios (sólo lectura, igual en todos los dispositivos).
-   Fuentes:
-   - Everkinetic (github.com/everkinetic/data) · CC BY-SA 4.0: ejercicios "ek…", con ilustración de
-     posición inicial y final. Nombres, instrucciones y clasificación traducidos y adaptados al español.
-   - wger (wger.de) · imágenes CC BY-SA 4.0 de sus autores: ejercicios "wg…".
-   Los ejercicios marcados con img:0 no tienen una ilustración con licencia verificable: la app muestra
-   un marcador "Sin ilustración" en lugar de una imagen que no corresponda.
+   Fuentes de los datos (nombres, instrucciones y clasificación, traducidos y adaptados al español):
+   - Everkinetic (github.com/everkinetic/data) · CC BY-SA 4.0: ejercicios "ek…".
+   - wger (wger.de) · CC BY-SA 4.0: ejercicios "wg…".
+   Las ilustraciones son dibujos propios de Stellom (js/training/figures.js + poses.js).
    Errores comunes, consejos y descripciones de familia son notas propias de Stellom (no de la fuente).
    Formato compacto de cada ejercicio:
    [id, nombre, músculo principal, secundarios, equipo, mecánica, patrón, familia, registro, pasos, img]
@@ -6147,9 +6145,9 @@ window.App = window.App || {};
   ];
 
   TR.SOURCES = {
-    ek: { name: 'Everkinetic', url: 'https://github.com/everkinetic/data', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', note: 'Ilustraciones de posición inicial y final; datos traducidos y adaptados.' },
-    wg: { name: 'wger', url: 'https://wger.de', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', note: 'Imágenes de colaboradores de wger.' },
-    x: { name: 'Stellom', url: '', license: '', note: 'Ejercicio añadido por Stellom; sin ilustración con licencia verificable.' },
+    ek: { name: 'Everkinetic', url: 'https://github.com/everkinetic/data', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', note: 'Datos traducidos y adaptados. Ilustración propia de Stellom.' },
+    wg: { name: 'wger', url: 'https://wger.de', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', note: 'Datos traducidos y adaptados. Ilustración propia de Stellom.' },
+    x: { name: 'Stellom', url: '', license: '', note: 'Ejercicio e ilustración de Stellom.' },
   };
   /* Autores de las imágenes de wger (atribución requerida por CC BY-SA). */
   TR.WG_AUTHORS = {
@@ -6543,27 +6541,7 @@ window.App = window.App || {};
   };
   TR.recentExIds = (n = 12) => { const seen = []; for (const w of TR.done()) for (const we of w.exercises) if (!seen.includes(we.exId)) { seen.push(we.exId); if (seen.length >= n) return seen; } return seen; };
 
-  /* ---------- Ilustraciones (paquete aparte, cargado bajo demanda y guardado sin conexión) ---------- */
-  TR.IMG_URL = 'exercise-images.json?v=1';
-  const IMG = { status: 'idle', data: null, urls: new Map() };
-  TR.imgStatus = () => IMG.status;
-  TR.loadImages = () => {
-    if (IMG.status === 'loading' || IMG.status === 'ready') return;
-    IMG.status = 'loading';
-    fetch(TR.IMG_URL).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then((d) => { IMG.data = d; IMG.status = 'ready'; A.render(); })
-      .catch(() => { IMG.status = 'error'; A.render(); });
-  };
-  /** URLs de las ilustraciones de un ejercicio ([] si no tiene). */
-  TR.images = (e) => {
-    if (!e) return [];
-    if (e.custom) return e.photo ? [{ src: e.photo, kind: 'photo' }] : [];
-    if (!e.img || IMG.status !== 'ready') return [];
-    if (IMG.urls.has(e.id)) return IMG.urls.get(e.id);
-    const rec = IMG.data[e.id]; if (!rec) return [];
-    const list = rec.a.map((x) => ({ src: rec.t === 'svg' ? URL.createObjectURL(new Blob([x], { type: 'image/svg+xml' })) : x, kind: e.source === 'wg' ? 'photo' : 'line' }));
-    IMG.urls.set(e.id, list); return list;
-  };
+  /* Ilustraciones: dibujos propios generados en js/training/figures.js + poses.js (sin descargas). */
 
   /* ---------- Temporizador de descanso (marcas de tiempo; sobrevive a la navegación y recargas) ---------- */
   const REST_KEY = 'stellom.rest';
@@ -6601,6 +6579,634 @@ window.App = window.App || {};
 
 </script>
 <script>
+/* Training: ilustraciones propias de Stellom.
+   Un muñeco paramétrico (silueta) dibujado en SVG a partir de una pose: misma proporción, trazo y equipo
+   en todos los ejercicios. Los colores salen de variables CSS (--fig-*), así que siguen el tema claro/oscuro.
+   Pose (vista lateral mirando a la derecha, o frontal con view:'front'; lienzo 200×200, suelo en y=180):
+     hip [x,y] · torso (ángulo en grados, 0 = derecha, 90 = abajo, -90 = arriba)
+     arm [[brazo, antebrazo] cerca, [..] lejos]  o  hand [[x,y] | 'head' | 'chest' | 'nape' | 'front' | 'hip' | 'belly', ..]
+     leg [[muslo, pierna], ..]                    o  foot [[x,y], ..]
+     elbow / knee: lado del doblez para la cinemática inversa · toe: ángulo del pie
+     armScale / legScale: escorzo (miembros que apuntan hacia quien mira) · shrug: elevar hombros · zoom */
+(function (A) {
+  const F = A.FIG = {};
+  const L = { torso: 52, neck: 7, head: 9.5, ua: 30, fa: 27, th: 42, sh: 40, ft: 13 };
+  const W = { torsoSide: 17, torsoFront: 26, arm: 8.5, leg: 10.5 };
+  const rad = (d) => d * Math.PI / 180;
+  const at = (p, a, l) => [p[0] + l * Math.cos(rad(a)), p[1] + l * Math.sin(rad(a))];
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+
+  /** Cinemática inversa de dos segmentos (s = lado del doblez). */
+  function ik(S, T, a, b, s) {
+    const dx = T[0] - S[0], dy = T[1] - S[1];
+    let d = Math.hypot(dx, dy); d = Math.min(Math.max(d, Math.abs(a - b) + 0.01), a + b - 0.01);
+    const base = Math.atan2(dy, dx), off = Math.acos((a * a + d * d - b * b) / (2 * a * d));
+    const J = [S[0] + a * Math.cos(base + s * off), S[1] + a * Math.sin(base + s * off)];
+    const e = Math.atan2(T[1] - J[1], T[0] - J[0]);
+    return [J, [J[0] + b * Math.cos(e), J[1] + b * Math.sin(e)]];
+  }
+
+  function skeleton(p) {
+    const front = p.view === 'front';
+    const H = p.hip, t = p.torso;
+    const dir = [Math.cos(rad(t)), Math.sin(rad(t))];
+    const fwd = front ? [0, 0] : [-dir[1], dir[0]]; // hacia donde mira el pecho
+    const S0 = at(H, t, L.torso * (p.torsoScale || 1));
+    const head = p.headAt || at(S0, t, L.neck + L.head);
+    const S = [S0[0], S0[1] - (p.shrug || 0)];
+    const sh = front ? [[S[0] - 14, S[1] + 2], [S[0] + 14, S[1] + 2]] : [S, S];
+    const hp = front ? [[H[0] - 9, H[1]], [H[0] + 9, H[1]]] : [H, H];
+    const elbow = p.elbow || (front ? [1, -1] : [1, 1]);
+    const knee = p.knee || (front ? [1, -1] : [-1, -1]);
+    const toe = p.toe || (front ? [175, 5] : [0, 0]);
+    const as = p.armScale || [1, 1], ls = p.legScale || [1, 1];
+    const named = (n, i) => {
+      const side = front ? (i === 0 ? -1 : 1) : 0;
+      if (n === 'head') return add(add(head, fwd, -5), [side * 7, 0]);
+      if (n === 'nape') return add(add(S0, fwd, -7), dir, 3);
+      if (n === 'front') return add(add(S0, fwd, 11), dir, 1);
+      if (n === 'chest') return add(add(mix(S0, H, 0.22), fwd, 13), [side * 6, 0]);
+      if (n === 'belly') return add(add(mix(S0, H, 0.6), fwd, 13), [side * 5, 0]);
+      if (n === 'hip') return add(add(H, fwd, 9), [side * 10, -4]);
+      return n;
+    };
+    const arms = [0, 1].map((i) => {
+      const sc = Array.isArray(as[i]) ? as[i] : [as[i], as[i]]; const a = L.ua * sc[0], b = L.fa * sc[1];
+      if (p.arm) { const e = at(sh[i], p.arm[i][0], a); return { s: sh[i], e, w: at(e, p.arm[i][1], b) }; }
+      const [e, w] = ik(sh[i], named(p.hand[i], i), a, b, elbow[i]); return { s: sh[i], e, w };
+    });
+    const legs = [0, 1].map((i) => {
+      const sc = Array.isArray(ls[i]) ? ls[i] : [ls[i], ls[i]]; const a = L.th * sc[0], b = L.sh * sc[1];
+      let k, an;
+      if (p.leg) { k = at(hp[i], p.leg[i][0], a); an = at(k, p.leg[i][1], b); } else [k, an] = ik(hp[i], p.foot[i], a, b, knee[i]);
+      return { h: hp[i], k, a: an, t: at(an, toe[i], front ? 9 : L.ft) };
+    });
+    return { front, H, S, S0, head, dir, fwd, arms, legs };
+  }
+
+  /** Interpolación entre dos poses (para la vista animada). */
+  F.lerp = function lerp(a, b, t) {
+    if (typeof a === 'number') return typeof b === 'number' ? a + (b - a) * t : a;
+    if (Array.isArray(a)) return a.map((x, i) => lerp(x, b ? b[i] : x, t));
+    if (a && typeof a === 'object') { const o = {}; for (const k in a) o[k] = b && k in b ? lerp(a[k], b[k], t) : a[k]; return o; }
+    return a;
+  };
+
+  /* ---------- Dibujo ---------- */
+  const f = (n) => Math.round(n * 10) / 10;
+  const pts = (list) => list.map((p) => `${f(p[0])},${f(p[1])}`).join(' ');
+  const poly = (list, w, color, op) => `<polyline points="${pts(list)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op != null ? ` stroke-opacity="${op}"` : ''}/>`;
+  const C = { ink: 'var(--fig-ink)', far: 'var(--fig-far)', eq: 'var(--fig-eq)', acc: 'var(--fig-acc)', bg: 'var(--fig-bg)' };
+
+  /** Zonas musculares resaltadas. */
+  const HL = {
+    chest: 'chest', lats: 'lats', upperback: 'lats', lowerback: 'lowback', frontdelts: 'shoulder', sidedelts: 'shoulder', reardelts: 'shoulder',
+    shoulders: 'shoulder', rotator: 'shoulder', traps: 'traps', biceps: 'upperarm', triceps: 'upperarm', brachialis: 'upperarm', forearms: 'forearm',
+    quads: 'thigh', hamstrings: 'thigh', adductors: 'thigh', abductors: 'thigh', glutes: 'glutes', calves: 'shin', abs: 'abs', core: 'abs', obliques: 'abs',
+  };
+  F.regionsFor = (primary) => (primary === 'fullbody' ? ['thigh', 'glutes', 'lats'] : HL[primary] ? [HL[primary]] : []);
+  function regions(sk, names, one) {
+    const out = []; const tw = sk.front ? W.torsoFront : W.torsoSide;
+    const idx = one ? [0] : [0, 1];
+    for (const n of names) {
+      if (n === 'chest') out.push([[sk.S, mix(sk.S, sk.H, 0.45)], tw, 'torso']);
+      if (n === 'lats') out.push([[sk.S, mix(sk.S, sk.H, 0.55)], tw, 'torso']);
+      if (n === 'traps') out.push([[sk.S, mix(sk.S, sk.H, 0.16)], tw + 1, 'torso']);
+      if (n === 'abs' || n === 'lowback') out.push([[mix(sk.S, sk.H, 0.48), sk.H], tw, 'torso']);
+      if (n === 'glutes') out.push([[mix(sk.H, sk.S, 0.14), sk.H], tw, 'torso']);
+      for (const i of idx) {
+        const a = sk.arms[i], g = sk.legs[i];
+        if (n === 'upperarm') out.push([[a.s, a.e], W.arm, 'arm' + i]);
+        if (n === 'forearm') out.push([[a.e, a.w], W.arm, 'arm' + i]);
+        if (n === 'shoulder') out.push([[a.s, mix(a.s, a.e, 0.4)], W.arm + 1.5, 'arm' + i]);
+        if (n === 'thigh') out.push([[g.h, g.k], W.leg, 'leg' + i]);
+        if (n === 'shin') out.push([[g.k, g.a], W.leg, 'leg' + i]);
+      }
+    }
+    return out;
+  }
+
+  const ST = `stroke="${C.eq}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+  function anchor(it, sk, i = 0) {
+    const a = it.at || 'hands';
+    if (Array.isArray(a)) return a;
+    const hands = [sk.arms[0].w, sk.arms[1].w], feet = [sk.legs[0].a, sk.legs[1].a];
+    let p;
+    if (a === 'hands') p = sk.front ? mix(hands[0], hands[1], 0.5) : hands[i];
+    else if (a === 'hand0') p = hands[0];
+    else if (a === 'hand1') p = hands[1];
+    else if (a === 'feet') p = sk.front ? mix(feet[0], feet[1], 0.5) : feet[i];
+    else if (a === 'knees') p = sk.legs[i].k;
+    else if (a === 'elbows') p = sk.arms[i].e;
+    else if (a === 'shoulders') p = sk.S;
+    else if (a === 'hip') p = sk.H;
+    else p = hands[0];
+    return it.off ? add(p, it.off) : p;
+  }
+  const disc = (c, r, inner) => `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r}" fill="${C.bg}" ${ST}/>` + (inner ? `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r - 5}" fill="none" ${ST} stroke-opacity=".5"/>` : '') + `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="2.4" fill="${C.eq}"/>`;
+  function equipment(items, sk, layer) {
+    let s = '';
+    for (const it of items) {
+      if ((it.layer || defLayer(it)) !== layer) continue;
+      const c = anchor(it, sk);
+      switch (it.t) {
+        case 'floor': break;
+        case 'barbell': case 'smith': {
+          if (sk.front && !Array.isArray(it.at)) {
+            const h0 = sk.arms[0].w, h1 = sk.arms[1].w, y = (h0[1] + h1[1]) / 2;
+            s += `<line x1="${f(h0[0] - 34)}" y1="${f(y)}" x2="${f(h1[0] + 34)}" y2="${f(y)}" stroke="${C.eq}" stroke-width="3.2" stroke-linecap="round"/>`;
+            for (const x of [h0[0] - 30, h1[0] + 30]) s += `<rect x="${f(x - 3.5)}" y="${f(y - (it.r || 15))}" width="7" height="${2 * (it.r || 15)}" rx="3" fill="${C.bg}" ${ST}/>`;
+          } else s += disc(c, it.r || 15, true);
+          break;
+        }
+        case 'dumbbell': {
+          const list = sk.front ? [anchor({ at: 'hand0' }, sk), anchor({ at: 'hand1' }, sk)] : [c];
+          for (const p of (it.at && it.at !== 'hands' ? [c] : list)) {
+            if (sk.front || it.end) s += `<g transform="translate(${f(p[0])} ${f(p[1])})"><line x1="-6" y1="0" x2="6" y2="0" ${ST}/><rect x="-10" y="-5.5" width="5" height="11" rx="2" fill="${C.bg}" ${ST}/><rect x="5" y="-5.5" width="5" height="11" rx="2" fill="${C.bg}" ${ST}/></g>`;
+            else s += disc(p, 7, false);
+          }
+          break;
+        }
+        case 'kettlebell': s += `<path d="M${f(c[0] - 5)} ${f(c[1] + 2)} Q${f(c[0] - 6)} ${f(c[1] - 7)} ${f(c[0])} ${f(c[1] - 7)} Q${f(c[0] + 6)} ${f(c[1] - 7)} ${f(c[0] + 5)} ${f(c[1] + 2)}" fill="none" ${ST}/><circle cx="${f(c[0])}" cy="${f(c[1] + 8)}" r="8" fill="${C.bg}" ${ST}/>`; break;
+        case 'plate': s += disc(c, it.r || 11, false); break;
+        case 'ball': s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${it.r || 11}" fill="${C.bg}" ${ST}/><path d="M${f(c[0] - (it.r || 11) * 0.7)} ${f(c[1] - (it.r || 11) * 0.3)} Q${f(c[0])} ${f(c[1] + (it.r || 11) * 0.25)} ${f(c[0] + (it.r || 11) * 0.7)} ${f(c[1] - (it.r || 11) * 0.3)}" fill="none" ${ST} stroke-opacity=".5"/>`; break;
+        case 'handle': s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="3.6" fill="${C.eq}"/>`; break;
+        case 'cable': case 'band': {
+          const to = anchor({ at: it.to || 'hands', off: it.toOff }, sk);
+          if (it.t === 'cable') s += `<line x1="${it.from[0]}" y1="${it.from[1]}" x2="${f(to[0])}" y2="${f(to[1])}" stroke="${C.eq}" stroke-width="1.6" stroke-opacity=".85"/><circle cx="${it.from[0]}" cy="${it.from[1]}" r="5" fill="${C.bg}" ${ST}/><circle cx="${f(to[0])}" cy="${f(to[1])}" r="3.4" fill="${C.eq}"/>`;
+          else s += `<line x1="${it.from[0]}" y1="${it.from[1]}" x2="${f(to[0])}" y2="${f(to[1])}" stroke="${C.acc}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".7"/>`;
+          break;
+        }
+        case 'lever': s += `<line x1="${it.from[0]}" y1="${it.from[1]}" x2="${f(c[0])}" y2="${f(c[1])}" stroke="${C.eq}" stroke-width="4" stroke-linecap="round" stroke-opacity=".8"/><circle cx="${it.from[0]}" cy="${it.from[1]}" r="4" fill="${C.eq}"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="4.2" fill="${C.eq}"/>`; break;
+        case 'pad': s += poly(it.p, it.w || 8, C.eq) + poly(it.p, (it.w || 8) - 4, C.bg); break;
+        case 'line': s += `<polyline points="${pts(it.p)}" fill="none" ${ST}${it.dim ? ' stroke-opacity=".5"' : ''}/>`; break;
+        case 'box': s += `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="3" fill="${C.bg}" ${ST}/>`; break;
+        case 'pullbar': s += `<line x1="${it.x1}" y1="${it.y}" x2="${it.x2}" y2="${it.y}" stroke="${C.eq}" stroke-width="4" stroke-linecap="round"/><line x1="${it.x1}" y1="${it.y}" x2="${it.x1}" y2="0" ${ST} stroke-opacity=".5"/><line x1="${it.x2}" y1="${it.y}" x2="${it.x2}" y2="0" ${ST} stroke-opacity=".5"/>`; break;
+        case 'roller': s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${it.r || 6}" fill="${C.bg}" ${ST}/>`; break;
+        case 'platform': { const a = rad(it.ang || 0), l = it.len || 18; s += `<line x1="${f(c[0] - Math.cos(a) * l)}" y1="${f(c[1] - Math.sin(a) * l)}" x2="${f(c[0] + Math.cos(a) * l)}" y2="${f(c[1] + Math.sin(a) * l)}" stroke="${C.eq}" stroke-width="4.5" stroke-linecap="round"/>`; break; }
+        case 'wall': s += `<line x1="${it.x}" y1="${it.y1 || 0}" x2="${it.x}" y2="180" ${ST} stroke-opacity=".6"/>`; break;
+        default: break;
+      }
+      if (it.t === 'smith' || it.rail) {
+        const xs = sk.front && !Array.isArray(it.at) ? [sk.arms[0].w[0] - 24, sk.arms[1].w[0] + 24] : [c[0]];
+        for (const x of xs) s += `<line x1="${f(x)}" y1="4" x2="${f(x)}" y2="180" ${ST} stroke-opacity=".4"/>`;
+      }
+    }
+    return s;
+  }
+  const BACK = { lever: 1, barbell: 1, smith: 1, pad: 1, line: 1, box: 1, pullbar: 1, cable: 1, band: 1, wall: 1, floor: 1, platform: 1 };
+  const defLayer = (it) => (BACK[it.t] ? 'back' : 'front');
+
+  /** SVG de un ejercicio en una pose. spec = { hl:[zonas], eq:[equipo], one, zoom }. */
+  F.svg = function (spec, pose, opts = {}) {
+    const sk = skeleton(pose);
+    const hl = opts.hl === false ? [] : regions(sk, spec.hl || [], spec.one);
+    const tw = sk.front ? W.torsoFront : W.torsoSide;
+    const part = (key) => hl.filter((r) => r[2] === key).map((r) => poly(r[0], r[1], C.acc, key.endsWith('1') && !sk.front ? 0.6 : null)).join('');
+    const arm = (i, c) => poly([sk.arms[i].s, sk.arms[i].e, sk.arms[i].w], W.arm, c) + part('arm' + i);
+    const leg = (i, c) => poly([sk.legs[i].h, sk.legs[i].k, sk.legs[i].a, sk.legs[i].t], W.leg, c) + part('leg' + i);
+    const torso = poly([sk.H, sk.S], tw, C.ink) + part('torso');
+    const head = `<circle cx="${f(sk.head[0])}" cy="${f(sk.head[1])}" r="${L.head}" fill="${C.ink}"/>`;
+    const eq = spec.eq || [];
+    let body;
+    if (sk.front) body = leg(0, C.ink) + leg(1, C.ink) + equipment(eq, sk, 'mid') + torso + arm(0, C.ink) + arm(1, C.ink) + head;
+    else body = arm(1, C.far) + leg(1, C.far) + equipment(eq, sk, 'mid') + torso + head + leg(0, C.ink) + arm(0, C.ink);
+    const z = pose.zoom || spec.zoom || 1;
+    const floor = eq.some((it) => it.t === 'floor') ? `<line x1="8" y1="180" x2="192" y2="180" stroke="${C.eq}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".45"/>` : '';
+    const rot = pose.rot || spec.rot;
+    const g0 = `${equipment(eq, sk, 'back')}${body}${equipment(eq, sk, 'front')}`;
+    const g = rot ? `<g transform="translate(${rot[3] || 0} ${rot[4] || 0}) rotate(${rot[0]} ${rot[1]} ${rot[2]})">${g0}</g>` : g0;
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${floor}${z !== 1 ? `<g transform="matrix(${z} 0 0 ${z} ${f(100 * (1 - z))} ${f(180 * (1 - z))})">${g}</g>` : g}</svg>`;
+  };
+
+  /** Ilustración de un ejercicio del catálogo: { a, b, still, spec } o null. */
+  F.get = (e) => {
+    if (!e || e.custom || !A.POSES) return null;
+    const p = A.POSES[e.id]; if (!p) return null;
+    return { spec: { hl: p.hl || F.regionsFor(e.primary), eq: p.eq || [], one: p.one, zoom: p.zoom, rot: p.rot }, a: p.a, b: p.b || p.a, still: !!p.still || !p.b };
+  };
+
+  /* Vista animada: cualquier elemento [data-fig-anim="id"] alterna entre la pose inicial y la final. */
+  let raf = 0; const t0 = performance.now();
+  function tick(now) {
+    const els = document.querySelectorAll('[data-fig-anim]');
+    if (!els.length) { raf = 0; return; }
+    const ph = ((now - t0) / 2800) % 1, t = 0.5 - 0.5 * Math.cos(ph * Math.PI * 2);
+    els.forEach((el) => { const fg = F.get(A.TR && A.TR.ex(el.dataset.figAnim)); if (fg) el.innerHTML = F.svg(fg.spec, F.lerp(fg.a, fg.b, t)); });
+    raf = requestAnimationFrame(tick);
+  }
+  F.animate = () => { if (!raf) raf = requestAnimationFrame(tick); };
+})(window.App);
+
+</script>
+<script>
+/* Training: poses de las ilustraciones propias (ver figures.js).
+   Cada ejercicio del catálogo: { a: pose inicial, b: pose final, eq: equipo, hl?: zonas, one?: un solo lado }.
+   Las poses se agrupan por familia de movimiento para que variantes parecidas compartan dibujo. */
+(function (A) {
+  const P = A.POSES = {};
+  const def = (ids, spec) => { for (const id of ids.trim().split(/\s+/)) P[id] = spec; };
+  const with_ = (spec, o) => Object.assign({}, spec, o);
+  const cp = (o) => JSON.parse(JSON.stringify(o));
+  const pose = (base, o) => Object.assign(cp(base), o);
+
+  /* ---------- Equipo reutilizable ---------- */
+  const FL = { t: 'floor' };
+  const BB = { t: 'barbell', at: 'hands' };
+  const SM = { t: 'smith', at: 'hands' };
+  const DB = { t: 'dumbbell', at: 'hands' };
+  const DB_END = { t: 'dumbbell', at: 'hands', end: true };
+  const KB = { t: 'kettlebell', at: 'hands' };
+  const PL = { t: 'plate', at: 'hands' };
+  const HD = { t: 'handle', at: 'hands' };
+  const cable = (from, to = 'hands') => ({ t: 'cable', from, to });
+  const band = (from, to = 'hands') => ({ t: 'band', from, to });
+  const pad = (p, w) => ({ t: 'pad', p, w });
+  const line = (p, dim) => ({ t: 'line', p, dim });
+  const box = (x, y, w, h) => ({ t: 'box', x, y, w, h });
+  const lever = (from, at = 'hands') => ({ t: 'lever', from, at });
+
+  /* ---------- Posiciones base ---------- */
+  const STAND = { hip: [100, 97], torso: -90, foot: [[100, 178], [96, 178]] };
+  const FRONT = { view: 'front', hip: [100, 96], torso: -90, foot: [[91, 178], [109, 178]] };
+
+  /* Acostado en banco plano (cabeza a la izquierda, mirando arriba). */
+  const FLAT = { hip: [132, 126], torso: 180, foot: [[162, 178], [158, 178]] };
+  const FLAT_EQ = [FL, pad([[48, 138], [150, 138]]), line([[62, 142], [62, 180]]), line([[138, 142], [138, 180]])];
+  /* Banco inclinado (~35°). */
+  const INC = { hip: [128, 128], torso: -145, foot: [[162, 178], [158, 178]] };
+  const INC_EQ = [FL, pad([[120, 139], [60, 97]]), pad([[116, 141], [150, 141]]), line([[126, 145], [126, 180]]), line([[90, 120], [98, 180]])];
+  /* Banco declinado (cabeza abajo, piernas enganchadas). */
+  const DEC = { hip: [130, 110], torso: 160, foot: [[150, 148], [147, 148]] };
+  const DEC_EQ = [FL, pad([[134, 122], [66, 147]]), { t: 'roller', at: 'feet', off: [3, 6] }, line([[100, 136], [100, 180]]), line([[150, 150], [150, 180]])];
+  /* Sentado con respaldo vertical. */
+  const SEAT = { hip: [92, 134], torso: -92, foot: [[128, 178], [124, 178]] };
+  const SEAT_EQ = [FL, pad([[70, 143], [114, 143]]), pad([[76, 140], [74, 66]]), line([[92, 147], [92, 180]])];
+
+  /* =================== PECHO =================== */
+  const bench = { eq: FLAT_EQ, a: pose(FLAT, { hand: [[82, 70], [82, 70]] }), b: pose(FLAT, { hand: [[96, 110], [96, 110]] }) };
+  def('ek0042', with_(bench, { eq: [...FLAT_EQ, BB] }));
+  def('ek0055', with_(bench, { eq: [...FLAT_EQ, DB] }));
+  def('ek0078', with_(bench, { eq: [...FLAT_EQ, SM] }));
+  def('ek0049', with_(bench, { eq: [...FLAT_EQ, BB], a: pose(FLAT, { hand: [[84, 70], [84, 70]] }), b: pose(FLAT, { hand: [[100, 108], [100, 108]] }) }));
+  def('ek0195', with_(P.ek0049, { eq: [...FLAT_EQ, SM] }));
+  def('ek0175', with_(bench, { eq: [...FLAT_EQ, BB], a: pose(FLAT, { hand: [[84, 70], [84, 70]] }), b: pose(FLAT, { hand: [[88, 96], [88, 96]], elbow: [1, 1] }) }));
+
+  const incline = { eq: INC_EQ, a: pose(INC, { hand: [[90, 42], [90, 42]] }), b: pose(INC, { hand: [[100, 88], [100, 88]] }) };
+  def('ek0043', with_(incline, { eq: [...INC_EQ, BB] }));
+  def('ek0061 ek0059', with_(incline, { eq: [...INC_EQ, DB] }));
+  def('ek0081', with_(incline, { eq: [...INC_EQ, SM] }));
+  def('ek0044', with_(incline, { eq: [...INC_EQ, band([126, 150])] }));
+
+  const decline = { eq: DEC_EQ, a: pose(DEC, { hand: [[83, 72], [83, 72]] }), b: pose(DEC, { hand: [[94, 116], [94, 116]] }) };
+  def('ek0051', with_(decline, { eq: [...DEC_EQ, BB] }));
+  def('ek0052', with_(decline, { eq: [...DEC_EQ, DB] }));
+
+  /* Press en máquina (sentado, empuje al frente). */
+  const MSEAT = { hip: [86, 132], torso: -92, foot: [[120, 178], [116, 178]] };
+  const MPRESS_EQ = [FL, pad([[64, 141], [108, 141]]), pad([[73, 134], [71, 68]]), line([[86, 145], [86, 180]]), line([[176, 20], [176, 180]], true), lever([176, 44]), HD];
+  def('ek0066', { eq: MPRESS_EQ, a: pose(MSEAT, { hand: [[108, 88], [108, 88]] }), b: pose(MSEAT, { hand: [[138, 86], [138, 86]] }) });
+  def('ek0084', { eq: MPRESS_EQ, a: pose(MSEAT, { hand: [[106, 80], [106, 80]] }), b: pose(MSEAT, { hand: [[126, 46], [126, 46]] }) });
+  def('ek0085', { eq: MPRESS_EQ, a: pose(MSEAT, { hand: [[106, 94], [106, 94]] }), b: pose(MSEAT, { hand: [[134, 110], [134, 110]] }) });
+
+  /* Aperturas acostado: vista de frente desde los pies (brazos arriba → abiertos). */
+  /* Aperturas acostado: vista desde arriba (cuerpo sobre el banco, brazos de arriba del pecho → abiertos). */
+  const FLYV = { view: 'front', hip: [100, 116], torso: -90, leg: [[93, 90], [87, 90]], legScale: [[0.62, 0.72], [0.62, 0.72]], toe: [-90, -90] };
+  const FLY_EQ = [box(84, 34, 32, 96), { t: 'box', x: 88, y: 128, w: 24, h: 4 }];
+  const flyA = pose(FLYV, { arm: [[-58, -66], [-122, -114]], armScale: [[0.42, 0.42], [0.42, 0.42]] });
+  const flyB = pose(FLYV, { arm: [[-182, -176], [2, -4]], armScale: [[1, 1], [1, 1]] });
+  def('ek0056 ek0062 ek0053', { eq: [...FLY_EQ, DB], a: flyA, b: flyB });
+  def('ek0057 ek0060', { eq: [...FLY_EQ, cable([18, 74], 'hand0'), cable([182, 74], 'hand1')], a: flyA, b: flyB });
+  /* Pec deck: sentado de frente, codos que se juntan. */
+  const PECV = { view: 'front', hip: [100, 124], torso: -90, leg: [[95, 92], [85, 88]], legScale: [[0.3, 1], [0.3, 1]] };
+  def('ek0047', { eq: [FL, box(80, 128, 40, 7), line([[100, 135], [100, 180]]), box(84, 54, 32, 74)],
+    a: pose(PECV, { arm: [[180, -90], [0, -90]] }), b: pose(PECV, { arm: [[150, -90], [30, -90]], armScale: [[0.4, 1], [0.4, 1]] }) });
+  /* Cruce de poleas / bandas (de pie, de frente). */
+  const cross = { a: pose(FRONT, { hand: [[40, 40], [160, 40]] }), b: pose(FRONT, { hand: [[95, 100], [105, 100]] }) };
+  def('ek0048', with_(cross, { eq: [FL, cable([16, 22], 'hand0'), cable([184, 22], 'hand1')] }));
+  def('ek0050', with_(cross, { eq: [FL, band([12, 60], 'hand0'), band([188, 60], 'hand1')], a: pose(FRONT, { hand: [[36, 62], [164, 62]] }) }));
+
+  /* Flexiones. */
+  const PUSH = { toe: [105, 105], elbow: [1, 1] };
+  const pushA = pose(PUSH, { hip: [89.7, 143.4], torso: -21.9, hand: [[138, 178], [138, 178]], foot: [[14, 168], [14, 168]] });
+  const pushB = pose(PUSH, { hip: [95.8, 161.9], torso: -4.3, hand: [[140, 178], [140, 178]], foot: [[14, 168], [14, 168]] });
+  def('ek0077 ek0188', { eq: [FL], a: pushA, b: pushB });
+  def('ek0301', { eq: [FL, box(4, 136, 38, 44)], a: pose(PUSH, { hip: [102, 125.5], torso: -1.7, hand: [[150, 178], [150, 178]], foot: [[20, 128], [20, 128]], toe: [90, 90] }),
+    b: pose(PUSH, { hip: [100.1, 145.2], torso: 12, hand: [[146, 178], [146, 178]], foot: [[20, 128], [20, 128]], toe: [90, 90] }) });
+
+  /* Fondos en paralelas. */
+  const DIP_EQ = [FL, line([[80, 104], [124, 104]]), line([[120, 104], [120, 180]], true)];
+  const dipA = { hip: [104, 96], torso: -100, hand: [[100, 102], [100, 102]], foot: [[78, 148], [80, 146]], knee: [-1, -1], toe: [70, 70] };
+  def('ek0054', { eq: DIP_EQ, a: pose(dipA, { torso: -104 }), b: pose(dipA, { hip: [108, 124], torso: -112, foot: [[80, 172], [82, 170]] }) });
+  def('ek0172', { eq: DIP_EQ, a: dipA, b: pose(dipA, { hip: [104, 124], torso: -96, foot: [[78, 172], [80, 170]] }) });
+  def('ek0162', { eq: [FL, box(40, 122, 44, 58)], a: { hip: [84, 120], torso: -96, hand: [[70, 122], [70, 122]], foot: [[150, 176], [146, 176]], elbow: [1, 1], toe: [-60, -60] },
+    b: { hip: [86, 150], torso: -96, hand: [[70, 122], [70, 122]], foot: [[150, 176], [146, 176]], elbow: [1, 1], toe: [-60, -60] } });
+  def('ek0171', { eq: [...SEAT_EQ, lever([56, 108]), HD], a: pose(SEAT, { hand: [[104, 92], [104, 92]] }), b: pose(SEAT, { hand: [[100, 126], [100, 126]] }) });
+
+  /* Pullover acostado. */
+  const pullover = { a: pose(FLAT, { arm: [[-88, -88], [-88, -88]] }), b: pose(FLAT, { arm: [[-165, -160], [-165, -160]] }) };
+  def('ek0079', with_(pullover, { eq: [...FLAT_EQ, DB_END] }));
+  def('ek0045', with_(pullover, { eq: [...FLAT_EQ, BB] }));
+
+  /* =================== ESPALDA =================== */
+  const PULL_EQ = [{ t: 'pullbar', x1: 70, x2: 140, y: 30 }];
+  const pullup = { eq: PULL_EQ, hl: ['lats', 'upperarm'],
+    a: { hip: [96, 136], torso: -94, hand: [[104, 30], [104, 30]], foot: [[72, 190], [76, 189]] },
+    b: { hip: [82, 92], torso: -92, hand: [[104, 30], [104, 30]], foot: [[58, 152], [62, 151]] } };
+  def('ek0087 ek0089', pullup);
+  /* Jalón al pecho (sentado en máquina). */
+  const PD_EQ = [FL, line([[60, 180], [60, 8], [100, 8]], true), { t: 'roller', at: [100, 12], r: 5 }, line([[92, 180], [92, 148]]), pad([[70, 145], [114, 145]]), cable([100, 12]), { t: 'roller', at: [128, 122], layer: 'front' }];
+  const PDS = { hip: [96, 134], torso: -96, foot: [[134, 176], [131, 176]] };
+  const pulldown = { eq: PD_EQ, hl: ['lats', 'upperarm'], a: pose(PDS, { hand: [[98, 28], [98, 28]] }), b: pose(PDS, { hand: [[112, 66], [112, 66]] }) };
+  def('ek0097 ek0093 ek0096', pulldown);
+  def('ek0092', { eq: [FL, cable([178, 20])], hl: ['lats'], a: pose(STAND, { hip: [92, 100], torso: -80, arm: [[-38, -38], [-36, -36]] }), b: pose(STAND, { hip: [92, 100], torso: -80, arm: [[82, 82], [84, 84]] }) });
+
+  /* Remo inclinado. */
+  const ROWB = { hip: [76, 112], torso: -20, foot: [[100, 178], [97, 178]] };
+  const row = { a: pose(ROWB, { hand: [[124, 150], [124, 150]] }), b: pose(ROWB, { hand: [[112, 118], [112, 118]] }) };
+  def('xbbrow ek0026', with_(row, { eq: [FL, BB] }));
+  def('ek0029', with_(row, { eq: [FL, lever([20, 178]), { t: 'plate', at: 'hands', off: [-8, 4], layer: 'back' }] }));
+  def('ek0024', with_(row, { eq: [FL, DB], b: pose(ROWB, { hand: [[120, 106], [120, 106]] }) }));
+  def('ek0028', with_(row, { eq: [FL, BB], b: pose(ROWB, { hand: [[120, 106], [120, 106]] }) }));
+  def('ek0022', with_(row, { eq: [FL, SM], b: pose(ROWB, { hand: [[120, 106], [120, 106]] }) }));
+  /* Remo sentado en polea. */
+  const SROW = { hip: [70, 150], torso: -84, foot: [[148, 160], [146, 160]] };
+  def('ek0025', { eq: [FL, pad([[46, 160], [94, 160]]), line([[70, 164], [70, 180]]), line([[156, 136], [156, 180]]), cable([186, 112])],
+    a: pose(SROW, { torso: -74, hand: [[132, 108], [132, 108]] }), b: pose(SROW, { hand: [[86, 118], [86, 118]] }) });
+  /* Remo invertido. */
+  def('ek0086', { eq: [FL, line([[150, 70], [150, 180]]), line([[130, 96], [150, 96]]), { t: 'roller', at: [130, 96], r: 4 }], hl: ['lats'],
+    a: { hip: [77, 163], torso: -12, hand: [[130, 96], [130, 96]], foot: [[40, 178], [42, 178]], knee: [1, 1], elbow: [-1, -1] },
+    b: { hip: [79, 142], torso: -30, hand: [[130, 96], [130, 96]], foot: [[40, 178], [42, 178]], knee: [1, 1], elbow: [-1, -1] } });
+  /* Remo con mancuerna a una mano, rodilla en el banco. */
+  const ONEROW = { hip: [80, 104], torso: -6, foot: [[78, 178], [56, 147]], toe: [0, 180] };
+  const ONEROW_EQ = [FL, pad([[50, 154], [150, 154]]), line([[64, 158], [64, 180]]), line([[140, 158], [140, 180]])];
+  def('wg81', { eq: [...ONEROW_EQ, { t: 'dumbbell', at: 'hand0' }], one: true, a: pose(ONEROW, { hand: [[126, 152], [134, 152]] }), b: pose(ONEROW, { hand: [[112, 112], [134, 152]] }) });
+  def('xcablerow', { eq: [FL, cable([184, 68], 'hand0')], one: true,
+    a: pose(STAND, { hip: [86, 100], torso: -70, foot: [[120, 178], [80, 178]], hand: [[156, 66], 'hip'] }),
+    b: pose(STAND, { hip: [86, 100], torso: -70, foot: [[120, 178], [80, 178]], hand: [[104, 78], 'hip'] }) });
+
+  /* Peso muerto. */
+  const DL_A = { hip: [78, 128], torso: -20, hand: [[120, 164], [120, 164]], foot: [[104, 178], [101, 178]] };
+  const DL_B = { hip: [100, 100], torso: -88, hand: [[104, 104], [104, 104]], foot: [[104, 178], [101, 178]] };
+  def('ek0099', { eq: [FL, { t: 'barbell', at: 'hands', r: 16 }], hl: ['thigh', 'glutes', 'lowback'], a: DL_A, b: DL_B });
+  def('ek0107', { eq: [FL, DB], hl: ['thigh', 'glutes', 'lowback'], a: pose(DL_A, { hand: [[118, 164], [118, 164]] }), b: DL_B });
+  def('wg1088', { eq: [FL, DB_END], hl: ['glutes', 'thigh'], a: pose(FRONT, { hip: [100, 128], foot: [[64, 178], [136, 178]], hand: [[98, 150], [102, 150]] }),
+    b: pose(FRONT, { hip: [100, 100], foot: [[66, 178], [134, 178]], hand: [[98, 106], [102, 106]] }) });
+  /* Buenos días. */
+  const SQ_A = { hip: [100, 100], torso: -84, hand: ['nape', 'nape'], elbow: [-1, -1], foot: [[100, 178], [97, 178]] };
+  def('ek0101', { eq: [FL, { t: 'barbell', at: 'hands', layer: 'back' }], hl: ['thigh', 'lowback'], a: SQ_A, b: pose(SQ_A, { hip: [80, 102], torso: -12 }) });
+  /* Hiperextensiones (banco a 45°). */
+  def('ek0103', { eq: [FL, pad([[92, 138], [124, 112]]), { t: 'roller', at: [64, 170], r: 6 }, line([[108, 130], [108, 180]]), line([[64, 176], [64, 180]])], hl: ['lowback', 'glutes'],
+    a: { hip: [122.8, 107.3], torso: 70, foot: [[60, 160], [62, 158]], hand: ['chest', 'chest'], toe: [-50, -50] },
+    b: { hip: [122.8, 107.3], torso: -40, foot: [[60, 160], [62, 158]], hand: ['chest', 'chest'], toe: [-50, -50] } });
+  def('ek0104', { eq: [FL, { t: 'ball', at: [104, 152], r: 28 }], hl: ['lowback'],
+    a: { hip: [100, 122], torso: 40, foot: [[22, 172], [24, 172]], hand: ['head', 'head'], toe: [100, 100] },
+    b: { hip: [100, 122], torso: -18, foot: [[22, 172], [24, 172]], hand: ['head', 'head'], toe: [100, 100] } });
+  def('ek0105', { eq: [FL], zoom: 0.74, hl: ['lowback', 'glutes'],
+    a: { hip: [60, 170], torso: 0, arm: [[0, 0], [0, 0]], leg: [[180, 180], [180, 180]], toe: [90, 90] },
+    b: { hip: [60, 170], torso: -10, arm: [[-16, -16], [-16, -16]], leg: [[190, 190], [190, 190]], toe: [100, 100] } });
+
+  /* =================== HOMBROS =================== */
+  const ohp = { a: pose(SEAT, { hand: [[104, 80], [104, 80]] }), b: pose(SEAT, { hand: [[94, 26], [94, 26]] }) };
+  def('ek0004', with_(ohp, { eq: [...SEAT_EQ, BB] }));
+  def('ek0012 ek0006', with_(ohp, { eq: [...SEAT_EQ, DB] }));
+  def('ek0038', with_(ohp, { eq: [...SEAT_EQ, { t: 'dumbbell', at: 'hand0' }], one: true, a: pose(SEAT, { hand: [[104, 80], 'hip'] }), b: pose(SEAT, { hand: [[94, 26], 'hip'] }) }));
+  const ISEAT = { hip: [96, 134], torso: -108, foot: [[134, 178], [130, 178]] };
+  def('ek0031', { eq: [FL, pad([[90, 143], [126, 143]]), pad([[84, 139], [64, 76]]), line([[96, 147], [96, 180]]), DB],
+    a: pose(ISEAT, { hand: [[92, 82], [92, 82]] }), b: pose(ISEAT, { hand: [[86, 28], [86, 28]] }) });
+  def('ek0003', with_(ohp, { eq: [...SEAT_EQ, lever([44, 30]), HD] }));
+  /* Elevaciones laterales (de frente). */
+  const latA = pose(FRONT, { arm: [[104, 100], [76, 80]] }), latB = pose(FRONT, { arm: [[182, 176], [-2, 4]] });
+  def('ek0018', { eq: [FL, DB], a: latA, b: latB });
+  def('wg1378', { eq: [FL, cable([172, 176], 'hand0')], one: true, a: pose(FRONT, { arm: [[70, 60], [88, 88]] }), b: pose(FRONT, { arm: [[182, 176], [88, 88]] }) });
+  /* Elevaciones frontales (de lado). */
+  const frA = pose(STAND, { arm: [[88, 88], [92, 92]] }), frB = pose(STAND, { arm: [[-6, -6], [-2, -2]] });
+  def('ek0033', { eq: [FL, DB], a: frA, b: frB });
+  def('ek0007', { eq: [FL, BB], a: frA, b: frB });
+  def('ek0008', { eq: [FL, cable([84, 178])], a: frA, b: frB });
+  /* Pájaro (deltoides posterior): inclinado hacia delante, visto de frente. */
+  const BENT = { view: 'front', hip: [100, 98], torso: -90, torsoScale: 0.45, headAt: [100, 80], foot: [[90, 178], [110, 178]] };
+  const rearA = pose(BENT, { arm: [[94, 92], [86, 88]] }), rearB = pose(BENT, { arm: [[178, 172], [2, 8]] });
+  def('ek0023 ek0032', { eq: [FL, DB], a: rearA, b: rearB });
+  def('ek0037', { eq: [FL, { t: 'dumbbell', at: 'hand0' }], one: true, a: rearA, b: pose(rearB, { arm: [[178, 172], [86, 88]] }) });
+  def('ek0017 ek0035', { eq: [FL, cable([172, 176], 'hand0'), cable([28, 176], 'hand1')], a: rearA, b: rearB });
+  def('wg822', { eq: [FL, cable([184, 44], 'hand0'), cable([16, 44], 'hand1')], a: pose(FRONT, { hand: [[140, 62], [60, 62]] }), b: pose(FRONT, { hand: [[30, 54], [170, 54]] }) });
+  def('wg1732', { eq: [FL, band([192, 50])], hl: ['shoulder', 'lats'], a: pose(STAND, { hand: [[150, 54], [150, 54]] }), b: pose(STAND, { hand: [[118, 40], [118, 40]], elbow: [-1, -1] }) });
+  /* Remo al mentón (de frente). */
+  const upA = pose(FRONT, { arm: [[95, 95], [85, 85]] }), upB = pose(FRONT, { hand: [[95, 66], [105, 66]] });
+  def('ek0014', { eq: [FL, BB], a: upA, b: upB });
+  def('ek0016', { eq: [FL, DB], a: upA, b: upB });
+  def('ek0015', { eq: [FL, cable([100, 180])], a: upA, b: upB });
+  def('ek0013', { eq: [FL, SM], a: upA, b: upB });
+  def('ek0094', { eq: [FL, band([94, 178], 'hand0'), band([106, 178], 'hand1')], a: upA, b: upB });
+  def('ek0039', { eq: [FL, { t: 'dumbbell', at: 'hand0' }], one: true, a: upA, b: pose(FRONT, { hand: [[95, 66], 'hip'] }) });
+  /* Encogimientos (de frente). */
+  const shA = pose(FRONT, { arm: [[95, 95], [85, 85]] }), shB = pose(shA, { shrug: 8 });
+  def('ek0030', { eq: [FL, BB], a: shA, b: shB });
+  def('ek0005', { eq: [FL, DB], a: shA, b: shB });
+  def('ek0009', { eq: [FL, cable([100, 180])], a: shA, b: shB });
+  def('ek0041', { eq: [FL, SM], a: shA, b: shB });
+  /* Rotación interna en polea (de frente). */
+  def('ek0034', { eq: [FL, cable([10, 112], 'hand0')], one: true, a: pose(FRONT, { arm: [[92, 180], [88, 88]] }), b: pose(FRONT, { arm: [[92, 14], [88, 88]] }) });
+
+  /* =================== BRAZOS =================== */
+  const curlA = pose(STAND, { arm: [[92, 90], [94, 92]] }), curlB = pose(STAND, { arm: [[92, -64], [94, -62]] });
+  const curl = { a: curlA, b: curlB };
+  def('ek0211 xrevbar', with_(curl, { eq: [FL, { t: 'barbell', at: 'hands', r: 13 }] }));
+  def('ek0226', with_(curl, { eq: [FL, { t: 'barbell', at: 'hands', r: 13 }] }));
+  def('ek0224 ek0227 ek0221 ek0257 ek0251', with_(curl, { eq: [FL, DB] }));
+  def('ek0241', with_(curl, { eq: [FL, PL] }));
+  def('ek0223', { eq: [FL, DB], one: true, a: curlA, b: pose(STAND, { arm: [[92, -64], [94, 92]] }) });
+  def('ek0212 ek0216', with_(curl, { eq: [FL, cable([132, 178])] }));
+  def('ek0247', { eq: [FL, cable([132, 178], 'hand0')], one: true, a: curlA, b: pose(STAND, { arm: [[92, -64], [94, 92]] }) });
+  def('ek0261', { eq: [FL, band([100, 178], 'hand0')], one: true, a: curlA, b: pose(STAND, { arm: [[92, -64], [94, 92]] }) });
+  def('ek0222', { eq: [FL, BB], a: pose(STAND, { hand: [[102, 104], [102, 104]] }), b: pose(STAND, { hand: [[104, 64], [104, 64]] }) });
+  /* Curl inclinado. */
+  const ICURL = { hip: [100, 134], torso: -115, foot: [[140, 178], [136, 178]] };
+  def('ek0214', { eq: [FL, pad([[88, 140], [60, 80]]), pad([[92, 144], [130, 144]]), line([[104, 148], [104, 180]]), DB],
+    a: pose(ICURL, { arm: [[90, 90], [92, 92]] }), b: pose(ICURL, { arm: [[90, -55], [92, 92]] }), one: true });
+  /* Curl concentrado. */
+  def('ek0220', { eq: [FL, box(50, 142, 50, 38), { t: 'dumbbell', at: 'hand0' }], one: true,
+    a: { hip: [84, 134], torso: -50, arm: [[95, 95], [60, 10]], foot: [[136, 178], [132, 178]] },
+    b: { hip: [84, 134], torso: -50, arm: [[95, -75], [60, 10]], foot: [[136, 178], [132, 178]] } });
+  /* Curl araña (pecho apoyado en banco inclinado). */
+  def('ek0245', { eq: [FL, pad([[86, 113], [116, 87]]), line([[90, 108], [86, 180]]), { t: "barbell", at: "hands", r: 13 }],
+    a: { hip: [70, 110], torso: -40, arm: [[90, 90], [92, 92]], foot: [[60, 178], [56, 178]] },
+    b: { hip: [70, 110], torso: -40, arm: [[90, -50], [92, -48]], foot: [[60, 178], [56, 178]] } });
+  /* Curl predicador / en máquina (brazos sobre el cojín). */
+  const PREACH = { hip: [80, 134], torso: -85, foot: [[118, 178], [114, 178]] };
+  const PREACH_EQ = [FL, pad([[60, 143], [100, 143]]), line([[80, 147], [80, 180]]), pad([[86, 96], [110, 124]], 10), line([[112, 126], [112, 180]])];
+  const preacher = { a: pose(PREACH, { arm: [[50, 55], [52, 57]] }), b: pose(PREACH, { arm: [[50, -70], [52, -68]] }) };
+  def('ek0239', with_(preacher, { eq: [...PREACH_EQ, { t: 'barbell', at: 'hands', r: 13 }] }));
+  def('ek0237', with_(preacher, { eq: [...PREACH_EQ, { t: 'dumbbell', at: 'hand0' }], one: true, a: pose(PREACH, { arm: [[50, 55], [100, 90]] }), b: pose(PREACH, { arm: [[50, -70], [100, 90]] }) }));
+  def('ek0236 ek0253', with_(preacher, { eq: [...PREACH_EQ, lever([112, 124]), HD] }));
+  /* Curl de muñeca (antebrazos sobre los muslos). */
+  const WRIST = { hip: [80, 132], torso: -55, foot: [[122, 176], [118, 176]] };
+  def('xwristcurl xrevwrist', { eq: [FL, box(48, 140, 44, 40), { t: 'barbell', at: 'hands', r: 12 }],
+    a: pose(WRIST, { arm: [[78, 18], [80, 20]] }), b: pose(WRIST, { arm: [[78, -14], [80, -12]] }) });
+  /* Paseo del granjero. */
+  def('xfarmer', { eq: [FL, DB], hl: ['forearm', 'traps'], a: pose(STAND, { arm: [[92, 90], [94, 92]], foot: [[118, 178], [84, 178]] }), b: pose(STAND, { arm: [[92, 90], [94, 92]], foot: [[86, 178], [116, 178]] }) });
+
+  /* Tríceps en polea alta. */
+  const PDN = { hip: [96, 100], torso: -84, foot: [[98, 178], [94, 178]] };
+  const pushdown = { eq: [FL, cable([128, 8])], a: pose(PDN, { arm: [[95, -30], [97, -28]] }), b: pose(PDN, { arm: [[95, 85], [97, 87]] }) };
+  def('ek0205 ek0206 ek0207 ek0189', pushdown);
+  def('ek0166', with_(pushdown, { eq: [FL, cable([128, 8], 'hand0')], one: true, b: pose(PDN, { arm: [[95, 85], [97, -28]] }) }));
+  /* Rompecráneos (acostado). */
+  const skull = { a: pose(FLAT, { arm: [[-95, -95], [-95, -95]] }), b: pose(FLAT, { arm: [[-102, -200], [-102, -200]] }) };
+  def('ek0183', with_(skull, { eq: [...FLAT_EQ, { t: 'barbell', at: 'hands', r: 13 }] }));
+  def('ek0181', with_(skull, { eq: [...FLAT_EQ, DB_END] }));
+  def('ek0165', with_(skull, { eq: [...FLAT_EQ, cable([22, 150])] }));
+  def('ek0170', { eq: [...DEC_EQ, { t: 'barbell', at: 'hands', r: 13 }], a: pose(DEC, { arm: [[-92, -92], [-92, -92]] }), b: pose(DEC, { arm: [[-100, -200], [-100, -200]] }) });
+  def('ek0174', { eq: [...INC_EQ, { t: 'barbell', at: 'hands', r: 13 }], a: pose(INC, { arm: [[-100, -100], [-100, -100]] }), b: pose(INC, { arm: [[-108, -215], [-108, -215]] }) });
+  /* Extensión sobre la cabeza (sentado). */
+  const OHS = { hip: [96, 134], torso: -90, foot: [[132, 178], [128, 178]] };
+  const OHS_EQ = [FL, pad([[74, 143], [118, 143]]), line([[96, 147], [96, 180]])];
+  const ohx = { a: pose(OHS, { arm: [[-100, 110], [-100, 110]] }), b: pose(OHS, { arm: [[-100, 265], [-100, 265]] }) };
+  def('ek0167', with_(ohx, { eq: [...OHS_EQ, DB_END] }));
+  def('ek0173', with_(ohx, { eq: [...OHS_EQ, { t: 'dumbbell', at: 'hand0' }], one: true, a: pose(OHS, { arm: [[-100, 110], [92, 92]] }), b: pose(OHS, { arm: [[-100, 265], [92, 92]] }) }));
+  def('ek0193', with_(ohx, { eq: [...OHS_EQ, { t: 'barbell', at: 'hands', r: 13 }] }));
+  def('ek0210', with_(ohx, { eq: [...OHS_EQ, lever([60, 60]), HD] }));
+  def('ek0203', { eq: [...FLAT_EQ, DB], a: pose(FLAT, { arm: [[-90, 30], [-90, 30]] }), b: pose(FLAT, { arm: [[-90, -90], [-90, -90]] }) });
+  /* Patada de tríceps. */
+  def('ek0204', { eq: [...ONEROW_EQ, { t: 'dumbbell', at: 'hand0' }], one: true, a: pose(ONEROW, { arm: [[178, 90], [90, 90]], hand: undefined }), b: pose(ONEROW, { arm: [[178, 178], [90, 90]] }) });
+
+  /* =================== PIERNAS =================== */
+  const SQ_B = { hip: [72, 136], torso: -55, hand: ['nape', 'nape'], elbow: [-1, -1], foot: [[100, 178], [97, 178]] };
+  const BBACK = { t: 'barbell', at: 'hands', layer: 'back' };
+  def('ek0122', { eq: [FL, BBACK], hl: ['thigh', 'glutes'], a: SQ_A, b: SQ_B });
+  def('ek0124', { eq: [FL, { t: 'smith', at: 'hands', layer: 'back' }], hl: ['thigh', 'glutes'], a: SQ_A, b: SQ_B });
+  def('ek0133', { eq: [FL, BBACK, box(40, 140, 40, 40)], hl: ['thigh', 'glutes'], a: SQ_A, b: pose(SQ_B, { hip: [70, 132] }) });
+  def('ek0155', { eq: [FL, band([100, 178], 'hands')], hl: ['thigh', 'glutes'], a: SQ_A, b: SQ_B });
+  const frontA = pose(SQ_A, { torso: -86, hand: undefined, arm: [[0, 190], [0, 190]] }), frontB = pose(SQ_B, { torso: -68, hip: [76, 138], hand: undefined, arm: [[0, 190], [0, 190]] });
+  def('ek0138', { eq: [FL, BBACK], a: frontA, b: frontB });
+  def('ek0161', { eq: [FL, BB], a: pose(frontA, { arm: [[80, -20], [80, -20]] }), b: pose(frontB, { arm: [[60, -40], [60, -40]] }) });
+  def('ek0151', { eq: [FL, BB], a: pose(frontA, { arm: [[-92, -92], [-92, -92]] }), b: pose(frontB, { arm: [[-96, -96], [-96, -96]] }) });
+  def('ek0130', { eq: [FL, DB], a: pose(frontA, { arm: [[90, 90], [92, 92]] }), b: pose(frontB, { arm: [[90, 90], [92, 92]] }) });
+  def('wg203', { eq: [FL, { t: 'dumbbell', at: 'hand0', end: true }], a: pose(frontA, { arm: [[80, -80], [80, -80]] }), b: pose(frontB, { arm: [[70, -90], [70, -90]] }) });
+  def('ek0152', { eq: [FL, DB_END], hl: ['thigh', 'glutes'], a: pose(FRONT, { hip: [100, 100], foot: [[66, 178], [134, 178]], hand: [[98, 108], [102, 108]] }),
+    b: pose(FRONT, { hip: [100, 132], foot: [[64, 178], [136, 178]], hand: [[98, 138], [102, 138]] }) });
+  /* Sentadilla hack y prensa. */
+  def('ek0123', { eq: [FL, pad([[72, 108], [52, 58]]), line([[60, 120], [140, 180]], true), { t: 'platform', at: 'feet', ang: -25, len: 16 }, line([[56, 50], [70, 44]])],
+    a: { hip: [84, 97], torso: -112, foot: [[118, 170], [115, 170]], arm: [[60, -70], [60, -70]], toe: [-25, -25] },
+    b: { hip: [99, 134], torso: -112, foot: [[118, 170], [115, 170]], arm: [[60, -70], [60, -70]], toe: [-25, -25] } });
+  def('ek0125', { eq: [FL, { t: 'barbell', at: 'hands', r: 15 }], a: { hip: [80, 132], torso: -62, hand: [[86, 160], [86, 160]], foot: [[104, 178], [101, 178]] }, b: { hip: [100, 100], torso: -90, hand: [[92, 104], [92, 104]], foot: [[104, 178], [101, 178]] } });
+  def('ek0127', { eq: [FL, pad([[92, 158], [50, 132]]), line([[70, 152], [70, 180]]), line([[120, 178], [176, 92]], true), { t: 'platform', at: 'feet', ang: 51, len: 18 }],
+    a: { hip: [104, 148], torso: -150, foot: [[136, 112], [134, 114]], knee: [-1, -1], hand: [[104, 142], [104, 142]], toe: [-40, -40] },
+    b: { hip: [104, 148], torso: -150, foot: [[166, 98], [164, 100]], knee: [-1, -1], hand: [[104, 142], [104, 142]], toe: [-40, -40] } });
+  /* Extensión de cuádriceps. */
+  const LEXT = { hip: [80, 132], torso: -95, hand: [[82, 140], [82, 140]] };
+  def('ek0142', { eq: [FL, pad([[58, 141], [104, 141]]), pad([[66, 138], [62, 76]]), line([[80, 145], [80, 180]]), { t: 'roller', at: 'feet', off: [5, 2] }],
+    a: pose(LEXT, { leg: [[0, 100], [2, 100]] }), b: pose(LEXT, { leg: [[0, 4], [2, 6]] }) });
+  def('ek0158', { eq: [FL, { t: 'plate', at: 'hands', layer: 'front' }], a: pose(STAND, { hand: ['chest', 'chest'], toe: [10, 10] }), b: { hip: [118, 128], torso: -112, hand: ['chest', 'chest'], foot: [[100, 172], [96, 172]], toe: [30, 30] } });
+  /* Zancadas. */
+  const LUNGE_B = { hip: [96, 128], torso: -90, foot: [[140, 178], [56, 170]], toe: [0, 40] };
+  const lungeDB = { a: pose(STAND, { arm: [[92, 90], [94, 92]] }), b: pose(LUNGE_B, { arm: [[92, 90], [94, 92]] }) };
+  const lungeBB = { a: SQ_A, b: pose(LUNGE_B, { hand: ['nape', 'nape'], elbow: [-1, -1] }) };
+  def('ek0115 ek0121 ek0129', with_(lungeDB, { eq: [FL, DB] }));
+  def('ek0114 ek0128', with_(lungeBB, { eq: [FL, BBACK] }));
+  def('ek0147', { eq: [FL, BBACK, box(14, 140, 42, 40)], a: { hip: [100, 100], torso: -88, hand: ['nape', 'nape'], elbow: [-1, -1], foot: [[128, 178], [40, 134]], toe: [0, 180] },
+    b: { hip: [92, 132], torso: -86, hand: ['nape', 'nape'], elbow: [-1, -1], foot: [[128, 178], [40, 134]], toe: [0, 180] } });
+  def('ek0132', { eq: [FL, BBACK], a: pose(LUNGE_B, { hip: [98, 104], hand: ['nape', 'nape'], elbow: [-1, -1] }), b: pose(LUNGE_B, { hand: ['nape', 'nape'], elbow: [-1, -1] }) });
+  /* Subidas al cajón. */
+  const STEP_EQ = [FL, box(118, 140, 56, 40)];
+  const stepA = { hip: [100, 100], torso: -88, foot: [[138, 138], [96, 178]] }, stepB = { hip: [130, 62], torso: -90, foot: [[138, 138], [112, 124]], knee: [-1, 1] };
+  def('ek0137', { eq: [...STEP_EQ, DB], a: pose(stepA, { arm: [[92, 90], [94, 92]] }), b: pose(stepB, { arm: [[92, 90], [94, 92]] }) });
+  def('ek0134', { eq: [...STEP_EQ, BBACK], a: pose(stepA, { hand: ['nape', 'nape'], elbow: [-1, -1] }), b: pose(stepB, { hand: ['nape', 'nape'], elbow: [-1, -1] }) });
+  /* Aductores / abductores en máquina (sentado, de frente). */
+  const ADDV = { view: 'front', hip: [100, 124], torso: -90, legScale: [[0.6, 1], [0.6, 1]], hand: [[84, 128], [116, 128]] };
+  const ADD_EQ = [FL, box(78, 128, 44, 7), line([[100, 135], [100, 180]]), box(84, 54, 32, 72)];
+  def('ek0157', { eq: [...ADD_EQ, { t: 'roller', at: 'knees', r: 5 }], a: pose(ADDV, { leg: [[145, 96], [35, 84]] }), b: pose(ADDV, { leg: [[96, 92], [84, 88]] }) });
+  def('ek0156', { eq: [...ADD_EQ, { t: 'roller', at: 'knees', r: 5 }], a: pose(ADDV, { leg: [[96, 92], [84, 88]] }), b: pose(ADDV, { leg: [[145, 96], [35, 84]] }) });
+  def('ek0135', { eq: [FL, cable([8, 172], 'feet')], one: true, a: pose(FRONT, { leg: [[112, 112], [88, 88]], hand: [[60, 60], 'hip'] }), b: pose(FRONT, { leg: [[78, 78], [88, 88]], hand: [[60, 60], 'hip'] }) });
+  /* Peso muerto rumano. */
+  const RDL_B = { hip: [80, 102], torso: -15, hand: [[116, 142], [116, 142]], foot: [[104, 178], [101, 178]] };
+  def('ek0118', { eq: [FL, BB], hl: ['thigh', 'glutes'], a: DL_B, b: RDL_B });
+  def('xrdldb', { eq: [FL, DB], hl: ['thigh', 'glutes'], a: DL_B, b: RDL_B });
+  def('xsldl', { eq: [FL, { t: 'dumbbell', at: 'hand0' }], hl: ['thigh', 'glutes'],
+    a: { hip: [100, 100], torso: -88, arm: [[92, 90], [94, 92]], leg: [[90, 90], [92, 92]], toe: [0, 0] },
+    b: { hip: [96, 104], torso: -12, arm: [[90, 90], [92, 92]], leg: [[88, 92], [172, 172]], toe: [0, 90] } });
+  /* Curl femoral. */
+  def('ek0117', { eq: [FL, pad([[60, 150], [170, 150]]), line([[80, 154], [80, 180]]), line([[150, 154], [150, 180]]), { t: 'roller', at: 'feet', off: [2, 6] }],
+    a: { hip: [96, 140], torso: 0, arm: [[100, 10], [100, 10]], leg: [[180, 180], [180, 180]], toe: [90, 90] },
+    b: { hip: [96, 140], torso: 0, arm: [[100, 10], [100, 10]], leg: [[180, -60], [180, -58]], toe: [30, 30] } });
+  const LCS = { hip: [80, 132], torso: -95, hand: [[82, 140], [82, 140]] };
+  def('ek0119', { eq: [FL, pad([[58, 141], [104, 141]]), pad([[66, 138], [62, 76]]), line([[80, 145], [80, 180]]), { t: 'roller', at: 'feet', off: [4, 6] }, { t: 'roller', at: 'knees', off: [-4, -10] }],
+    a: pose(LCS, { leg: [[0, 10], [2, 12]] }), b: pose(LCS, { leg: [[0, 118], [2, 120]] }) });
+  def('ek0120', { eq: [FL, { t: 'roller', at: 'feet', off: [-2, -6] }, line([[150, 40], [150, 180]], true), pad([[130, 90], [130, 120]])], one: true,
+    a: pose(STAND, { torso: -84, hand: [[140, 80], [140, 80]], leg: [[95, 95], [90, 90]], toe: [0, 0] }), b: pose(STAND, { torso: -84, hand: [[140, 80], [140, 80]], leg: [[100, 200], [90, 90]], toe: [-80, 0] }) });
+  /* Hip thrust y puente. */
+  def('xhipthrust', { eq: [FL, box(14, 132, 54, 48), { t: 'barbell', at: 'hands', r: 15 }],
+    a: { hip: [100, 160], torso: -140, hand: [[100, 150], [100, 150]], foot: [[146, 178], [143, 178]] },
+    b: { hip: [104, 126], torso: 178, hand: [[104, 116], [104, 116]], foot: [[146, 178], [143, 178]] } });
+  def('ek0109', { eq: [FL], a: { hip: [96, 170], torso: 180, arm: [[30, 0], [30, 0]], foot: [[136, 178], [133, 178]] },
+    b: { hip: [100, 140], torso: 150, arm: [[20, 0], [20, 0]], foot: [[136, 178], [133, 178]] } });
+  /* Patada de glúteo / extensión de cadera en polea. */
+  const kick = { eq: [FL, cable([150, 176], 'feet'), line([[164, 40], [164, 180]], true)], one: true,
+    a: pose(STAND, { torso: -80, hip: [96, 100], hand: [[150, 70], [150, 70]], leg: [[92, 92], [90, 90]], toe: [0, 0] }),
+    b: pose(STAND, { torso: -74, hip: [96, 100], hand: [[150, 70], [150, 70]], leg: [[140, 140], [90, 90]], toe: [60, 0] }) };
+  def('ek0112 wg1131', kick);
+  def('ek0111', { eq: [FL], zoom: 0.85, one: true,
+    a: { hip: [70, 132], torso: 0, hand: [[124, 178], [124, 178]], leg: [[90, 180], [90, 180]], toe: [90, 90] },
+    b: { hip: [70, 132], torso: 0, hand: [[124, 178], [124, 178]], leg: [[176, 184], [90, 180]], toe: [100, 90] } });
+  /* Pantorrilla. */
+  const calfA = pose(STAND, { foot: [[100, 172], [96, 172]], toe: [0, 0] }), calfB = pose(STAND, { hip: [100, 92], foot: [[100, 164], [96, 164]], toe: [62, 62] });
+  def('ek0282', { eq: [FL, pad([[86, 46], [120, 46]], 7), line([[140, 30], [140, 180]], true), line([[120, 46], [140, 46]])], a: pose(calfA, { hand: [[104, 44], [104, 44]] }), b: pose(calfB, { hand: [[104, 36], [104, 36]] }) });
+  def('ek0281', { eq: [FL, BBACK], a: pose(calfA, { hand: ['nape', 'nape'], elbow: [-1, -1] }), b: pose(calfB, { hand: ['nape', 'nape'], elbow: [-1, -1] }) });
+  def('ek0274', { eq: [FL, band([106, 176])], a: pose(calfA, { hand: ['front', 'front'] }), b: pose(calfB, { hand: ['front', 'front'] }) });
+  const CSEAT = { hip: [80, 132], torso: -90, hand: [[120, 124], [120, 124]] };
+  def('ek0279', { eq: [FL, box(50, 140, 44, 40), pad([[108, 122], [134, 122]])], a: pose(CSEAT, { foot: [[122, 174], [118, 174]], toe: [0, 0] }), b: pose(CSEAT, { foot: [[122, 166], [118, 166]], toe: [60, 60] }) });
+  def('ek0276', { eq: [FL, box(50, 140, 44, 40), { t: 'dumbbell', at: 'knees', off: [0, -8], end: true }], a: pose(CSEAT, { foot: [[122, 174], [118, 174]], toe: [0, 0] }), b: pose(CSEAT, { foot: [[122, 166], [118, 166]], toe: [60, 60] }) });
+  def('ek0273', { eq: [FL, pad([[92, 158], [50, 132]]), line([[70, 152], [70, 180]]), { t: 'platform', at: 'feet', ang: 51, len: 18 }],
+    a: { hip: [104, 148], torso: -150, foot: [[164, 100], [162, 102]], hand: [[104, 142], [104, 142]], toe: [-40, -40] },
+    b: { hip: [104, 148], torso: -150, foot: [[166, 98], [164, 100]], hand: [[104, 142], [104, 142]], toe: [-70, -70] } });
+  def('ek0275', { eq: [FL, box(140, 96, 40, 84)], a: { hip: [92, 98], torso: -6, hand: [[146, 96], [146, 96]], foot: [[96, 172], [92, 172]], toe: [0, 0] },
+    b: { hip: [92, 90], torso: -6, hand: [[146, 96], [146, 96]], foot: [[96, 164], [92, 164]], toe: [62, 62] } });
+
+  /* =================== CORE =================== */
+  const CRUNCH = { foot: [[140, 178], [137, 178]], hand: ['head', 'head'], elbow: [-1, -1] };
+  const crA = pose(CRUNCH, { hip: [100, 170], torso: 180 }), crB = pose(CRUNCH, { hip: [100, 170], torso: 208 });
+  def('ek0291', { eq: [FL], a: crA, b: crB });
+  def('ek0289 ek0284', { eq: [FL], a: crA, b: pose(crB, { torso: 205, foot: [[140, 178], [118, 130]] }) });
+  def('ek0292 ek0293', { eq: DEC_EQ, a: pose(DEC, { hand: ['head', 'head'], elbow: [-1, -1] }), b: pose(DEC, { torso: 210, hand: ['head', 'head'], elbow: [-1, -1] }) });
+  def('ek0288', { eq: [FL, cable([110, 6])],
+    a: { hip: [80, 130], torso: -70, hand: ['head', 'head'], elbow: [-1, -1], leg: [[90, 180], [90, 180]], toe: [180, 180] },
+    b: { hip: [80, 130], torso: 30, hand: ['head', 'head'], elbow: [-1, -1], leg: [[90, 180], [90, 180]], toe: [180, 180] } });
+  def('ek0295', { eq: [FL, { t: 'ball', at: [92, 154], r: 26 }],
+    a: { hip: [100, 130], torso: 190, hand: ['head', 'head'], elbow: [-1, -1], foot: [[154, 178], [151, 178]] },
+    b: { hip: [100, 130], torso: 218, hand: ['head', 'head'], elbow: [-1, -1], foot: [[154, 178], [151, 178]] } });
+  const LRB = { hip: [96, 132], torso: 180, hand: [[30, 140], [30, 140]] };
+  def('ek0021', { eq: [pad([[20, 144], [120, 144]]), line([[40, 148], [40, 180]]), line([[110, 148], [110, 180]]), FL], a: pose(LRB, { leg: [[4, 4], [6, 6]] }), b: pose(LRB, { leg: [[-82, -82], [-80, -80]] }) });
+  const LFLOOR = { hip: [96, 170], torso: 180, arm: [[20, 0], [20, 0]] };
+  def('ek0287', { eq: [FL], a: pose(LFLOOR, { leg: [[-60, 40], [-58, 42]] }), b: pose(LFLOOR, { leg: [[-120, 0], [-118, 2]] }) });
+  def('ek0116', { eq: [FL], a: pose(LFLOOR, { leg: [[-12, -12], [-28, -28]] }), b: pose(LFLOOR, { leg: [[-28, -28], [-12, -12]] }) });
+  def('ek0296', { eq: [FL, { t: 'ball', at: 'feet', off: [4, 20], r: 20 }],
+    a: { hip: [98, 124], torso: 0, hand: [[150, 178], [150, 178]], leg: [[180, 180], [180, 180]], toe: [90, 90] },
+    b: { hip: [100, 96], torso: 40, hand: [[150, 178], [150, 178]], leg: [[60, 170], [62, 172]], toe: [90, 90] } });
+  def('ek0286', { eq: [FL, { t: 'barbell', at: 'hands', r: 13 }], hl: ['abs', 'lats'],
+    a: { hip: [84, 132], torso: -50, hand: [[124, 166], [124, 166]], leg: [[85, 180], [85, 180]], toe: [180, 180] },
+    b: { hip: [53, 150], torso: 0, hand: [[158, 166], [158, 166]], leg: [[35, 180], [35, 180]], toe: [180, 180] } });
+  def('wg458', { eq: [FL], still: true, a: { hip: [100, 150], torso: 188, arm: [[90, 182], [90, 182]], foot: [[180, 168], [180, 168]], toe: [120, 120] } });
+  def('ek0113', { eq: [FL], still: true, rot: [-66, 100, 178, 66, -2], a: { view: 'front', hip: [100, 100], torso: -90, leg: [[87, 87], [93, 93]], legScale: [0.94, 0.94], arm: [[180, 180], [0, 0]], armScale: [[0.9, 0.3], [1, 1]] } });
+  def('ek0027', { eq: [FL], still: true, a: pose(STAND, { hand: ['belly', 'belly'] }) });
+  def('ek0294', { eq: [FL, { t: 'dumbbell', at: 'hand1' }], a: pose(FRONT, { arm: [[95, 95], [85, 85]] }), b: pose(FRONT, { torso: -72, arm: [[100, 100], [80, 80]] }) });
+  def('xhangleg', { eq: PULL_EQ, a: { hip: [98, 136], torso: -92, hand: [[100, 30], [100, 30]], leg: [[90, 90], [92, 92]], toe: [60, 60] },
+    b: { hip: [96, 134], torso: -96, hand: [[100, 30], [100, 30]], leg: [[-6, -6], [-4, -4]], toe: [-60, -60] } });
+
+  /* =================== CUERPO COMPLETO =================== */
+  def('wg1087', { eq: [FL, DB], a: { hip: [86, 112], torso: -55, arm: [[90, 90], [92, 92]], foot: [[104, 178], [101, 178]] },
+    b: { hip: [100, 100], torso: -90, arm: [[40, -100], [42, -98]], foot: [[104, 178], [101, 178]] } });
+  def('wg1100', { eq: [FL, { t: 'wall', x: 188 }, { t: 'ball', at: 'hands', r: 11 }],
+    a: { hip: [76, 134], torso: -60, arm: [[30, -120], [32, -118]], foot: [[100, 178], [97, 178]] },
+    b: { hip: [100, 100], torso: -90, arm: [[-70, -70], [-68, -68]], foot: [[100, 178], [97, 178]] } });
+  def('xkbswing', { eq: [FL, { t: 'kettlebell', at: 'hand0' }], a: { hip: [80, 104], torso: -30, arm: [[100, 100], [102, 102]], foot: [[104, 178], [101, 178]] },
+    b: { hip: [100, 100], torso: -90, arm: [[0, 0], [2, 2]], foot: [[104, 178], [101, 178]] } });
+  def('xburpee', { eq: [FL], a: pose(STAND, { arm: [[-95, -95], [-93, -93]] }), b: pushA });
+})(window.App);
+
+</script>
+<script>
 /* Training: pantallas (panel, rutinas, biblioteca, ficha, historial, récords y estadísticas).
    Navegación por parámetros en la ruta #entreno: ?t=pestaña · ?ex=ejercicio · ?r=rutina · ?s=sesión · ?w=entrenamiento */
 (function (A) {
@@ -6618,19 +7224,24 @@ window.App = window.App || {};
   /* ---------- Ilustraciones ---------- */
   /** Miniatura de un ejercicio (primera ilustración) o marcador si no hay. */
   V.thumb = (e, size = 44) => {
-    const im = TR.images(e)[e && e.img && !e.custom ? 1 : 0] || TR.images(e)[0];
-    if (im) return `<span class="ex-thumb ${im.kind}" style="--s:${size}px"><img src="${im.src}" alt="" loading="lazy" decoding="async"></span>`;
-    const loading = e && e.img && !e.custom && TR.imgStatus() !== 'error';
-    return `<span class="ex-thumb none" style="--s:${size}px" title="${loading ? 'Cargando ilustración' : 'Sin ilustración'}">${A.icon('dumbbell', Math.round(size * 0.42))}</span>`;
+    if (e && e.custom && e.photo) return `<span class="ex-thumb photo" style="--s:${size}px"><img src="${e.photo}" alt="" loading="lazy" decoding="async"></span>`;
+    const fg = A.FIG.get(e);
+    if (fg) return `<span class="ex-thumb fig" style="--s:${size}px">${A.FIG.svg(fg.spec, fg.still ? fg.a : fg.b)}</span>`;
+    return `<span class="ex-thumb none" style="--s:${size}px" title="Sin ilustración">${A.icon('dumbbell', Math.round(size * 0.42))}</span>`;
   };
   V.figure = (e) => {
-    const ims = TR.images(e);
-    if (ims.length) {
-      const labels = ims.length === 2 ? ['Inicio', 'Final'] : [''];
-      return `<div class="ex-figure n${ims.length}">${ims.map((im, i) => `<figure class="ex-fig ${im.kind}"><img src="${im.src}" alt="${U.esc(e.name)}${labels[i] ? ' · ' + labels[i] : ''}" decoding="async">${labels[i] ? `<figcaption>${labels[i]}</figcaption>` : ''}</figure>`).join('')}</div>`;
+    if (e.custom) {
+      if (e.photo) return `<div class="ex-figure"><figure class="ex-fig photo"><img src="${e.photo}" alt="${U.esc(e.name)}" decoding="async"></figure></div>`;
+      return `<div class="ex-figure empty">${A.icon('image', 26)}<strong>Sin ilustración</strong><span>Puedes añadir una foto propia al editar el ejercicio.</span></div>`;
     }
-    const pending = e.img && !e.custom && TR.imgStatus() !== 'error';
-    return `<div class="ex-figure empty">${A.icon('image', 26)}<strong>${pending ? (TR.imgStatus() === 'loading' ? 'Cargando ilustración…' : 'Ilustración no disponible') : 'Sin ilustración'}</strong><span>${pending ? 'Se descarga una sola vez y queda guardada para usarla sin conexión.' : e.custom ? 'Puedes añadir una foto propia al editar el ejercicio.' : 'No hay una ilustración con licencia verificable para este ejercicio; no se muestra una imagen genérica en su lugar.'}</span></div>`;
+    const fg = A.FIG.get(e);
+    if (!fg) return `<div class="ex-figure empty">${A.icon('image', 26)}<strong>Sin ilustración</strong></div>`;
+    const name = U.esc(e.name);
+    const fig = (cls, label, inner) => `<figure class="ex-fig fig ${cls}" role="img" aria-label="${name} · ${label}">${inner}<figcaption>${label}</figcaption></figure>`;
+    if (fg.still) return `<div class="ex-figure">${fig('big', 'Posición', A.FIG.svg(fg.spec, fg.a))}</div>`;
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) A.FIG.animate();
+    return `<div class="ex-figure n2">${fig('big', 'Movimiento', `<div class="ex-anim" ${still ? '' : `data-fig-anim="${e.id}"`}>${A.FIG.svg(fg.spec, still ? fg.b : fg.a)}</div>`)}${fig('', 'Inicio', A.FIG.svg(fg.spec, fg.a))}${fig('', 'Final', A.FIG.svg(fg.spec, fg.b))}</div>`;
   };
   const exMeta = (e) => `${U.esc(TR.groupName(TR.group(e)))} · ${U.esc(TR.EQUIP[e.equipment] || '')}`;
 
@@ -6818,7 +7429,7 @@ window.App = window.App || {};
       if (!multi) { onPick([id]); m.close(); return; }
       const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id); draw();
     });
-    TR.loadImages(); draw();
+    draw();
     return m;
   };
 
@@ -6848,7 +7459,7 @@ window.App = window.App || {};
       <div class="tr-lib-head">${ui.segmented('lib-show', [['all', 'Todos'], ['fav', 'Favoritos'], ['recent', 'Recientes'], ['custom', 'Personalizados']], lib.show)}<span class="muted xsmall">${xs.length} de ${total}${lib.show === 'recent' ? ' · por fecha de uso' : ' · orden alfabético'}</span></div>
       ${xs.length ? `<div class="card tr-lib">${xs.map((e) => `<a class="tr-lib-row" href="${V.href({ ex: e.id })}">${V.thumb(e, 44)}<span class="tr-lib-main"><strong>${U.esc(e.name)}</strong><span class="muted xsmall">${exMeta(e)} · ${U.esc(TR.PATTERNS[e.pattern] || '')}${e.custom ? ' · personalizado' : ''}</span></span><button class="icon-btn sm tr-star ${TR.isFav(e.id) ? 'on' : ''}" data-action="tr-fav" data-id="${e.id}" aria-label="${TR.isFav(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-pressed="${TR.isFav(e.id)}">${A.icon('star', 15)}</button></a>`).join('')}</div>`
         : `<section class="card">${ui.empty('search', lib.show === 'fav' ? 'Aún no tienes favoritos' : lib.show === 'recent' ? 'Aún no hay ejercicios recientes' : lib.show === 'custom' ? 'Aún no creaste ejercicios' : 'Sin resultados', lib.show === 'fav' ? 'Marca la estrella de un ejercicio para tenerlo a mano.' : lib.show === 'recent' ? 'Aparecen los que usaste en tus entrenamientos.' : '')}</section>`}
-      <p class="muted xsmall tr-credit">Biblioteca: Everkinetic y wger (CC BY-SA 4.0), traducida y adaptada. <a class="link-btn" href="${V.href({ t: 'creditos' })}">Créditos y licencias</a></p>`;
+      <p class="muted xsmall tr-credit">Ilustraciones propias de Stellom. Datos: Everkinetic y wger (CC BY-SA 4.0), traducidos y adaptados. <a class="link-btn" href="${V.href({ t: 'creditos' })}">Créditos y licencias</a></p>`;
   }
 
   /* ---------- Ejercicio personalizado ---------- */
@@ -6943,7 +7554,7 @@ window.App = window.App || {};
       </div>
       <div class="group-label">Tu rendimiento</div>
       ${hist.length ? perfBlock(e, rec, hist) : `<section class="card"><p class="muted small">Todavía no has registrado este ejercicio. Cuando lo hagas verás aquí tu historial, tu mejor marca y su evolución.</p></section>`}
-      <p class="muted xsmall tr-credit">${e.custom ? 'Ejercicio personalizado.' : `Fuente: ${src.url ? `<a href="${src.url}" target="_blank" rel="noopener">${src.name}</a>` : src.name}${src.license ? ` · <a href="${src.licenseUrl}" target="_blank" rel="noopener">${src.license}</a>` : ''}${e.source === 'wg' && TR.WG_AUTHORS[e.id] ? ` · Imagen: ${U.esc(TR.WG_AUTHORS[e.id])}` : ''}. ${U.esc(src.note)}`}</p>
+      <p class="muted xsmall tr-credit">${e.custom ? 'Ejercicio personalizado.' : `Fuente: ${src.url ? `<a href="${src.url}" target="_blank" rel="noopener">${src.name}</a>` : src.name}${src.license ? ` · <a href="${src.licenseUrl}" target="_blank" rel="noopener">${src.license}</a>` : ''}. ${U.esc(src.note)}`}</p>
     </div>`;
   }
   A.act('tr-ex-edit', (el) => { const c = S.get('customExercises', el.dataset.id); if (c) exerciseForm(c); });
@@ -7112,14 +7723,15 @@ window.App = window.App || {};
 
   /* ---------- Créditos ---------- */
   function creditsTab() {
-    const n = TR.CATALOG.length, withImg = TR.CATALOG.filter((e) => e.img).length;
+    const n = TR.CATALOG.length, drawn = TR.CATALOG.filter((e) => A.POSES[e.id]).length;
     const ek = TR.CATALOG.filter((e) => e.source === 'ek').length, wg = TR.CATALOG.filter((e) => e.source === 'wg').length, x = TR.CATALOG.filter((e) => e.source === 'x').length;
     return `<section class="card tr-credits"><h3 class="tr-h">Biblioteca de ejercicios</h3>
-      <p class="small">${n} ejercicios incluidos · ${withImg} con ilustración.</p>
+      <p class="small">${n} ejercicios incluidos · ${drawn} con ilustración.</p>
       <ul class="tr-bullets">
-        <li><strong>Everkinetic</strong> (${ek} ejercicios, ilustraciones de posición inicial y final) — <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">github.com/everkinetic/data</a>, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Basado en everkinetic.com de Greg Priday. Nombres, instrucciones y clasificación traducidos al español y adaptados por Stellom; las ilustraciones se simplificaron (sólo trazos) para el modo oscuro.</li>
-        <li><strong>wger</strong> (${wg} ejercicios con imagen) — <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a>, imágenes <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> de: ${Object.values(TR.WG_AUTHORS).map(U.esc).join(', ')}. Reducidas de tamaño.</li>
-        <li><strong>Stellom</strong> (${x} ejercicios sin ilustración con licencia verificable): se muestran con el marcador «Sin ilustración».</li>
+        <li><strong>Ilustraciones</strong>: dibujos propios de Stellom, hechos para esta app (silueta con el músculo principal resaltado, posición inicial, final y movimiento).</li>
+        <li><strong>Everkinetic</strong> (${ek} ejercicios) — <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">github.com/everkinetic/data</a>, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Basado en everkinetic.com de Greg Priday. Nombres, instrucciones y clasificación traducidos al español y adaptados por Stellom.</li>
+        <li><strong>wger</strong> (${wg} ejercicios) — <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a>, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Datos traducidos y adaptados por Stellom.</li>
+        <li><strong>Stellom</strong> (${x} ejercicios añadidos por Stellom).</li>
       </ul>
       <p class="muted xsmall">Las descripciones de familia, los errores comunes y los consejos técnicos son notas propias de Stellom. Las adaptaciones del material CC BY-SA se comparten bajo la misma licencia.</p></section>`;
   }
@@ -7128,7 +7740,6 @@ window.App = window.App || {};
   A.views.training = {
     title: 'Entreno',
     render() {
-      TR.loadImages();
       const q = V.q();
       if (q.w) return V.workoutScreen(q.w);
       if (q.ex) return exerciseDetail(q.ex);

@@ -717,7 +717,7 @@ body.flash .main::before { content: ""; position: fixed; inset: 0; pointer-event
 .dial-ticks .tk-m { stroke-width: 2; opacity: .9; }
 .dial-knob { fill: var(--surface); stroke: var(--dial-a); stroke-width: 4; filter: drop-shadow(0 1px 3px rgba(0,0,0,.25)); }
 [data-t="knob"] { transition: transform .6s var(--ease); }
-.st-idle [data-t="knob"] { opacity: 0; }
+.st-idle [data-t="knob"] { opacity: 1; }
 .dial-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; }
 .dial-state { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; padding: 3px 10px; border-radius: 999px; color: var(--dial-a); background: color-mix(in srgb, var(--dial-a) 12%, transparent); }
 .dial .clock { font-size: clamp(48px, 15vw, 70px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
@@ -909,6 +909,95 @@ body.zen .zen-exit { display: inline-flex; }
 [data-theme="dark"] .auth-msg { color: var(--accent-text); }
 .link-btn { background: none; border: 0; padding: 4px 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
 .link-btn:hover { color: var(--text); }
+
+/* ---------- Tortuga espacial ---------- */
+.turtle { --skin: #EAB4C3; --shell: var(--accent); }
+[data-theme="dark"] .turtle { --skin: #E9A9BB; }
+.turtle .t-skin { fill: var(--skin); }
+.turtle .t-eye { fill: #2A0E18; }
+.turtle .t-smile { fill: none; stroke: #2A0E18; stroke-width: .7; stroke-linecap: round; }
+.turtle .t-helmet { fill: color-mix(in srgb, #fff 10%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, #fff); stroke-width: .8; }
+.turtle .t-glare { fill: none; stroke: #fff; stroke-width: .9; stroke-linecap: round; opacity: .85; }
+[data-theme="light"] .turtle .t-helmet { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+[data-theme="light"] .turtle .t-glare { stroke: color-mix(in srgb, var(--accent) 40%, transparent); }
+.turtle .t-shell { fill: var(--shell); }
+.turtle .t-shell-hl { fill: none; stroke: color-mix(in srgb, #fff 45%, transparent); stroke-width: 1.3; stroke-linecap: round; }
+.turtle .t-belly { fill: color-mix(in srgb, var(--shell) 70%, #000); }
+.turtle .t-planet { fill: #fff; }
+.turtle .t-orbit { fill: none; stroke: #fff; stroke-width: 1; opacity: .9; }
+.turtle .t-z { font: 700 7px var(--font); fill: var(--muted); opacity: 0; }
+.turtle .t-stars path { fill: #F6C344; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.turtle .t-head, .turtle .t-legs, .turtle .t-tail { transition: transform .45s var(--ease), opacity .35s; transform-box: fill-box; }
+.turtle .t-leg { transform-box: fill-box; transform-origin: 50% 0; }
+.turtle .t-body { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Caminando mientras te concentras */
+.st-running.mode-work .turtle .l1 { animation: t-step .7s ease-in-out infinite alternate; }
+.st-running.mode-work .turtle .l2 { animation: t-step .7s ease-in-out infinite alternate-reverse; }
+.st-running.mode-work .turtle .t-body { animation: t-bob .7s ease-in-out infinite alternate; }
+.st-running.mode-work .turtle .t-head { animation: t-nod 1.4s ease-in-out infinite; }
+@keyframes t-step { from { transform: translateX(-1.6px) rotate(14deg); } to { transform: translateX(1.6px) rotate(-14deg); } }
+@keyframes t-bob { from { transform: translateY(0); } to { transform: translateY(-.8px); } }
+@keyframes t-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.7px); } }
+/* En pausa o lista: quieta y parpadea de vez en cuando */
+.view-focus:not(.st-running) .turtle .t-eye { animation: t-blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes t-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+/* Descanso: se mete en su caparazón y duerme */
+.mode-short .turtle .t-head, .mode-long .turtle .t-head { transform: translateX(-9px) scale(.5); opacity: 0; }
+.mode-short .turtle .t-legs, .mode-long .turtle .t-legs { transform: translateY(-3px); opacity: 0; }
+.mode-short .turtle .t-tail, .mode-long .turtle .t-tail { transform: translateX(5px); opacity: 0; }
+.mode-short.st-running .turtle .t-z, .mode-long.st-running .turtle .t-z { animation: t-z 2.6s ease-in-out infinite; }
+.mode-short.st-running .turtle .z2, .mode-long.st-running .turtle .z2 { animation-delay: 1.3s; }
+.mode-short:not(.st-running) .turtle .t-z:not(.z2), .mode-long:not(.st-running) .turtle .t-z:not(.z2) { opacity: .7; }
+@keyframes t-z { 0% { opacity: 0; transform: translate(0, 2px); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+/* Celebración al completar un pomodoro */
+.dial.celebrate .turtle .t-stars path { animation: t-pop 1.3s var(--ease) both; }
+.dial.celebrate .turtle .t-stars path:nth-child(2) { animation-delay: .12s; }
+.dial.celebrate .turtle .t-stars path:nth-child(3) { animation-delay: .24s; }
+.dial.celebrate .turtle .t-stars path:nth-child(4) { animation-delay: .36s; }
+.dial.celebrate .turtle .t-stars path:nth-child(5) { animation-delay: .48s; }
+@keyframes t-pop { 0% { opacity: 0; transform: scale(.2) rotate(0); } 35% { opacity: 1; transform: scale(1.25) rotate(30deg); } 100% { opacity: 0; transform: scale(.8) rotate(80deg); } }
+@media (prefers-reduced-motion: reduce) { .turtle *, .dial.celebrate .turtle * { animation: none !important; } }
+.dial-svg { overflow: visible; }
+
+/* ---------- Etiquetas de sesión ---------- */
+.dial-tag { margin-top: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+[data-theme="dark"] .dial-tag { color: color-mix(in srgb, var(--c) 60%, #fff); }
+.tag-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 2px; max-width: 460px; }
+.tag-chip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font: 500 13px var(--font); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.tag-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.tag-chip.edit::before { display: none; }
+.tag-chip.edit { color: var(--muted); padding: 0 10px; }
+.tag-chip:hover { border-color: var(--border-strong); background: var(--hover); }
+.tag-chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); }
+.tag-mini { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; font-size: 11px; color: var(--muted); }
+.tag-mini::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.tag-bars { display: flex; flex-direction: column; gap: 10px; }
+.tag-bar-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.tag-bar-top strong { margin-left: auto; font-weight: 600; }
+.tag-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.tag-bar-track { height: 6px; border-radius: 99px; background: var(--ring-track); overflow: hidden; }
+.tag-bar-track span { display: block; height: 100%; border-radius: 99px; background: var(--c); transition: width .4s var(--ease); }
+.card-head .segmented { font-size: 12px; }
+.card-head .segmented button { padding: 3px 8px; }
+.tag-edit-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.tag-edit-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag-edit-row .input { flex: 1 1 160px; min-width: 0; }
+.tag-colors { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch.sm { width: 20px; height: 20px; }
+body.zen .tag-row { display: none; }
+.tag-err { min-height: 1.2em; margin: 4px 0 0; color: var(--danger); }
+
+/* ---------- Reloj del Pomodoro: redondeado, ligero y con dígitos animados ---------- */
+.dial .clock.clock-roll { font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, sans-serif; font-size: clamp(42px, 12.5vw, 60px); font-weight: 300; letter-spacing: 0; line-height: 1.1; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
+.clock-roll .dg { display: inline-block; width: .6em; text-align: center; }
+.clock-roll .sep { display: inline-block; width: .32em; text-align: center; transform: translateY(-.06em); opacity: .55; }
+.st-running .clock-roll .sep { animation: clock-sep 2s ease-in-out infinite; }
+.clock-roll .dg.roll { animation: clock-roll .42s var(--ease); }
+@keyframes clock-roll { from { transform: translateY(-.32em); opacity: 0; filter: blur(1.5px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes clock-sep { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .clock-roll .dg.roll, .st-running .clock-roll .sep { animation: none; } }
 </style>
 </head>
 <body>
@@ -1198,12 +1287,23 @@ window.App = window.App || {};
     { id: 'clasico', name: 'Clásico', work: 25, short: 5, long: 15, longEvery: 4, longEnabled: true },
   ];
 
+  // Etiquetas para las sesiones de Pomodoro (editables).
+  const DEFAULT_TAGS = [
+    { id: 'lockin', name: 'Lock in', color: '#9F1D3F' },
+    { id: 'leer', name: 'Leer', color: '#7C5CC4' },
+    { id: 'estudiar', name: 'Estudiar', color: '#2F7BF6' },
+    { id: 'tareas', name: 'Tareas', color: '#2E9E6A' },
+    { id: 'proyecto', name: 'Proyecto', color: '#D08A2E' },
+    { id: 'otros', name: 'Otros', color: '#5B6270' },
+  ];
+
   const DEFAULT_SETTINGS = {
     theme: 'system',
     accent: '#9F1D3F',
     v: 3,
     pomodoro: { work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false },
     presets: DEFAULT_PRESETS,
+    tags: DEFAULT_TAGS,
     periods: [],
     sound: { enabled: true, volume: 0.6 },
     notify: { enabled: false, pomodoro: true, habits: true, tasks: true, events: true, exams: true, taskLead: 30, eventLead: 10, summary: true, summaryTime: '08:00' },
@@ -1964,6 +2064,20 @@ window.App = window.App || {};
 
   /* ---------- Enfoque acumulado y periodos (semestres, vacaciones) ---------- */
   /** Minutos de concentración y pomodoros completados entre dos fechas (incluidas). */
+  /* ---------- Etiquetas de sesiones ---------- */
+  D.tags = () => S.settings.tags || [];
+  D.tag = (id) => (id ? D.tags().find((t) => t.id === id) || null : null);
+  /** Minutos de concentración por etiqueta entre dos días (incluye "Sin etiqueta"). */
+  D.focusByTag = (a, b) => {
+    const m = new Map();
+    for (const s of S.data.sessions) {
+      if (s.type !== 'work') continue;
+      const k = U.keyOf(s.end); if (k < a || (b && k > b)) continue;
+      const key = s.tag && D.tag(s.tag) ? s.tag : s.tag ? '~' + (s.tagName || 'Etiqueta borrada') : '';
+      m.set(key, (m.get(key) || 0) + (s.focusMs || 0) / 60000);
+    }
+    return [...m.entries()].map(([id, min]) => { const t = D.tag(id); return { id, min, name: t ? t.name : id ? id.slice(1) : 'Sin etiqueta', color: t ? t.color : 'var(--muted)' }; }).sort((x, y) => y.min - x.min);
+  };
   D.focusRange = (a, b) => {
     let ms = 0, pomos = 0;
     for (const s of S.data.sessions) {
@@ -2012,7 +2126,7 @@ window.App = window.App || {};
 
   function fresh(mode = 'work', keep = {}) {
     const d = T.durationOf(mode);
-    return { mode, status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.taskId ?? null, subjectId: keep.subjectId ?? null, periodId: U.uid() };
+    return { mode, status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.taskId ?? null, subjectId: keep.subjectId ?? null, tag: keep.tag ?? null, periodId: U.uid() };
   }
   let st = null;
   function load() {
@@ -2067,7 +2181,7 @@ window.App = window.App || {};
   function saveSession(s) {
     const task = st.taskId ? S.get('tasks', st.taskId) : null;
     const subj = !task && st.subjectId ? S.get('subjects', st.subjectId) : null;
-    const rec = S.create('sessions', { ...s, id: 's-' + st.periodId, taskId: task ? task.id : null, subjectId: (task && task.subjectId) || st.subjectId || null, category: task ? task.category : subj ? 'universidad' : null, taskTitle: task ? task.title : subj ? subj.name : null });
+    const rec = S.create('sessions', { ...s, id: 's-' + st.periodId, taskId: task ? task.id : null, subjectId: (task && task.subjectId) || st.subjectId || null, category: task ? task.category : subj ? 'universidad' : null, taskTitle: task ? task.title : subj ? subj.name : null, tag: st.tag || null, tagName: (A.D.tag(st.tag) || {}).name || null });
     if (s.type === 'work') {
       const label = s.completed ? 'Pomodoro completado' : 'Sesión de concentración interrumpida';
       S.log('session', task ? task.title : subj ? subj.name : label, { id: 'a-' + st.periodId, refId: rec.id, ts: s.end, minutes: Math.round(s.focusMs / 60000), completed: s.completed, taskId: task ? task.id : null, category: rec.category });
@@ -2093,6 +2207,8 @@ window.App = window.App || {};
   T.setTask = (taskId) => { st.taskId = taskId || null; st.subjectId = null; save(); emit('state'); };
   /** Estudiar una materia sin una tarea concreta. */
   T.setSubject = (subjectId) => { st.subjectId = subjectId || null; st.taskId = null; save(); emit('state'); };
+  /** Etiqueta de la sesión (lock in, leer...). Se mantiene para los siguientes periodos hasta cambiarla. */
+  T.setTag = (tag) => { st.tag = tag || null; save(); emit('state'); };
   /** Aplica una nueva configuración de duración a un periodo que aún no ha comenzado. */
   T.refreshConfig = () => { if (st.status === 'idle' && st.duration !== T.durationOf(st.mode)) { st = fresh(st.mode, st); save(); emit('state'); } };
 
@@ -2278,6 +2394,7 @@ window.App = window.App || {};
 (function (A) {
   const P = {
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
+    tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
     timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
@@ -3193,6 +3310,78 @@ window.App = window.App || {};
     ui.toast('Vacaciones iniciadas hoy. Ponles fecha de fin cuando la sepas.');
   });
 
+
+  /* ---------- Etiquetas de sesión ---------- */
+  const TAG_COLORS = ['#9F1D3F', '#C8323C', '#D6457A', '#D08A2E', '#2E9E6A', '#1F9BA6', '#2F7BF6', '#5E6AD2', '#7C5CC4', '#5B6270'];
+  A.act('timer-tag', (el) => { const id = el.dataset.id; T.setTag(T.state().tag === id ? null : id); });
+  A.act('tag-range', (el) => { tagRange = el.dataset.value; A.render(); });
+  let tagRange = 'week';
+  A.F.tags = () => {
+    const row = (t) => `<div class="tag-edit-row" data-id="${U.esc(t.id || '')}" data-color="${U.esc(t.color)}">
+        <input class="input" value="${U.esc(t.name)}" maxlength="20" autocomplete="off" aria-label="Nombre de la etiqueta" placeholder="Nombre">
+        <div class="tag-colors" role="group" aria-label="Color">${TAG_COLORS.map((c) => `<button type="button" class="swatch sm ${c === t.color ? 'active' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+        <button type="button" class="icon-btn" data-del aria-label="Borrar etiqueta">${A.icon('trash', 15)}</button>
+      </div>`;
+    ui.modal({
+      title: 'Etiquetas',
+      wide: true,
+      body: `<p class="muted small">Elige una etiqueta antes de empezar para saber en qué se va tu tiempo de concentración. Al borrar una, las sesiones guardadas conservan su nombre.</p>
+        <div class="tag-edit-list">${D.tags().map(row).join('')}</div>
+        <button type="button" class="btn btn-ghost btn-sm" data-add>${A.icon('plus', 14)}Añadir etiqueta</button>
+        <p class="tag-err small" data-tag-err role="alert"></p>`,
+      onMount(form) {
+        const list = form.querySelector('.tag-edit-list');
+        form.addEventListener('click', (e) => {
+          const sw = e.target.closest('[data-color].swatch');
+          if (sw) { const r = sw.closest('.tag-edit-row'); r.dataset.color = sw.dataset.color; r.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('active', b === sw)); return; }
+          if (e.target.closest('[data-del]')) { e.target.closest('.tag-edit-row').remove(); return; }
+          if (e.target.closest('[data-add]')) {
+            const used = [...list.querySelectorAll('.tag-edit-row')].map((r) => r.dataset.color);
+            list.insertAdjacentHTML('beforeend', row({ id: '', name: '', color: TAG_COLORS.find((c) => !used.includes(c)) || TAG_COLORS[0] }));
+            list.lastElementChild.querySelector('input').focus();
+          }
+        });
+      },
+      onSubmit(form) {
+        const err = form.querySelector('[data-tag-err]'); err.textContent = '';
+        const rows = [...form.querySelectorAll('.tag-edit-row')];
+        const tags = []; const seen = new Set();
+        for (const r of rows) {
+          const name = r.querySelector('input').value.trim().replace(/\s+/g, ' ');
+          if (!name) { if (!r.dataset.id) continue; err.textContent = 'Ponle nombre a cada etiqueta o bórrala.'; r.querySelector('input').focus(); return false; }
+          if (seen.has(name.toLowerCase())) { err.textContent = `“${name}” está repetida.`; r.querySelector('input').focus(); return false; }
+          seen.add(name.toLowerCase());
+          tags.push({ id: r.dataset.id || U.uid(), name, color: r.dataset.color });
+        }
+        if (tags.length > 16) { err.textContent = 'Puedes tener hasta 16 etiquetas.'; return false; }
+        S.setSettings({ tags });
+        if (T.state().tag && !tags.some((t) => t.id === T.state().tag)) T.setTag(null);
+        ui.toast('Etiquetas guardadas');
+      },
+    });
+  };
+  A.act('tags-edit', () => A.F.tags());
+
+  /* ---------- Tortuga espacial: camina por el borde del dial mientras te concentras ---------- */
+  // Dibujada mirando a la derecha con las patas en y=0; el dial la coloca arriba y la gira con el progreso.
+  const turtle = () => `<g class="turtle">
+      <g class="t-stars">${[[-22, -22, 4], [24, -26, 3.2], [-4, -32, 2.6], [34, -10, 2.4], [-30, -6, 2.4]].map(([x, y, s]) => `<path d="M${x} ${y - s} Q${x + s * .18} ${y - s * .18} ${x + s} ${y} Q${x + s * .18} ${y + s * .18} ${x} ${y + s} Q${x - s * .18} ${y + s * .18} ${x - s} ${y} Q${x - s * .18} ${y - s * .18} ${x} ${y - s} Z"/>`).join('')}</g>
+      <g class="t-body">
+        <path class="t-tail t-skin" d="M-14 -3.2 L-18.6 -1.7 L-14 -.7 Z"/>
+        <g class="t-legs"><rect class="t-leg t-skin l1" x="-11.5" y="-4.5" width="5.2" height="5.2" rx="2.3"/><rect class="t-leg t-skin l2" x="5.6" y="-4.5" width="5.2" height="5.2" rx="2.3"/></g>
+        <g class="t-head"><circle class="t-skin" cx="19" cy="-8.4" r="4.7"/><circle class="t-eye" cx="20.8" cy="-9.4" r="1.05"/><path class="t-smile" d="M20.2 -6.6 q1.4 .9 2.6 -.2"/><circle class="t-helmet" cx="19" cy="-8.4" r="7.4"/><path class="t-glare" d="M14.3 -11.4 a5.6 5.6 0 0 1 3.6 -3.6"/></g>
+        <path class="t-shell" d="M-15 -3 A15 13.5 0 0 1 15 -3 Z"/>
+        <path class="t-shell-hl" d="M-9.5 -9.5 A10.5 9 0 0 1 -1 -14.2"/>
+        <rect class="t-belly" x="-16.2" y="-4.6" width="32.4" height="3.1" rx="1.55"/>
+        <ellipse class="t-orbit" cx="1" cy="-9.4" rx="7" ry="2.1" transform="rotate(-18 1 -9.4)"/>
+        <circle class="t-planet" cx="1" cy="-9.4" r="2.7"/>
+      </g>
+      <text class="t-z" x="9" y="-19">z</text><text class="t-z z2" x="14" y="-27">z</text>
+    </g>`;
+
+  /** Reloj con cada dígito en su propia caja, para animar sólo los que cambian. */
+  A.clockHTML = (text) => [...text].map((c) => (c === ':' ? '<span class="sep" aria-hidden="true">:</span>' : `<span class="dg" aria-hidden="true">${c}</span>`)).join('');
+
   /* ---------- Dial ---------- */
   function dial(progress) {
     const size = 300, stroke = 12, cx = size / 2, r = cx - stroke / 2 - 4, c = 2 * Math.PI * r;
@@ -3202,19 +3391,19 @@ window.App = window.App || {};
       return `<line x1="${p(r1)}y1="${(cx - r1 * Math.cos(a)).toFixed(1)}" x2="${p(r2)}y2="${(cx - r2 * Math.cos(a)).toFixed(1)}" class="${i % 5 ? 'tk' : 'tk tk-m'}"/>`;
     }).join('');
     const off = c * (1 - U.clamp(progress || 0, 0, 1));
-    return `<svg class="dial-svg" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    return `<svg class="dial-svg" viewBox="-44 -44 ${size + 88} ${size + 88}" aria-hidden="true">
       <defs><linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--dial-a)"/><stop offset="1" style="stop-color:var(--dial-b)"/></linearGradient></defs>
       <g class="dial-ticks">${ticks}</g>
       <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" class="dial-track" stroke-width="${stroke}"/>
       <circle class="ring-bar dial-bar" data-t="ring" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="url(#dialGrad)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${cx} ${cx})"/>
-      <g data-t="knob" data-c="${cx}" transform="rotate(${(360 * U.clamp(progress || 0, 0, 1)).toFixed(2)} ${cx} ${cx})"><circle cx="${cx}" cy="${cx - r}" r="9" class="dial-knob"/></g>
+      <g data-t="knob" data-c="${cx}" transform="rotate(${(360 * U.clamp(progress || 0, 0, 1)).toFixed(2)} ${cx} ${cx})"><g transform="translate(${cx} ${(cx - r - stroke / 2 + 0.5).toFixed(1)}) scale(2.3)">${turtle()}</g></g>
     </svg>`;
   }
 
   const tile = (label, v, extra = '') => `<div class="acc-tile ${extra}"><span class="acc-label">${label}</span><span class="acc-val">${U.fmtMin(v.min)}</span><span class="acc-sub">${U.plural(v.pomos, 'pomodoro', 'pomodoros')}</span></div>`;
 
   A.views.focus = {
-    title: 'Enfoque',
+    title: 'Pomodoro',
     render() {
       const st = T.state(); const cfg = S.settings.pomodoro; const today = U.today();
       const running = st.status === 'running';
@@ -3243,9 +3432,15 @@ window.App = window.App || {};
       const stateLabel = st.status === 'paused' ? 'En pausa' : running ? (st.mode === 'work' ? 'Concentrado' : 'Descansando') : 'Listo';
       const sub = running ? `Termina a las ${U.fmtTs(st.endsAt)}` : `${T.MODES[st.mode]} · ${U.fmtMin(st.duration / 60000)}`;
       const studying = !task && st.subjectId ? D.subject(st.subjectId) : null;
+      const curTag = D.tag(st.tag);
+      const range = tagRange === 'period' && !cur ? 'week' : tagRange;
+      const tagStart = { today, week: U.startOfWeek(today, S.settings.firstDay), month: today.slice(0, 8) + '01', period: cur ? cur.start : null }[range];
+      const byTag = D.focusByTag(tagStart, today);
+      const tagMax = Math.max(1, ...byTag.map((x) => x.min));
+      const rangeText = { today: 'hoy', week: 'esta semana', month: 'este mes', period: 'en este periodo' }[range];
 
       return `<div class="view-focus mode-${st.mode} st-${st.status}">
-        ${ui.pageHead('Enfoque', 'Trabaja en bloques de concentración y descansa a tiempo.', `<button class="btn btn-ghost" data-action="focus-zen">${A.icon('monitor', 16)}Modo zen</button><button class="btn btn-ghost" data-action="pomodoro-settings">${A.icon('settings', 16)}Configurar</button>`)}
+        ${ui.pageHead('Pomodoro','Trabaja en bloques de concentración y descansa a tiempo.', `<button class="btn btn-ghost" data-action="focus-zen">${A.icon('monitor', 16)}Modo zen</button><button class="btn btn-ghost" data-action="pomodoro-settings">${A.icon('settings', 16)}Configurar</button>`)}
         <div class="focus-layout">
           <section class="card focus-stage">
             <div class="preset-row" role="group" aria-label="Configuraciones guardadas">
@@ -3258,9 +3453,10 @@ window.App = window.App || {};
               ${dial(T.progress())}
               <div class="dial-inner">
                 <span class="dial-state">${stateLabel}</span>
-                <span class="clock mono" data-t="clock">${U.fmtClock(T.remaining())}</span>
+                <span class="clock clock-roll" data-t="clock" data-v="${U.fmtClock(T.remaining())}" role="timer" aria-label="${U.fmtClock(T.remaining())}">${A.clockHTML(U.fmtClock(T.remaining()))}</span>
                 <span class="dial-sub">${sub}</span>
-                ${studying && st.mode === 'work' ? `<span class="dial-subj" style="--c:${studying.color}">${U.esc(studying.name)}</span>` : task && st.mode === 'work' ? `<span class="dial-subj">${U.esc(task.title)}</span>` : ''}
+                ${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
+                ${studying && st.mode === 'work' ?`<span class="dial-subj" style="--c:${studying.color}">${U.esc(studying.name)}</span>` : task && st.mode === 'work' ? `<span class="dial-subj">${U.esc(task.title)}</span>` : ''}
               </div>
             </div>
             <div class="today-dots" aria-label="${U.plural(day.pomos, 'pomodoro completado', 'pomodoros completados')} hoy">${dots || '<span class="hint-empty">Tu primer pomodoro del día te espera</span>'}</div>
@@ -3270,6 +3466,10 @@ window.App = window.App || {};
               <button class="icon-btn lg" data-action="timer-skip" aria-label="Saltar al siguiente periodo" title="Saltar a: ${T.MODES[next]}">${A.icon('skip', 20)}</button>
             </div>
             <p class="muted small center">Después: ${T.MODES[next].toLowerCase()} de ${U.fmtMin(T.durationOf(next) / 60000)}${longOn ? ` · descanso largo cada ${cfg.longEvery} sesiones` : ' · sin descanso largo'}</p>
+            <div class="tag-row" role="group" aria-label="Etiqueta de la sesión">
+              ${D.tags().map((t) => `<button class="tag-chip ${st.tag === t.id ? 'on' : ''}" style="--c:${t.color}" data-action="timer-tag" data-id="${U.esc(t.id)}" aria-pressed="${st.tag === t.id}">${U.esc(t.name)}</button>`).join('')}
+              <button class="tag-chip edit" data-action="tags-edit" aria-label="Editar etiquetas" title="Editar etiquetas">${A.icon(D.tags().length ? 'edit' : 'plus', 13)}${D.tags().length ? '' : 'Crear etiquetas'}</button>
+            </div>
             <button class="btn btn-ghost btn-sm zen-exit" data-action="focus-zen">${A.icon('x', 14)}Salir del modo zen</button>
             <div class="focus-task">
               ${ui.field('¿En qué te concentras?', `<select class="input" data-change="timer-task"><option value="">Sin tarea asociada</option>${D.subjects().length ? `<optgroup label="Estudiar una materia">${D.subjects().map((s) => `<option value="subj:${s.id}" ${!st.taskId && st.subjectId === s.id ? 'selected' : ''}>${U.esc(s.name)}</option>`).join('')}</optgroup><optgroup label="Tareas">` : ''}${open.map((t) => `<option value="${t.id}" ${t.id === st.taskId ? 'selected' : ''}>${U.esc(t.title)}${t.pomoEst ? ` (${t.pomoDone || 0}/${t.pomoEst})` : ''}</option>`).join('')}${task && task.status === 'done' ? `<option value="${task.id}" selected>${U.esc(task.title)} (completada)</option>` : ''}${D.subjects().length ? '</optgroup>' : ''}</select>`, { cls: '' })}
@@ -3290,6 +3490,11 @@ window.App = window.App || {};
               ${goal ? `<div class="hbar"><div class="hbar-top"><span class="hbar-label">Meta diaria</span><span class="hbar-val">${U.fmtMin(day.min)} / ${U.fmtMin(goal)}</span></div>${ui.bar(day.min / goal)}</div>` : ''}
             </section>
             <section class="card">
+              <div class="card-head"><h3>${A.icon('tag', 16)}Por etiqueta</h3>${ui.segmented('tag-range', [['today', 'Hoy'], ['week', 'Semana'], ['month', 'Mes']].concat(cur ? [['period', 'Periodo']] : []), range)}</div>
+              ${byTag.length ? `<div class="tag-bars">${byTag.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color}"></span><span class="small">${U.esc(x.name)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, (x.min / tagMax) * 100).toFixed(1)}%;--c:${x.color}"></span></div></div>`).join('')}</div>`
+                : `<p class="muted small">Aún no hay sesiones ${rangeText}. Elige una etiqueta bajo el temporizador y empieza.</p>`}
+            </section>
+            <section class="card">
               <div class="card-head"><h3>${A.icon('calendar', 16)}Periodos</h3><button class="btn btn-ghost btn-sm" data-action="period-add">${A.icon('plus', 14)}Añadir</button></div>
               ${cur ? `<div class="period-now t-${cur.type}"><div><span class="badge badge-accent">${cur.name === D.PERIOD_TYPES[cur.type] ? 'En curso' : `${D.PERIOD_TYPES[cur.type] || 'Periodo'} · en curso`}</span><strong>${U.esc(cur.name)}</strong><span class="muted xsmall">${D.periodRange(cur)} · día ${D.periodDays(cur, today)}</span></div></div>` : ''}
               ${periods.length ? `<div class="list period-list">${periods.map((p) => { const a = D.focusRange(p.start, p._end && p._end < today ? p._end : today); const fut = p.start > today; return `<div class="period-row ${cur && cur.id === p.id ? 'is-cur' : ''}"><div class="period-info"><span class="small">${U.esc(p.name)}${p.name !== D.PERIOD_TYPES[p.type] ? ` <span class="muted xsmall">· ${D.PERIOD_TYPES[p.type] || ''}</span>` : ''}</span><span class="muted xsmall">${D.periodRange(p)}</span></div><div class="period-total">${fut ? '<span class="muted xsmall">Próximo</span>' : `<strong>${U.fmtMin(a.min)}</strong><span class="muted xsmall">${a.pomos} pom.</span>`}</div><button class="icon-btn" data-action="period-edit" data-id="${U.esc(p.id)}" aria-label="Editar ${U.esc(p.name)}">${A.icon('edit', 15)}</button></div>`; }).join('')}</div>`
@@ -3299,7 +3504,7 @@ window.App = window.App || {};
               <div class="card-head"><h3>Sesiones de hoy</h3></div>
               <div class="list">${sessions.length ? sessions.map((s) => `<div class="session-row">
                 <span class="dot-${s.type === 'work' ? (s.completed ? 'work' : 'partial') : 'break'}"></span>
-                <div><div class="small">${s.type === 'work' ? U.esc(s.taskTitle || (s.completed ? 'Pomodoro' : 'Sesión interrumpida')) : T.MODES[s.type]}</div>
+                <div><div class="small">${s.type === 'work' ? U.esc(s.taskTitle || (s.completed ? 'Pomodoro' : 'Sesión interrumpida')) : T.MODES[s.type]}${s.type === 'work' && (s.tag || s.tagName) ? ` <span class="tag-mini" style="--c:${(D.tag(s.tag) || {}).color || 'var(--muted)'}">${U.esc((D.tag(s.tag) || {}).name || s.tagName)}</span>` : ''}</div>
                 <div class="muted xsmall">${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.type === 'work' ? ' · ' + U.fmtMin(s.focusMs / 60000) + (s.completed ? '' : ' (interrumpida)') : ''}</div></div>
               </div>`).join('') : ui.empty('timer', 'Aún no hay sesiones', 'Pulsa iniciar para tu primer bloque.')}</div>
             </section>
@@ -4102,7 +4307,7 @@ window.App = window.App || {};
     tasks: ['Tareas', ['id', 'title', 'description', 'due', 'time', 'priority', 'category', 'status', 'estimateMin', 'pomoEst', 'pomoDone', 'subtasks', 'notes', 'completedAt', 'createdAt']],
     habits: ['Hábitos', ['id', 'name', 'description', 'category', 'freq', 'days', 'perWeek', 'every', 'target', 'unit', 'time', 'reminder', 'startDate', 'archived']],
     habitLogs: ['Registro de hábitos', ['habitId', 'date', 'count']],
-    sessions: ['Sesiones Pomodoro', ['id', 'type', 'start', 'end', 'focusMs', 'plannedMs', 'completed', 'taskId', 'taskTitle', 'category']],
+    sessions: ['Sesiones Pomodoro', ['id', 'type', 'start', 'end', 'focusMs', 'plannedMs', 'completed', 'taskId', 'taskTitle', 'category', 'tagName']],
     events: ['Eventos', ['id', 'title', 'description', 'date', 'start', 'end', 'allDay', 'category']],
     goals: ['Objetivos', ['id', 'name', 'description', 'category', 'horizon', 'startDate', 'deadline', 'metric', 'target', 'unit', 'current', 'habitId', 'taskCategory']],
     activity: ['Historial', ['id', 'ts', 'type', 'title', 'refId']],
@@ -4632,7 +4837,7 @@ window.App = window.App || {};
 
   const ROUTES = [
     { path: 'inicio', view: 'dashboard', label: 'Inicio', icon: 'home', mobile: true },
-    { path: 'enfoque', view: 'focus', label: 'Enfoque', icon: 'timer', mobile: true },
+    { path: 'enfoque', view: 'focus', label: 'Pomodoro', icon: 'timer', mobile: true },
     { path: 'tareas', view: 'tasks', label: 'Tareas', icon: 'checkSquare', mobile: true },
     { path: 'habitos', view: 'habits', label: 'Hábitos', icon: 'repeat', mobile: true },
     { path: 'universidad', view: 'uni', label: 'Universidad', icon: 'book' },
@@ -4695,14 +4900,24 @@ window.App = window.App || {};
     } else window.scrollTo(0, y);
     if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (selStart != null) try { el.setSelectionRange(selStart, selStart); } catch (e) { /* */ } } }
     if (view.mount) view.mount(main);
+    if (celebrateUntil > Date.now()) markCelebrate();
     updateTimerBits();
   }
   A.render = () => { if (renderQueued) return; renderQueued = true; requestAnimationFrame(doRender); };
 
   /* ---------- Temporizador: actualizaciones ligeras cada tick ---------- */
+  /** Actualiza el reloj grande: los dígitos que cambian entran con una pequeña animación. */
+  function rollClock(el, text) {
+    const old = el.dataset.v || '';
+    if (old === text && el.children.length) return;
+    el.setAttribute('aria-label', text);
+    if (old.length !== text.length || el.children.length !== text.length) el.innerHTML = A.clockHTML(text);
+    else [...text].forEach((ch, i) => { if (ch === old[i]) return; const s = el.children[i]; s.textContent = ch; s.classList.remove('roll'); void s.offsetWidth; s.classList.add('roll'); });
+    el.dataset.v = text;
+  }
   function updateTimerBits() {
     const st = T.state(); const rem = T.remaining(); const clock = U.fmtClock(rem);
-    document.querySelectorAll('[data-t="clock"]').forEach((el) => { if (el.textContent !== clock) el.textContent = clock; });
+    document.querySelectorAll('[data-t="clock"]').forEach((el) => (el.classList.contains('clock-roll') ? rollClock(el, clock) : el.textContent !== clock && (el.textContent = clock)));
     document.querySelectorAll('[data-t="ring"]').forEach((el) => {
       const c = parseFloat(el.getAttribute('stroke-dasharray')); el.setAttribute('stroke-dashoffset', (c * (1 - T.progress())).toFixed(2));
     });
@@ -4718,6 +4933,9 @@ window.App = window.App || {};
     document.title = st.status === 'running' ? `${clock} · ${st.mode === 'work' ? 'Concentración' : 'Descanso'} — Stellom` : `${A.views[route().view].title} — Stellom`;
   }
 
+  let celebrateUntil = 0;
+  /** Estrellitas alrededor de la tortuga al terminar un pomodoro (sobrevive al re-render). */
+  function markCelebrate() { const on = Date.now() < celebrateUntil; document.querySelectorAll('.dial').forEach((d) => d.classList.toggle('celebrate', on)); if (on) setTimeout(markCelebrate, 300); }
   function onComplete({ finished, next, late }) {
     const wasWork = finished.mode === 'work';
     if (!late) N.chime(wasWork ? 'work' : 'break');
@@ -4729,6 +4947,7 @@ window.App = window.App || {};
     if (S.settings.notify.pomodoro) N.notify(title, body, { route: '#enfoque', tag: 'pomodoro', action, duration: 10000 });
     else ui.toast(`<strong>${U.esc(title)}</strong><span>${U.esc(body)}</span>`, { html: true, action, duration: 10000 });
     document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 900);
+    if (wasWork && !late) { celebrateUntil = Date.now() + 2600; setTimeout(markCelebrate, 60); }
   }
 
   /* ---------- Delegación de eventos ---------- */

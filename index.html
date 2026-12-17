@@ -998,6 +998,19 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 @keyframes clock-roll { from { transform: translateY(-.32em); opacity: 0; filter: blur(1.5px); } to { transform: none; opacity: 1; filter: none; } }
 @keyframes clock-sep { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .clock-roll .dg.roll, .st-running .clock-roll .sep { animation: none; } }
+
+/* ---------- Accesos rápidos en Inicio ---------- */
+.qlinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.qlink { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font: 500 12.5px var(--font); text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.qlink:hover { border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--border)); background: color-mix(in srgb, var(--c, var(--accent)) 8%, var(--surface)); color: var(--text); }
+.qlink:active { transform: scale(.97); }
+.qlink .ic { color: var(--muted); }
+.qlink-ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--c); }
+.qlink.edit { padding: 0 9px; color: var(--muted); background: transparent; border-style: dashed; }
+.link-edit-list { display: flex; flex-direction: column; gap: 14px; margin: 12px 0; }
+.link-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.link-edit-row .tag-colors { grid-column: 1 / 3; }
+@media (max-width: 560px) { .link-edit-row { grid-template-columns: minmax(0, 1fr) auto; } .link-edit-row [data-k="url"] { grid-column: 1 / 2; grid-row: 2; } .link-edit-row .tag-colors { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -1304,6 +1317,11 @@ window.App = window.App || {};
     pomodoro: { work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false },
     presets: DEFAULT_PRESETS,
     tags: DEFAULT_TAGS,
+    // Accesos rápidos en Inicio (editables).
+    links: [
+      { id: 'uady-virtual', name: 'UADY Virtual', url: 'https://es2026.uady.mx/my/courses.php', color: '#9F1D3F' },
+      { id: 'sicei', name: 'SICEI', url: 'https://www.sicei.uady.mx/siceiweb/?rvn=1', color: '#2F7BF6' },
+    ],
     periods: [],
     sound: { enabled: true, volume: 0.6 },
     notify: { enabled: false, pomodoro: true, habits: true, tasks: true, events: true, exams: true, taskLead: 30, eventLead: 10, summary: true, summaryTime: '08:00' },
@@ -2394,6 +2412,7 @@ window.App = window.App || {};
 (function (A) {
   const P = {
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
+    external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
     timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
@@ -3145,6 +3164,7 @@ window.App = window.App || {};
             <p class="eyebrow">${U.fmtDayFull(today)}</p>
             <h1>${greeting()}${S.name() ? ', ' + U.esc(S.name()) : ''}</h1>
             ${S.settings.motivation ? `<p class="muted">${line}</p>` : ''}
+            <nav class="qlinks" aria-label="Accesos rápidos">${(S.settings.links || []).filter((l) => /^https?:\/\//i.test(l.url)).map((l) => `<a class="qlink" href="${U.esc(l.url)}" target="_blank" rel="noopener noreferrer" style="--c:${U.esc(l.color || 'var(--accent)')}"><span class="qlink-ic" aria-hidden="true">${U.esc((l.name || '?').trim().charAt(0).toUpperCase())}</span>${U.esc(l.name)}${A.icon('external', 12)}</a>`).join('')}<button class="qlink edit" data-action="links-edit" aria-label="Editar accesos" title="Editar accesos">${A.icon((S.settings.links || []).length ? 'edit' : 'plus', 13)}${(S.settings.links || []).length ? '' : 'Añadir acceso'}</button></nav>
           </div>
           <div class="quick-actions">
             <button class="qa" data-action="quick-focus">${A.icon('play', 16)}<span>Iniciar Pomodoro</span></button>
@@ -3200,6 +3220,56 @@ window.App = window.App || {};
       </div>`;
     },
   };
+  /* ---------- Accesos rápidos (enlaces a plataformas) ---------- */
+  const LINK_COLORS = ['#9F1D3F', '#C8323C', '#D6457A', '#D08A2E', '#2E9E6A', '#1F9BA6', '#2F7BF6', '#5E6AD2', '#7C5CC4', '#5B6270'];
+  A.F.links = () => {
+    const row = (l) => `<div class="link-edit-row" data-id="${U.esc(l.id || '')}" data-color="${U.esc(l.color)}">
+        <input class="input" data-k="name" value="${U.esc(l.name)}" maxlength="24" autocomplete="off" placeholder="Nombre" aria-label="Nombre">
+        <input class="input" data-k="url" type="url" value="${U.esc(l.url)}" autocomplete="off" placeholder="https://…" aria-label="Enlace" inputmode="url" autocapitalize="off" spellcheck="false">
+        <div class="tag-colors" role="group" aria-label="Color">${LINK_COLORS.map((c) => `<button type="button" class="swatch sm ${c === l.color ? 'active' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+        <button type="button" class="icon-btn" data-del aria-label="Borrar acceso">${A.icon('trash', 15)}</button>
+      </div>`;
+    ui.modal({
+      title: 'Accesos rápidos',
+      wide: true,
+      body: `<p class="muted small">Atajos a tus plataformas en la pantalla de Inicio. Se abren en una pestaña nueva.</p>
+        <div class="link-edit-list">${(S.settings.links || []).map(row).join('')}</div>
+        <button type="button" class="btn btn-ghost btn-sm" data-add>${A.icon('plus', 14)}Añadir acceso</button>
+        <p class="tag-err small" data-link-err role="alert"></p>`,
+      onMount(form) {
+        const list = form.querySelector('.link-edit-list');
+        form.addEventListener('click', (e) => {
+          const sw = e.target.closest('.swatch[data-color]');
+          if (sw) { const r = sw.closest('.link-edit-row'); r.dataset.color = sw.dataset.color; r.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('active', b === sw)); return; }
+          if (e.target.closest('[data-del]')) { e.target.closest('.link-edit-row').remove(); return; }
+          if (e.target.closest('[data-add]')) {
+            const used = [...list.querySelectorAll('.link-edit-row')].map((r) => r.dataset.color);
+            list.insertAdjacentHTML('beforeend', row({ id: '', name: '', url: '', color: LINK_COLORS.find((c) => !used.includes(c)) || LINK_COLORS[0] }));
+            list.lastElementChild.querySelector('input').focus();
+          }
+        });
+      },
+      onSubmit(form) {
+        const err = form.querySelector('[data-link-err]'); err.textContent = '';
+        const links = [];
+        for (const r of form.querySelectorAll('.link-edit-row')) {
+          const name = r.querySelector('[data-k="name"]').value.trim().replace(/\s+/g, ' ');
+          let url = r.querySelector('[data-k="url"]').value.trim();
+          if (!name && !url) continue;
+          if (!name) { err.textContent = 'Ponle nombre a cada acceso.'; r.querySelector('[data-k="name"]').focus(); return false; }
+          if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+          let ok = false; try { ok = /^https?:$/.test(new URL(url).protocol) && /\./.test(new URL(url).hostname); } catch (e) { ok = false; }
+          if (!ok) { err.textContent = `El enlace de “${name}” no es válido.`; r.querySelector('[data-k="url"]').focus(); return false; }
+          links.push({ id: r.dataset.id || U.uid(), name, url, color: r.dataset.color });
+        }
+        if (links.length > 8) { err.textContent = 'Puedes tener hasta 8 accesos.'; return false; }
+        S.setSettings({ links });
+        ui.toast('Accesos guardados');
+      },
+    });
+  };
+  A.act('links-edit', () => A.F.links());
+
   A.act('event-open', (el) => { const e = S.get('events', el.dataset.id); if (e) A.F.event(e); });
 })(window.App);
 

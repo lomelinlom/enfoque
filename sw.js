@@ -1,7 +1,7 @@
 /* Service worker de Stellom: permite abrir la app sin conexión y mostrar notificaciones.
    La página principal se pide primero a la red (para recibir actualizaciones) y, sin conexión,
    se sirve la copia guardada. Las librerías, la fuente del reloj y los íconos se sirven desde la caché. */
-const VERSION = '20261216212856';
+const VERSION = '20261216220000';
 const CACHE = 'enfoque-' + VERSION;
 const FB = 'https://www.gstatic.com/firebasejs/12.0.0/';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png',

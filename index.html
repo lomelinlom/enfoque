@@ -919,7 +919,7 @@ body.zen .zen-exit { display: inline-flex; }
 .turtle .t-skin { fill: var(--skin); }
 .turtle .t-eye { fill: #2A0E18; }
 .turtle .t-smile { fill: none; stroke: #2A0E18; stroke-width: .7; stroke-linecap: round; }
-.turtle .t-helmet { fill: color-mix(in srgb, #fff 10%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, #fff); stroke-width: .8; }
+.turtle .t-helmet { fill: color-mix(in srgb, #fff 4%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, #fff); stroke-width: .8; }
 .turtle .t-glare { fill: none; stroke: #fff; stroke-width: .9; stroke-linecap: round; opacity: .85; }
 [data-theme="light"] .turtle .t-helmet { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
 [data-theme="light"] .turtle .t-glare { stroke: color-mix(in srgb, var(--accent) 40%, transparent); }
@@ -1014,6 +1014,95 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 .link-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .link-edit-row .tag-colors { grid-column: 1 / 3; }
 @media (max-width: 560px) { .link-edit-row { grid-template-columns: minmax(0, 1fr) auto; } .link-edit-row [data-k="url"] { grid-column: 1 / 2; grid-row: 2; } .link-edit-row .tag-colors { grid-column: 1 / -1; } }
+
+/* ---------- Accesorios de la tortuga ---------- */
+.turtle .t-scarf, .turtle .t-scarf-tail { fill: #F2B544; }
+.turtle .t-scarf-tail { transform-box: fill-box; transform-origin: 100% 0; }
+.st-running.mode-work .turtle .t-scarf-tail { animation: t-flap .5s ease-in-out infinite alternate; }
+@keyframes t-flap { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+.turtle .t-antenna { stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: .8; stroke-linecap: round; fill: none; }
+.turtle .t-antenna-tip { fill: #F6C344; }
+.st-running .turtle .t-antenna-tip { animation: t-glow 1.6s ease-in-out infinite; }
+@keyframes t-glow { 50% { fill: #FFF1B8; } }
+.turtle .t-jet-body { fill: #E6E7EE; }
+.turtle .t-jet-win { fill: #6FB7E8; }
+.turtle .t-flame { fill: #F28C38; opacity: 0; transform-box: fill-box; transform-origin: 100% 50%; }
+.st-running.mode-work .turtle .t-flame { opacity: 1; animation: t-fire .18s ease-in-out infinite alternate; }
+@keyframes t-fire { from { transform: scaleX(.7); fill: #F6C344; } to { transform: scaleX(1.15); fill: #F2683A; } }
+.turtle .t-cape { fill: #5E2A84; }
+.st-running.mode-work .turtle .t-cape { animation: t-cape 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 0; }
+@keyframes t-cape { from { transform: skewY(0); } to { transform: skewY(-4deg); } }
+.turtle .t-halo circle { fill: #F6C344; }
+.turtle .t-halo-spin { transform-box: view-box; transform-origin: 1px -22px; animation: t-halo 9s linear infinite; }
+@keyframes t-halo { to { transform: rotate(360deg); } }
+.turtle.ring-gold .t-orbit { stroke: #F6C344; }
+.turtle.ring-gold .t-planet { fill: #FFE08A; }
+.turtle.ring-aqua .t-orbit { stroke: #5FE0D0; }
+.turtle.ring-aqua .t-planet { fill: #BDF5EE; }
+/* En el descanso también se guardan los accesorios de la cabeza (van con ella) */
+.mode-short .turtle .t-flame, .mode-long .turtle .t-flame { opacity: 0; }
+
+/* ---------- Tarjeta "Tu tortuga" ---------- */
+.turtle-card .tt-stage { display: grid; place-items: center; padding: 4px 0 2px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); border-radius: var(--r); }
+.turtle-card .tt-stage svg { width: min(220px, 100%); height: auto; overflow: visible; }
+.turtle-card .t-stars, .turtle-card .t-z { display: none; }
+.tt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; text-align: center; }
+.tt-stats div { display: flex; flex-direction: column; padding: 8px 4px; border-radius: var(--r-sm); background: var(--surface-2); }
+.tt-stats strong { font-size: 18px; font-weight: 650; }
+.tt-next { margin: 6px 0 10px; }
+.tt-rings { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ring-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font: 500 12px var(--font); cursor: pointer; }
+.ring-chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border-strong); }
+.ring-chip.r-gold::before { border-color: #F6C344; }
+.ring-chip.r-aqua::before { border-color: #5FE0D0; }
+.ring-chip.locked { cursor: default; color: var(--muted-2); }
+.ring-chip.locked::before { display: none; }
+.ring-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.tt-items { display: flex; flex-direction: column; gap: 2px; }
+.tt-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.tt-item-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tt-item.locked strong { color: var(--muted); }
+.tt-lock { color: var(--muted-2); display: inline-flex; }
+.tt-prog { height: 4px; border-radius: 99px; background: var(--ring-track); overflow: hidden; margin-top: 3px; }
+.tt-prog span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* ---------- Resumen semanal ---------- */
+.wk-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.wk-nav strong { font-weight: 600; }
+.wk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.wk-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--r); background: var(--surface-2); }
+.wk-tile strong { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+.wk-delta { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.wk-delta.up { color: var(--ok); }
+.wk-delta.down { color: var(--warn); }
+.wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 110px; margin: 18px 0 8px; }
+.wk-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wk-col { flex: 1; width: 100%; max-width: 34px; display: flex; align-items: flex-end; border-radius: 8px; background: var(--ring-track); overflow: hidden; }
+.wk-col span { display: block; width: 100%; border-radius: 8px; background: var(--accent); transition: height .4s var(--ease); }
+.wk-day.today .xsmall { color: var(--accent); font-weight: 700; }
+.wk-best { display: flex; align-items: center; gap: 6px; margin: 6px 0 4px; }
+.wk-best .ic { color: #E2A72E; }
+.wk-h { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.wk-empty { padding: 24px 0; }
+.wk-home-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wk-home-row > div { display: flex; flex-direction: column; gap: 1px; }
+.wk-home-row strong { font-size: 18px; font-weight: 650; }
+@media (max-width: 560px) { .wk-home-row { grid-template-columns: repeat(2, 1fr); row-gap: 12px; } }
+.wk-note { margin: -6px 0 12px; }
+
+/* ---------- Notas rápidas ---------- */
+.notes-card { margin-bottom: 16px; }
+.note-quick { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.note-quick .input { flex: 1; }
+.note-list { display: flex; flex-direction: column; }
+.note-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.note-text { text-align: left; background: none; border: 0; padding: 0; color: var(--text); font: 400 14px/1.45 var(--font); cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note-text:hover { color: var(--accent-text); }
+.note-when { white-space: nowrap; }
+.note-acts { display: flex; align-items: center; gap: 2px; }
+.notes-more { margin-top: 4px; }
+.note-input { width: 100%; resize: vertical; min-height: 84px; font-size: 15px; }
+@media (max-width: 560px) { .note-row { grid-template-columns: minmax(0, 1fr) auto; } .note-when { grid-column: 1; grid-row: 2; } .note-acts { grid-row: 1 / 3; grid-column: 2; } }
 </style>
 </head>
 <body>
@@ -1026,7 +1115,7 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
       <nav id="sidebar-nav" class="nav"></nav>
       <div class="sidebar-foot">
         <div id="mini-timer" class="mini-timer" hidden></div>
-        <p class="muted xsmall kbd-hint">Atajos: <kbd>N</kbd> tarea · <kbd>H</kbd> hábito · <kbd>E</kbd> evento</p>
+        <p class="muted xsmall kbd-hint">Atajos: <kbd>N</kbd> tarea · <kbd>H</kbd> hábito · <kbd>E</kbd> evento · <kbd>Q</kbd> nota</p>
       </div>
     </aside>
 
@@ -1204,8 +1293,8 @@ window.App = window.App || {};
    open(), getAll(store), put(store, obj), putMany(store, arr), delete(store, id), clear(store). */
 (function (A) {
   const DB_NAME = 'enfoque-db';
-  const DB_VERSION = 2;
-  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams'];
+  const DB_VERSION = 3;
+  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams', 'notes'];
 
   function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
@@ -1351,7 +1440,7 @@ window.App = window.App || {};
   }
 
   const S = {
-    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [] },
+    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [], notes: [] },
     settings: deepMerge(DEFAULT_SETTINGS, {}),
     storageKind: null,
     ready: false,
@@ -2354,6 +2443,11 @@ window.App = window.App || {};
     const s = S.settings.notify;
     if (!s.enabled || !S.ready) return;
     const today = U.today(), now = U.nowMinutes();
+    // Resumen semanal: el último día de la semana a las 20:00
+    if (s.summary && A.Weekly && U.addDays(U.startOfWeek(today, S.settings.firstDay), 6) === today && now >= 1200 && now < 1380) {
+      const d = A.Weekly.data(A.Weekly.defaultStart());
+      if (d.focusMin || d.tasks || d.habitsExpected) once(`weekly|${today}`, () => N.notify(S.name() ? `Tu semana, ${S.name()}` : 'Tu resumen semanal', `${U.fmtMin(d.focusMin)} de concentración · ${U.plural(d.pomos, 'pomodoro', 'pomodoros')}. Mira cómo te fue.`, { route: '#inicio', tag: 'weekly' }));
+    }
     // Resumen diario de tareas
     if (s.tasks && s.summary && U.isValidTime(s.summaryTime) && now >= U.timeToMin(s.summaryTime) && now < U.timeToMin(s.summaryTime) + 120) {
       const due = S.data.tasks.filter((t) => t.status !== 'done' && t.due === today);
@@ -2415,6 +2509,7 @@ window.App = window.App || {};
 (function (A) {
   const P = {
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
@@ -2735,7 +2830,7 @@ window.App = window.App || {};
 
   /* ---------------- Tarea ---------------- */
   F.task = (task = null, preset = {}) => {
-    const t = task || { title: '', description: '', due: preset.due ?? U.today(), time: preset.time || '', priority: 'medium', category: preset.category || 'estudio', status: 'pending', estimateMin: '', pomoEst: '', pomoDone: 0, subtasks: [], notes: '' };
+    const t = task || { title: preset.title || '', description: '', due: preset.due ?? U.today(), time: preset.time || '', priority: 'medium', category: preset.category || 'estudio', status: 'pending', estimateMin: '', pomoEst: '', pomoDone: 0, subtasks: [], notes: '' };
     let subs = (t.subtasks || []).map((s) => ({ ...s }));
     const body = `
       ${ui.field('Nombre', ui.input('title', t.title, 'placeholder="¿Qué hay que hacer?" maxlength="160" autofocus required'))}
@@ -2793,6 +2888,7 @@ window.App = window.App || {};
           ui.toast('Tarea actualizada');
         } else {
           const created = S.create('tasks', { ...rec, status: 'pending', completedAt: null });
+          if (typeof preset.onCreated === 'function') preset.onCreated(created);
           if (d.status !== 'pending') D.setTaskStatus(created, d.status);
           ui.toast('Tarea creada');
         }
@@ -3176,6 +3272,8 @@ window.App = window.App || {};
             <button class="qa" data-action="new-event">${A.icon('calendar', 16)}<span>Nuevo evento</span></button>
           </div>
         </header>
+        ${A.Weekly ? A.Weekly.homeCard() : ''}
+        ${A.Notes ? A.Notes.homeCard() : ''}
 
         ${empty ? `<section class="card onboarding"><div><h3>Empieza a organizar tu día</h3><p class="muted">Crea tu primera tarea, define un hábito o inicia una sesión de concentración. Todo lo que registres se guarda, se sincroniza entre tus dispositivos y alimenta tus estadísticas.</p></div></section>` : ''}
 
@@ -3274,6 +3372,136 @@ window.App = window.App || {};
   A.act('links-edit', () => A.F.links());
 
   A.act('event-open', (el) => { const e = S.get('events', el.dataset.id); if (e) A.F.event(e); });
+})(window.App);
+
+</script>
+<script>
+/* Tortuga espacial: dibujo, accesorios que se desbloquean con tus pomodoros y rachas, y su tarjeta.
+   Los logros se calculan a partir de tus sesiones reales (no se guardan aparte); en ajustes sólo se guarda
+   qué accesorios decidiste quitarte, el color de anillo elegido y cuáles ya se anunciaron. */
+(function (A) {
+  const U = A.U, S = A.S, ui = A.ui;
+  const TT = {};
+
+  /** Accesorios: kind 'count' = pomodoros completados en total; 'streak' = mejor racha de días seguidos. */
+  TT.ITEMS = [
+    { id: 'bufanda', name: 'Bufanda', kind: 'count', need: 5, desc: 'Para el frío del espacio' },
+    { id: 'antena', name: 'Antena estelar', kind: 'streak', need: 3, desc: 'Capta las señales del universo' },
+    { id: 'anillo-dorado', name: 'Anillo dorado', kind: 'count', need: 25, ring: 'gold', desc: 'El planeta de su caparazón brilla' },
+    { id: 'cohete', name: 'Mochila cohete', kind: 'streak', need: 7, desc: 'Acelera mientras te concentras' },
+    { id: 'anillo-turquesa', name: 'Anillo turquesa', kind: 'count', need: 50, ring: 'aqua', desc: 'Un planeta de otro sistema' },
+    { id: 'capa', name: 'Capa galáctica', kind: 'streak', need: 14, desc: 'Dos semanas sin fallar' },
+    { id: 'halo', name: 'Constelación', kind: 'count', need: 100, desc: 'Estrellas que giran a su alrededor' },
+  ];
+  const RINGS = { base: 'Básico', gold: 'Dorado', aqua: 'Turquesa' };
+
+  /** Pomodoros completados y rachas (días seguidos con al menos un pomodoro completado). */
+  TT.stats = () => {
+    const days = new Set(); let total = 0;
+    for (const s of S.data.sessions) if (s.type === 'work' && s.completed) { total++; days.add(U.keyOf(s.end)); }
+    const keys = [...days].sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of keys) { run = prev && U.addDays(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; }
+    const today = U.today();
+    let current = 0;
+    let k = days.has(today) ? today : days.has(U.addDays(today, -1)) ? U.addDays(today, -1) : null;
+    while (k && days.has(k)) { current++; k = U.addDays(k, -1); }
+    return { total, best, current };
+  };
+  const value = (it, st) => (it.kind === 'count' ? st.total : st.best);
+  TT.unlocked = (st = TT.stats()) => TT.ITEMS.filter((it) => value(it, st) >= it.need).map((it) => it.id);
+  const cfg = () => S.settings.turtle || {};
+  /** Lo que lleva puesto ahora: todo lo desbloqueado salvo lo que se quitó; un solo anillo. */
+  TT.equipped = (st) => {
+    const un = new Set(TT.unlocked(st)); const off = new Set(cfg().off || []);
+    const on = new Set(TT.ITEMS.filter((it) => !it.ring && un.has(it.id) && !off.has(it.id)).map((it) => it.id));
+    const owned = TT.ITEMS.filter((it) => it.ring && un.has(it.id)).map((it) => it.ring);
+    let ring = cfg().ring || 'auto';
+    if (ring === 'auto') ring = owned.length ? owned[owned.length - 1] : 'base';
+    if (ring !== 'base' && !owned.includes(ring)) ring = 'base';
+    return { on, ring };
+  };
+
+  /** Dibujo de la tortuga (mirando a la derecha, con las patas en y = 0). */
+  TT.markup = (eq = TT.equipped()) => {
+    const has = (id) => eq.on.has(id);
+    return `<g class="turtle ring-${eq.ring}">
+      <g class="t-stars">${[[-22, -22, 4], [24, -26, 3.2], [-4, -32, 2.6], [34, -10, 2.4], [-30, -6, 2.4]].map(([x, y, s]) => `<path d="M${x} ${y - s} Q${x + s * .18} ${y - s * .18} ${x + s} ${y} Q${x + s * .18} ${y + s * .18} ${x} ${y + s} Q${x - s * .18} ${y + s * .18} ${x - s} ${y} Q${x - s * .18} ${y - s * .18} ${x} ${y - s} Z"/>`).join('')}</g>
+      <g class="t-body">
+        ${has('capa') ? '<path class="t-cape" d="M12 -12.5 C4 -17 -10 -15 -19 -8.5 C-21 -6.5 -19.5 -4.5 -17.5 -5.6 C-15 -4 -13.5 -5.2 -12.5 -6 C-6 -9 4 -10.5 12 -9.6 Z"/>' : ''}
+        ${has('cohete') ? '<g class="t-jet"><path class="t-flame" d="M-21.4 -10.9 L-27.4 -9.8 L-21.4 -8.7 Z"/><rect class="t-jet-body" x="-22" y="-12.2" width="11" height="4.4" rx="2.2"/><circle class="t-jet-win" cx="-17.6" cy="-10" r="1.1"/></g>' : ''}
+        <path class="t-tail t-skin" d="M-14 -3.2 L-18.6 -1.7 L-14 -.7 Z"/>
+        <g class="t-legs"><rect class="t-leg t-skin l1" x="-11.5" y="-4.5" width="5.2" height="5.2" rx="2.3"/><rect class="t-leg t-skin l2" x="5.6" y="-4.5" width="5.2" height="5.2" rx="2.3"/></g>
+        <g class="t-head">
+          ${has('bufanda') ? '<path class="t-scarf-tail" d="M13.6 -6.6 q-3.4 1.4 -3.6 5 l2.1 .1 q.3 -2.6 2.6 -3.6 Z"/>' : ''}
+          <circle class="t-skin" cx="19" cy="-8.4" r="4.7"/><circle class="t-eye" cx="20.8" cy="-9.4" r="1.05"/><path class="t-smile" d="M20.2 -6.6 q1.4 .9 2.6 -.2"/>
+          ${has('bufanda') ? '<path class="t-scarf" d="M13.4 -9.4 q3 1.9 6.4 .7 l.5 2.4 q-3.6 1.3 -7.3 -.6 Z"/>' : ''}
+          ${has('antena') ? '<path class="t-antenna" d="M19.6 -15.7 L21.4 -20.6"/><circle class="t-antenna-tip" cx="21.6" cy="-21.3" r="1.3"/>' : ''}
+          <circle class="t-helmet" cx="19" cy="-8.4" r="7.4"/><path class="t-glare" d="M14.3 -11.4 a5.6 5.6 0 0 1 3.6 -3.6"/>
+        </g>
+        <path class="t-shell" d="M-15 -3 A15 13.5 0 0 1 15 -3 Z"/>
+        <path class="t-shell-hl" d="M-9.5 -9.5 A10.5 9 0 0 1 -1 -14.2"/>
+        <rect class="t-belly" x="-16.2" y="-4.6" width="32.4" height="3.1" rx="1.55"/>
+        <ellipse class="t-orbit" cx="1" cy="-9.4" rx="7" ry="2.1" transform="rotate(-18 1 -9.4)"/>
+        <circle class="t-planet" cx="1" cy="-9.4" r="2.7"/>
+        ${has('halo') ? '<g class="t-halo"><g class="t-halo-spin"><circle cx="9" cy="-22" r="1.1"/><circle cx="-7" cy="-24" r=".9"/><circle cx="1" cy="-29" r=".8"/></g></g>' : ''}
+      </g>
+      <text class="t-z" x="9" y="-19">z</text><text class="t-z z2" x="14" y="-27">z</text>
+    </g>`;
+  };
+
+  /* ---------- Tarjeta "Tu tortuga" ---------- */
+  TT.card = () => {
+    const st = TT.stats(); const un = new Set(TT.unlocked(st)); const eq = TT.equipped(st);
+    const owned = TT.ITEMS.filter((it) => it.ring && un.has(it.id)).map((it) => it.ring);
+    const next = TT.ITEMS.filter((it) => !un.has(it.id)).sort((a, b) => (a.need - value(a, st)) / a.need - (b.need - value(b, st)) / b.need)[0];
+    const items = TT.ITEMS.filter((it) => !it.ring).map((it) => {
+      const ok = un.has(it.id); const on = eq.on.has(it.id); const v = Math.min(value(it, st), it.need);
+      return `<div class="tt-item ${ok ? 'ok' : 'locked'}">
+        <div class="tt-item-main"><strong class="small">${U.esc(it.name)}</strong><span class="muted xsmall">${ok ? U.esc(it.desc) : it.kind === 'count' ? `${v} de ${it.need} pomodoros` : `Racha de ${it.need} días · tu mejor: ${st.best}`}</span>
+        ${ok ? '' : `<div class="tt-prog"><span style="width:${((v / it.need) * 100).toFixed(1)}%"></span></div>`}</div>
+        ${ok ? `<button class="btn btn-ghost btn-sm" data-action="turtle-toggle" data-id="${it.id}" aria-pressed="${on}">${on ? 'Quitar' : 'Usar'}</button>` : `<span class="tt-lock" aria-label="Bloqueado">${A.icon('lock', 14)}</span>`}
+      </div>`;
+    }).join('');
+    const rings = Object.entries(RINGS).map(([k, label]) => {
+      const it = TT.ITEMS.find((x) => x.ring === k); const ok = k === 'base' || owned.includes(k);
+      return `<button class="ring-chip r-${k} ${eq.ring === k ? 'on' : ''} ${ok ? '' : 'locked'}" ${ok ? `data-action="turtle-ring" data-value="${k}"` : `title="Se desbloquea con ${it.need} pomodoros"`} aria-pressed="${eq.ring === k}">${ok ? '' : A.icon('lock', 11)}${label}</button>`;
+    }).join('');
+    return `<section class="card turtle-card">
+      <div class="card-head"><h3>${A.icon('star', 16)}Tu tortuga</h3><span class="muted xsmall">${un.size} de ${TT.ITEMS.length}</span></div>
+      <div class="tt-stage"><svg viewBox="-34 -36 66 40" aria-label="Tu tortuga espacial" role="img">${TT.markup(eq)}</svg></div>
+      <div class="tt-stats">
+        <div><strong>${st.total}</strong><span class="muted xsmall">pomodoros</span></div>
+        <div><strong>${st.current}</strong><span class="muted xsmall">racha actual</span></div>
+        <div><strong>${st.best}</strong><span class="muted xsmall">mejor racha</span></div>
+      </div>
+      ${next ? `<p class="muted small tt-next">Siguiente: <strong>${U.esc(next.name)}</strong> · ${next.kind === 'count' ? `te faltan ${U.plural(next.need - st.total, 'pomodoro', 'pomodoros')}` : `logra ${next.need} días seguidos`}</p>` : '<p class="muted small tt-next">¡Desbloqueaste todo! Tu tortuga es leyenda.</p>'}
+      <div class="tt-rings" role="group" aria-label="Anillo del caparazón">${rings}</div>
+      <div class="tt-items">${items}</div>
+    </section>`;
+  };
+
+  A.act('turtle-toggle', (el) => {
+    const off = new Set(cfg().off || []); const id = el.dataset.id;
+    off.has(id) ? off.delete(id) : off.add(id);
+    S.setSettings({ turtle: { ...cfg(), off: [...off] } });
+  });
+  A.act('turtle-ring', (el) => S.setSettings({ turtle: { ...cfg(), ring: el.dataset.value } }));
+
+  /** Al completar un pomodoro, avisa de los accesorios nuevos (una sola vez cada uno). */
+  TT.checkNew = () => {
+    const seen = cfg().seen;
+    const un = TT.unlocked();
+    if (!Array.isArray(seen)) { S.setSettings({ turtle: { ...cfg(), seen: un } }); return; } // primera vez: sin avisos de lo ya logrado
+    const fresh = un.filter((id) => !seen.includes(id));
+    if (!fresh.length) return;
+    S.setSettings({ turtle: { ...cfg(), seen: [...seen, ...fresh] } });
+    const names = fresh.map((id) => TT.ITEMS.find((x) => x.id === id).name);
+    setTimeout(() => ui.toast(`<strong>¡Tu tortuga desbloqueó ${names.length > 1 ? 'nuevos accesorios' : 'un accesorio'}!</strong><span>${U.esc(names.join(', '))}</span>`, { html: true, duration: 8000, action: { label: 'Ver', fn: () => { location.hash = '#enfoque'; setTimeout(() => { const c = document.querySelector('.turtle-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); } } }), 1200);
+  };
+
+  if (A.T) A.T.on('complete', ({ finished }) => { if (finished && finished.mode === 'work') TT.checkNew(); });
+  A.Turtle = TT;
 })(window.App);
 
 </script>
@@ -3437,20 +3665,7 @@ window.App = window.App || {};
 
   /* ---------- Tortuga espacial: camina por el borde del dial mientras te concentras ---------- */
   // Dibujada mirando a la derecha con las patas en y=0; el dial la coloca arriba y la gira con el progreso.
-  const turtle = () => `<g class="turtle">
-      <g class="t-stars">${[[-22, -22, 4], [24, -26, 3.2], [-4, -32, 2.6], [34, -10, 2.4], [-30, -6, 2.4]].map(([x, y, s]) => `<path d="M${x} ${y - s} Q${x + s * .18} ${y - s * .18} ${x + s} ${y} Q${x + s * .18} ${y + s * .18} ${x} ${y + s} Q${x - s * .18} ${y + s * .18} ${x - s} ${y} Q${x - s * .18} ${y - s * .18} ${x} ${y - s} Z"/>`).join('')}</g>
-      <g class="t-body">
-        <path class="t-tail t-skin" d="M-14 -3.2 L-18.6 -1.7 L-14 -.7 Z"/>
-        <g class="t-legs"><rect class="t-leg t-skin l1" x="-11.5" y="-4.5" width="5.2" height="5.2" rx="2.3"/><rect class="t-leg t-skin l2" x="5.6" y="-4.5" width="5.2" height="5.2" rx="2.3"/></g>
-        <g class="t-head"><circle class="t-skin" cx="19" cy="-8.4" r="4.7"/><circle class="t-eye" cx="20.8" cy="-9.4" r="1.05"/><path class="t-smile" d="M20.2 -6.6 q1.4 .9 2.6 -.2"/><circle class="t-helmet" cx="19" cy="-8.4" r="7.4"/><path class="t-glare" d="M14.3 -11.4 a5.6 5.6 0 0 1 3.6 -3.6"/></g>
-        <path class="t-shell" d="M-15 -3 A15 13.5 0 0 1 15 -3 Z"/>
-        <path class="t-shell-hl" d="M-9.5 -9.5 A10.5 9 0 0 1 -1 -14.2"/>
-        <rect class="t-belly" x="-16.2" y="-4.6" width="32.4" height="3.1" rx="1.55"/>
-        <ellipse class="t-orbit" cx="1" cy="-9.4" rx="7" ry="2.1" transform="rotate(-18 1 -9.4)"/>
-        <circle class="t-planet" cx="1" cy="-9.4" r="2.7"/>
-      </g>
-      <text class="t-z" x="9" y="-19">z</text><text class="t-z z2" x="14" y="-27">z</text>
-    </g>`;
+  const turtle = () => A.Turtle.markup();
 
   /** Reloj con cada dígito en su propia caja, para animar sólo los que cambian. */
   A.clockHTML = (text) => [...text].map((c) => (c === ':' ? '<span class="sep" aria-hidden="true">:</span>' : `<span class="dg" aria-hidden="true">${c}</span>`)).join('');
@@ -3562,6 +3777,7 @@ window.App = window.App || {};
               </div>
               ${goal ? `<div class="hbar"><div class="hbar-top"><span class="hbar-label">Meta diaria</span><span class="hbar-val">${U.fmtMin(day.min)} / ${U.fmtMin(goal)}</span></div>${ui.bar(day.min / goal)}</div>` : ''}
             </section>
+            ${A.Turtle.card()}
             <section class="card">
               <div class="card-head"><h3>${A.icon('tag', 16)}Por etiqueta</h3>${ui.segmented('tag-range', [['today', 'Hoy'], ['week', 'Semana'], ['month', 'Mes']].concat(cur ? [['period', 'Periodo']] : []), range)}</div>
               ${byTag.length ? `<div class="tag-bars">${byTag.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color}"></span><span class="small">${U.esc(x.name)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, (x.min / tagMax) * 100).toFixed(1)}%;--c:${x.color}"></span></div></div>`).join('')}</div>`
@@ -4172,7 +4388,7 @@ window.App = window.App || {};
 
       const rangeLabel = st.range === 'custom' ? `${U.fmtDay(from)} – ${U.fmtDay(to)}` : `Últimos ${st.range} días`;
       return `<div class="view-stats">
-        ${ui.pageHead('Estadísticas', rangeLabel)}
+        ${ui.pageHead('Estadísticas', rangeLabel, `<button class="btn btn-ghost" data-action="weekly-open">${A.icon('sparkle', 16)}Resumen semanal</button><a class="btn btn-ghost" href="#historial">${A.icon('history', 16)}Historial</a>`)}
         <div class="toolbar">
           ${ui.segmented('stats-range', [['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['custom', 'Personalizado']], st.range)}
           ${st.range === 'custom' ? `<div class="date-range"><input class="input input-sm" type="date" value="${st.from}" max="${today}" data-change="stats-from" aria-label="Desde"><span class="muted">→</span><input class="input input-sm" type="date" value="${st.to}" max="${today}" data-change="stats-to" aria-label="Hasta"></div>` : ''}
@@ -4258,7 +4474,7 @@ window.App = window.App || {};
       const shown = dayKeys.slice(0, st.limitDays);
       const filtered = st.type || st.from || st.to || st.q;
       return `<div class="view-history">
-        ${ui.pageHead('Historial', 'Cómo has usado tu tiempo, día a día.')}
+        ${ui.pageHead('Historial', 'Cómo has usado tu tiempo, día a día.', `<a class="btn btn-ghost" href="#estadisticas">${A.icon('chart', 16)}Volver a Estadísticas</a>`)}
         <div class="toolbar">
           <div class="filters">
             <label class="search">${A.icon('search', 16)}<input id="hist-search" class="input input-plain" type="search" placeholder="Buscar" value="${U.esc(st.q)}" data-input="hist-q" aria-label="Buscar en el historial"></label>
@@ -4283,6 +4499,200 @@ window.App = window.App || {};
       </div>`;
     },
   };
+})(window.App);
+
+</script>
+<script>
+/* Resumen semanal: concentración (total, por etiqueta y por materia), pomodoros, tareas y hábitos de una
+   semana comparados con la anterior. Aparece en Inicio los domingos y se puede abrir desde Estadísticas. */
+(function (A) {
+  const U = A.U, S = A.S, D = A.D, ui = A.ui;
+  const W = {};
+
+  /** Semana a mostrar por defecto: la actual, salvo que hoy sea su primer día (entonces, la anterior). */
+  W.defaultStart = () => { const t = U.today(); const ws = U.startOfWeek(t, S.settings.firstDay); return ws === t ? U.addDays(ws, -7) : ws; };
+
+  W.data = (ws, nDays = 7) => {
+    const today = U.today();
+    const we = U.addDays(ws, 6); const cap = U.addDays(ws, nDays - 1); const end = [we, today, cap].sort()[0];
+    const days = ws <= end ? U.range(ws, end) : [];
+    const ms = days.map(D.dayMetrics);
+    const focusMin = U.sum(ms, (m) => m.focusMin);
+    const pomos = U.sum(ms, (m) => m.pomodoros);
+    const tasks = U.sum(ms, (m) => m.tasksCompleted);
+    let hd = 0, he = 0;
+    for (const h of D.activeHabits()) { if (ws > today) break; const r = D.habitRate(h, ws, end); hd += r.done; he += r.expected; }
+    const subj = new Map();
+    for (const s of S.data.sessions) {
+      if (s.type !== 'work' || !s.subjectId) continue;
+      const k = U.keyOf(s.end); if (k < ws || k > end) continue;
+      subj.set(s.subjectId, (subj.get(s.subjectId) || 0) + (s.focusMs || 0) / 60000);
+    }
+    const bySubject = [...subj.entries()].map(([id, min]) => { const x = D.subject ? D.subject(id) : null; return { id, min, name: x ? x.name : 'Materia borrada', color: x ? x.color : 'var(--muted)' }; }).sort((a, b) => b.min - a.min);
+    const best = ms.reduce((b, m) => (m.focusMin > (b ? b.focusMin : 0) ? m : b), null);
+    const daily = U.range(ws, we).map((k) => ({ k, min: k <= end ? (ms.find((m) => m.key === k) || {}).focusMin || 0 : null }));
+    return { ws, we, end, focusMin, pomos, tasks, habitsPct: he ? hd / he : null, habitsDone: hd, habitsExpected: he, byTag: D.focusByTag(ws, end), bySubject, best, daily, partial: we > today };
+  };
+
+  const pctDiff = (a, b) => (b > 0 ? (a - b) / b : a > 0 ? 1 : 0);
+  /** Comparación con la semana anterior: ↑/↓ y cuánto. */
+  const delta = (cur, prev, fmt = (x) => x) => {
+    if (prev == null || cur == null) return '';
+    if (Math.round(cur * 10) === Math.round(prev * 10)) return '<span class="wk-delta eq">igual que la semana pasada</span>';
+    const up = cur > prev; const p = Math.round(Math.abs(pctDiff(cur, prev)) * 100);
+    return `<span class="wk-delta ${up ? 'up' : 'down'}">${up ? '↑' : '↓'} ${prev > 0 ? p + '%' : fmt(cur - prev)} vs. ${fmt(prev)}</span>`;
+  };
+  const weekLabel = (d) => `${U.fmtDay(d.ws)} – ${U.fmtDay(d.we)}`;
+
+  const bars = (list) => {
+    const max = Math.max(1, ...list.map((x) => x.min));
+    return `<div class="tag-bars">${list.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color}"></span><span class="small">${U.esc(x.name)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, (x.min / max) * 100).toFixed(1)}%;--c:${x.color}"></span></div></div>`).join('')}</div>`;
+  };
+
+  W.html = (ws) => {
+    const d = W.data(ws); const p = W.data(U.addDays(ws, -7), d.partial ? U.range(ws, d.end).length : 7);
+    const dmax = Math.max(1, ...d.daily.map((x) => x.min || 0));
+    const dayNames = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    const empty = !d.focusMin && !d.tasks && !d.habitsExpected;
+    return `<div class="weekly">
+      <div class="wk-nav"><button type="button" class="icon-btn" data-wk="-7" aria-label="Semana anterior">${A.icon('chevronLeft', 18)}</button><strong>${weekLabel(d)}${d.partial ? ' <span class="muted xsmall">(en curso)</span>' : ''}</strong><button type="button" class="icon-btn" data-wk="7" aria-label="Semana siguiente" ${U.addDays(ws, 7) > U.today() ? 'disabled' : ''}>${A.icon('chevronRight', 18)}</button></div>
+      ${d.partial ? '<p class="muted xsmall center wk-note">Semana en curso: se compara con los mismos días de la semana pasada.</p>' : ''}
+      ${empty ? `<p class="muted small center wk-empty">No hay actividad registrada esta semana.</p>` : `
+      <div class="wk-tiles">
+        <div class="wk-tile"><span class="muted xsmall">Concentración</span><strong>${U.fmtMin(d.focusMin)}</strong>${delta(d.focusMin, p.focusMin, U.fmtMin)}</div>
+        <div class="wk-tile"><span class="muted xsmall">Pomodoros</span><strong>${d.pomos}</strong>${delta(d.pomos, p.pomos)}</div>
+        <div class="wk-tile"><span class="muted xsmall">Hábitos cumplidos</span><strong>${d.habitsPct == null ? '—' : Math.round(d.habitsPct * 100) + '%'}</strong>${d.habitsPct == null ? '<span class="wk-delta eq">sin hábitos programados</span>' : p.habitsPct == null ? `<span class="wk-delta eq">${d.habitsDone} de ${d.habitsExpected}</span>` : (() => { const x = Math.round(d.habitsPct * 100), y = Math.round(p.habitsPct * 100); return x === y ? '<span class="wk-delta eq">igual que la semana pasada</span>' : `<span class="wk-delta ${x > y ? 'up' : 'down'}">${x > y ? '↑' : '↓'} ${Math.abs(x - y)} pts vs. ${y}%</span>`; })()}</div>
+        <div class="wk-tile"><span class="muted xsmall">Tareas completadas</span><strong>${d.tasks}</strong>${delta(d.tasks, p.tasks)}</div>
+      </div>
+      <div class="wk-days" aria-label="Concentración por día">${d.daily.map((x) => `<div class="wk-day ${x.k === U.today() ? 'today' : ''}"><div class="wk-col"><span style="height:${x.min == null ? 0 : Math.max(x.min ? 4 : 0, (x.min / dmax) * 100).toFixed(1)}%"></span></div><span class="xsmall muted">${dayNames[U.weekday(x.k)]}</span></div>`).join('')}</div>
+      ${d.best && d.best.focusMin > 0 ? `<p class="small wk-best">${A.icon('star', 14)}Tu mejor día: <strong>${U.fmtDayFull(d.best.key).split(',')[0]}</strong> con ${U.fmtMin(d.best.focusMin)} de concentración.</p>` : ''}
+      ${d.byTag.length ? `<h4 class="wk-h">Por etiqueta</h4>${bars(d.byTag)}` : ''}
+      ${d.bySubject.length ? `<h4 class="wk-h">Por materia</h4>${bars(d.bySubject)}` : ''}`}
+    </div>`;
+  };
+
+  W.open = (ws = W.defaultStart()) => {
+    let cur = ws;
+    ui.modal({
+      title: 'Resumen semanal', wide: true, hideFooter: true,
+      body: `<div data-wk-body>${W.html(cur)}</div>`,
+      onMount(form) {
+        form.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-wk]'); if (!b || b.disabled) return;
+          cur = U.addDays(cur, +b.dataset.wk); form.querySelector('[data-wk-body]').innerHTML = W.html(cur);
+        });
+      },
+    });
+  };
+  A.act('weekly-open', () => W.open());
+
+  /** Tarjeta para Inicio: sólo los domingos (o el primer día de la semana, con la semana que terminó). */
+  W.homeCard = () => {
+    const t = U.today(); const fd = S.settings.firstDay;
+    const lastDay = U.addDays(U.startOfWeek(t, fd), 6);
+    if (t !== lastDay && t !== U.startOfWeek(t, fd)) return '';
+    const ws = W.defaultStart(); const d = W.data(ws); const p = W.data(U.addDays(ws, -7), d.partial ? U.range(ws, d.end).length : 7);
+    if (!d.focusMin && !d.tasks && !d.habitsExpected) return '';
+    return `<section class="card wk-home">
+      <div class="card-head"><h3>${A.icon('sparkle', 16)}${t === lastDay ? 'Tu semana' : 'Tu semana pasada'}</h3><button class="btn btn-ghost btn-sm" data-action="weekly-open">Ver resumen</button></div>
+      <div class="wk-home-row">
+        <div><strong>${U.fmtMin(d.focusMin)}</strong><span class="muted xsmall">concentración</span>${delta(d.focusMin, p.focusMin, U.fmtMin)}</div>
+        <div><strong>${d.pomos}</strong><span class="muted xsmall">pomodoros</span></div>
+        <div><strong>${d.habitsPct == null ? '—' : Math.round(d.habitsPct * 100) + '%'}</strong><span class="muted xsmall">hábitos</span></div>
+        <div><strong>${d.tasks}</strong><span class="muted xsmall">tareas</span></div>
+      </div>
+    </section>`;
+  };
+
+  A.Weekly = W;
+})(window.App);
+
+</script>
+<script>
+/* Notas rápidas: apuntar una idea en dos segundos desde cualquier pantalla (tecla Q, botón Crear o la
+   bandeja de Inicio) y ordenarla después: convertirla en tarea, editarla o borrarla. */
+(function (A) {
+  const U = A.U, S = A.S, ui = A.ui;
+  const NT = {};
+  const MAX = 2000;
+
+  NT.list = () => S.data.notes.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  NT.add = (text) => {
+    const t = String(text || '').trim().slice(0, MAX); if (!t) return null;
+    return S.create('notes', { text: t });
+  };
+
+  /** Ventana de captura: escribe y pulsa Enter (Mayús + Enter para un salto de línea). */
+  A.F.note = (note = null) => {
+    const m = ui.modal({
+      title: note ? 'Editar nota' : 'Nota rápida',
+      submitLabel: note ? 'Guardar' : 'Guardar nota',
+      body: `<textarea class="input note-input" name="text" rows="3" maxlength="${MAX}" placeholder="Una idea, algo que no quieres olvidar…" aria-label="Nota" autofocus>${U.esc(note ? note.text : '')}</textarea>
+        <p class="muted xsmall">Enter para guardar · Mayús + Enter para otra línea. Después la conviertes en tarea desde Inicio.</p>`,
+      onMount(form) {
+        const ta = form.querySelector('textarea');
+        setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+        ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+      },
+      onSubmit(form, d) {
+        const text = (d.text || '').trim();
+        if (!text) return ui.fieldError(form, 'text', 'Escribe algo primero.');
+        if (note) { S.update('notes', note.id, { text: text.slice(0, MAX) }); ui.toast('Nota actualizada'); }
+        else { NT.add(text); ui.toast('Nota guardada en Inicio', { action: { label: 'Ver', fn: () => { location.hash = '#inicio'; } } }); }
+      },
+    });
+    return m;
+  };
+
+  A.act('note-new', () => A.F.note());
+  A.act('note-edit', (el) => { const n = S.get('notes', el.dataset.id); if (n) A.F.note(n); });
+  A.act('note-delete', (el) => {
+    const n = S.get('notes', el.dataset.id); if (!n) return;
+    S.remove('notes', n.id);
+    ui.toast('Nota borrada', { action: { label: 'Deshacer', fn: () => S.create('notes', { ...n }) } });
+  });
+  A.act('note-task', (el) => {
+    const n = S.get('notes', el.dataset.id); if (!n) return;
+    const [first, ...rest] = n.text.split('\n');
+    A.F.task(null, { title: first.slice(0, 160), onCreated: (t) => {
+      if (rest.length || first.length > 160) S.update('tasks', t.id, { description: [first.length > 160 ? first.slice(160) : '', ...rest].filter(Boolean).join('\n') });
+      S.remove('notes', n.id);
+    } });
+  });
+  A.act('notes-more', () => { NT.expanded = !NT.expanded; A.render(); });
+  A.changeHandlers = A.changeHandlers || {};
+
+  /** Bandeja en Inicio: una línea para escribir y las notas pendientes de ordenar. */
+  NT.homeCard = () => {
+    const all = NT.list(); const shown = NT.expanded ? all : all.slice(0, 5);
+    const ago = (ts) => { const k = U.keyOf(ts); const t = U.today(); return k === t ? U.fmtTs(ts) : k === U.addDays(t, -1) ? 'ayer' : U.fmtDay(k); };
+    return `<section class="card notes-card">
+      <div class="card-head"><h3>${A.icon('edit', 16)}Notas rápidas</h3>${all.length ? `<span class="muted xsmall">${all.length} por ordenar</span>` : ''}</div>
+      <form class="note-quick" data-note-quick autocomplete="off"><input class="input" name="q" maxlength="${MAX}" placeholder="Apunta una idea y pulsa Enter" aria-label="Nueva nota rápida"><button class="icon-btn" type="submit" aria-label="Guardar nota">${A.icon('plus', 16)}</button></form>
+      ${all.length ? `<div class="note-list">${shown.map((n) => `<div class="note-row">
+          <button class="note-text" data-action="note-edit" data-id="${n.id}" title="Editar">${U.esc(n.text)}</button>
+          <span class="muted xsmall note-when">${ago(n.createdAt)}</span>
+          <div class="note-acts">
+            <button class="btn btn-ghost btn-sm" data-action="note-task" data-id="${n.id}" title="Convertir en tarea">${A.icon('checkSquare', 14)}Tarea</button>
+            <button class="icon-btn" data-action="note-delete" data-id="${n.id}" aria-label="Borrar nota">${A.icon('trash', 14)}</button>
+          </div>
+        </div>`).join('')}</div>${all.length > 5 ? `<button class="btn btn-ghost btn-sm notes-more" data-action="notes-more">${NT.expanded ? 'Ver menos' : `Ver todas (${all.length})`}</button>` : ''}`
+        : '<p class="muted small">Tecla <kbd>Q</kbd> o el botón <strong>Crear</strong> para apuntar algo desde cualquier pantalla.</p>'}
+    </section>`;
+  };
+
+  // Envío de la línea rápida de Inicio (sin recargar toda la vista mientras se escribe).
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest && e.target.closest('[data-note-quick]'); if (!f) return;
+    e.preventDefault();
+    const inp = f.querySelector('input'); const n = NT.add(inp.value);
+    if (!n) { inp.focus(); return; }
+    inp.value = '';
+    A.render();
+    setTimeout(() => { const i = document.querySelector('[data-note-quick] input'); if (i) i.focus(); }, 60);
+  });
+
+  A.Notes = NT;
 })(window.App);
 
 </script>
@@ -4917,7 +5327,7 @@ window.App = window.App || {};
     { path: 'calendario', view: 'calendar', label: 'Calendario', icon: 'calendar' },
     { path: 'objetivos', view: 'goals', label: 'Objetivos', icon: 'target' },
     { path: 'estadisticas', view: 'stats', label: 'Estadísticas', icon: 'chart' },
-    { path: 'historial', view: 'history', label: 'Historial', icon: 'history' },
+    { path: 'historial', view: 'history', label: 'Historial', icon: 'history', hidden: true },
     { path: 'ajustes', view: 'settings', label: 'Ajustes', icon: 'settings' },
   ];
   const $ = (s) => document.querySelector(s);
@@ -4937,16 +5347,17 @@ window.App = window.App || {};
 
   /* ---------- Estructura ---------- */
   function shell() {
-    const nav = ROUTES.map((r) => `<a class="nav-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 18)}<span>${r.label}</span></a>`).join('');
+    const nav = ROUTES.filter((r) => !r.hidden).map((r) => `<a class="nav-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 18)}<span>${r.label}</span></a>`).join('');
     $('#sidebar-nav').innerHTML = nav;
     $('#bottom-nav').innerHTML = ROUTES.filter((r) => r.mobile).map((r) => `<a class="bn-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('') + `<button class="bn-item" data-action="more-sheet" aria-label="Más secciones">${A.icon('menu', 20)}<span>Más</span></button>`;
   }
   A.act('more-sheet', () => {
-    const m = ui.modal({ title: 'Secciones', hideFooter: true, body: `<div class="sheet-grid">${ROUTES.map((r) => `<a class="sheet-item" href="#${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('')}</div>` });
+    const m = ui.modal({ title: 'Secciones', hideFooter: true, body: `<div class="sheet-grid">${ROUTES.filter((r) => !r.hidden).map((r) => `<a class="sheet-item" href="#${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('')}</div>` });
     m.form.classList.add('sheet');
     m.form.addEventListener('click', (e) => { if (e.target.closest('a')) m.close(); });
   });
   A.act('quick-add', (el) => ui.menu(el, [
+    { label: 'Nota rápida', icon: 'edit', fn: () => A.F.note() },
     { label: 'Iniciar Pomodoro', icon: 'play', fn: () => A.actions['quick-focus']() },
     { label: 'Nueva tarea', icon: 'checkSquare', fn: () => A.F.task() },
     { label: 'Nuevo hábito', icon: 'repeat', fn: () => A.F.habit() },
@@ -4968,7 +5379,7 @@ window.App = window.App || {};
     if (changed) {
       current = r.path; window.scrollTo(0, 0);
       main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
-      document.querySelectorAll('[data-route]').forEach((a) => { const on = a.dataset.route === r.path; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+      document.querySelectorAll('[data-route]').forEach((a) => { const on = a.dataset.route === (r.path === 'historial' ? 'estadisticas' : r.path); a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
       $('#topbar-title').textContent = view.title;
     } else window.scrollTo(0, y);
     if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (selStart != null) try { el.setSelectionRange(selStart, selStart); } catch (e) { /* */ } } }
@@ -5038,6 +5449,7 @@ window.App = window.App || {};
       if (e.key === 'n') { e.preventDefault(); A.F.task(); }
       else if (e.key === 'h') { e.preventDefault(); A.F.habit(); }
       else if (e.key === 'e') { e.preventDefault(); A.F.event(); }
+      else if (e.key === 'q') { e.preventDefault(); A.F.note(); }
       else if (e.key === ' ' && route().view === 'focus') { e.preventDefault(); T.toggle(); }
     });
     document.addEventListener('change', (e) => { const el = e.target.closest('[data-change]'); if (el && A.changeHandlers[el.dataset.change]) A.changeHandlers[el.dataset.change](el, e); });

@@ -1,7 +1,7 @@
 /* Service worker de Stellom: permite abrir la app sin conexión y mostrar notificaciones.
    La página principal se pide primero a la red (para recibir actualizaciones) y, sin conexión,
    se sirve la copia guardada. Las librerías, la fuente del reloj y los íconos se sirven desde la caché. */
-const VERSION = '20261217220902';
+const VERSION = '20261217222425';
 const CACHE = 'enfoque-' + VERSION;
 // Ilustraciones de ejercicios (archivo grande que casi nunca cambia): caché propia que sobrevive a las actualizaciones.
 // Al cambiar las ilustraciones se sube el ?v= del archivo en js/training/model.js y aquí ASSETS.
@@ -41,6 +41,20 @@ self.addEventListener('fetch', (e) => {
     })));
   }
   // El resto (inicio de sesión y base de datos de Firebase) va directo a la red.
+});
+/* Avisos con la app cerrada: el texto llega cifrado y se descifra con la clave guardada por la app (js/core/push.js). */
+async function openPush(text) {
+  const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const hit = await (await caches.open('stellom-push')).match('push-key');
+  const key = await crypto.subtle.importKey('raw', un64(await hit.text()), 'AES-GCM', false, ['decrypt']);
+  const [iv, ct] = text.split('.');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(iv) }, key, un64(ct))));
+}
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let d; try { d = await openPush(e.data.text()); } catch (err) { d = { title: 'Stellom', body: 'Tienes un recordatorio.', route: '', tag: 'stellom' }; }
+    await self.registration.showNotification(d.title, { body: d.body, tag: d.tag, renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { route: d.route || '' } });
+  })());
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

@@ -1700,6 +1700,25 @@ body:has(.modal-backdrop) .dial *, body:has(.modal-backdrop) .focus-stage::befor
 .turtle-card .turtle * { animation: none !important; }
 .turtle-card .turtle .t-dust { display: none; }
 .dial-inner { pointer-events: none; }
+
+/* ---------- Tiempo dedicado por tarea ---------- */
+.task-time { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); }
+.task-time p { margin: 0; }
+.task-time-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.task-time-top .label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.task-time-top strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.task-time summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.task-time-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; font-size: 13px; }
+.task-time-list > div { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+.task-time-list strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+button.hbar-task { width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.hbar-task:hover .hbar-label { color: var(--text); }
+button.hbar-task:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+/* En celular nada se sale del ancho de la pantalla */
+.stats-grid > *, .toolbar > * { min-width: 0; max-width: 100%; }
+@media (max-width: 1080px) { .dash-grid, .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .toolbar { flex-wrap: nowrap; } }
 </style>
 </head>
 <body>
@@ -2570,7 +2589,17 @@ window.App = window.App || {};
       doneByDay.get(k).push(t);
     }
     const tasksByDue = U.groupBy(S.data.tasks.filter((t) => t.due), (t) => t.due);
-    idx = { logs, sessionsByDay, doneByDay, tasksByDue, streaks: new Map() };
+    const taskTime = new Map();
+    for (const s of S.data.sessions) {
+      if (s.type !== 'work') continue;
+      const mine = new Map(); // una sesión puede repartirse entre varias tareas
+      for (const p of s.parts || [{ taskId: s.taskId, ms: s.focusMs || 0 }]) if (p.taskId && p.ms > 0) mine.set(p.taskId, (mine.get(p.taskId) || 0) + p.ms);
+      for (const [id, ms] of mine) {
+        if (!taskTime.has(id)) taskTime.set(id, { ms: 0, pomos: 0, list: [] });
+        const x = taskTime.get(id); x.ms += ms; if (s.completed) x.pomos++; x.list.push({ s, ms });
+      }
+    }
+    idx = { logs, sessionsByDay, doneByDay, tasksByDue, taskTime, streaks: new Map() };
     memoRev = S.rev;
     return idx;
   }
@@ -2705,7 +2734,29 @@ window.App = window.App || {};
     const da = (a.due || '9999') + (a.time || '99'), db = (b.due || '9999') + (b.time || '99');
     return da.localeCompare(db) || D.PRIORITY[a.priority || 'medium'].rank - D.PRIORITY[b.priority || 'medium'].rank || a.createdAt - b.createdAt;
   };
+  /** Tiempo real de concentración en una tarea, sumado de sus sesiones guardadas; live = lo que lleva la sesión en curso. */
+  D.taskTime = (id) => {
+    const x = index().taskTime.get(id) || { ms: 0, pomos: 0, list: [] };
+    return { ...x, list: x.list.slice().sort((a, b) => b.s.end - a.s.end), live: A.T ? A.T.liveFor(id) : 0 };
+  };
+  /** "1 h 20 min en 3 pomodoros"; cadena vacía si aún no hay tiempo. */
+  D.taskTimeText = (id) => {
+    const x = D.taskTime(id), ms = x.ms + x.live; if (ms < 30000) return '';
+    const n = x.pomos + (x.live && A.T.inOvertime() ? 1 : 0);
+    return `${U.fmtMin(ms / 60000)}${n ? ` en ${U.plural(n, 'pomodoro', 'pomodoros')}` : ''}`;
+  };
+  /** Tareas con más tiempo dedicado entre dos fechas. */
+  D.focusByTask = (from, to) => {
+    const out = [];
+    for (const [id, x] of index().taskTime) {
+      const t = S.get('tasks', id); let ms = 0;
+      for (const { s, ms: m } of x.list) { const k = U.keyOf(s.end); if (k >= from && k <= to) ms += m; }
+      if (ms >= 30000) out.push({ id, task: t, title: t ? t.title : ((x.list.find(({ s }) => s.taskId === id && s.taskTitle) || { s: {} }).s.taskTitle || 'Tarea eliminada'), min: ms / 60000 });
+    }
+    return out.sort((a, b) => b.min - a.min);
+  };
   D.setTaskStatus = (t, status) => {
+    if (A.T && (status === 'done') !== (t.status === 'done')) A.T.markTask(t.id, status === 'done');
     const patch = { status };
     if (status === 'done' && t.status !== 'done') {
       patch.completedAt = Date.now();
@@ -2872,7 +2923,7 @@ window.App = window.App || {};
 
   function fresh(mode = 'work', keep = {}) {
     const d = T.durationOf(mode);
-    return { mode, free: T.freeOn(mode), status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.taskId ?? null, subjectId: keep.subjectId ?? null, tag: keep.tag ?? null, periodId: U.uid() };
+    return { mode, free: T.freeOn(mode), status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.off ? null : keep.taskId ?? null, subjectId: keep.subjectId ?? null, tag: keep.tag ?? null, periodId: U.uid() };
   }
   let st = null;
   function load() {
@@ -2967,10 +3018,37 @@ window.App = window.App || {};
   /** Descarta la sesión libre en curso sin guardar su tiempo. */
   T.discard = () => { if (!T.isFree() || st.status === 'idle') return; st = fresh('work', st); save(); emit('state'); };
 
+  /* ---------- Reparto del tiempo entre tareas ----------
+     Si cambias de tarea o la completas a mitad de una sesión, lo ya trabajado se queda con la anterior.
+     split = tramos cerrados [{ taskId, ms }], splitAt = enfoque acumulado al cerrar el último, off = la tarea actual ya se completó. */
+  const live = () => st.mode === 'work' && st.status !== 'idle';
+  function cut() {
+    const f = T.focusSoFar(), ms = f - (st.splitAt || 0);
+    if (ms > 0) st.split = [...(st.split || []), { taskId: st.off ? null : st.taskId || null, ms }];
+    st.splitAt = f;
+  }
+  /** Tramos de la sesión en curso, sin pasar del tiempo total de enfoque. */
+  function partsOf(focus) {
+    let left = focus; const out = [];
+    for (const p of [...(st.split || []), { taskId: st.off ? null : st.taskId || null, ms: Math.max(0, focus - (st.splitAt || 0)) }]) {
+      const ms = Math.min(p.ms, left); left -= ms;
+      if (ms > 0) out.push({ taskId: p.taskId, ms: Math.round(ms) });
+    }
+    return out;
+  }
+  /** Tiempo de la sesión en curso (aún sin guardar) dedicado a una tarea. */
+  T.liveFor = (id) => (st && live() ? U.sum(partsOf(T.focusSoFar()).filter((p) => p.taskId === id), (p) => p.ms) : 0);
+  /** La tarea se completó o se reabrió: el reloj sigue, pero el tiempo deja de (o vuelve a) sumarle. */
+  T.markTask = (id, done) => {
+    if (!st || st.taskId !== id || !!st.off === done) return;
+    if (live()) { cut(); st.off = done; } else if (done) st.taskId = null; else return;
+    save(); emit('state');
+  };
+
   function saveSession(s) {
     const task = st.taskId ? S.get('tasks', st.taskId) : null;
     const subj = !task && st.subjectId ? S.get('subjects', st.subjectId) : null;
-    const rec = S.create('sessions', { ...s, id: 's-' + st.periodId, taskId: task ? task.id : null, subjectId: (task && task.subjectId) || st.subjectId || null, category: task ? task.category : subj ? 'universidad' : null, taskTitle: task ? task.title : subj ? subj.name : null, tag: st.tag || null, tagName: (A.D.tag(st.tag) || {}).name || null });
+    const rec = S.create('sessions', { ...s, ...(s.type === 'work' && st.split ? { parts: partsOf(s.focusMs) } : {}), id: 's-' + st.periodId, taskId: task ? task.id : null, subjectId: (task && task.subjectId) || st.subjectId || null, category: task ? task.category : subj ? 'universidad' : null, taskTitle: task ? task.title : subj ? subj.name : null, tag: st.tag || null, tagName: (A.D.tag(st.tag) || {}).name || null });
     if (s.type === 'work') {
       const label = s.free ? 'Sesión libre' : s.completed ? 'Pomodoro completado' : 'Sesión de concentración interrumpida';
       S.log('session', task ? task.title : subj ? subj.name : label, { id: 'a-' + st.periodId, refId: rec.id, ts: s.end, minutes: Math.round(s.focusMs / 60000), completed: s.free ? true : s.completed, taskId: task ? task.id : null, category: rec.category });
@@ -3000,9 +3078,15 @@ window.App = window.App || {};
     if (st.mode === 'long') st.cycle = 0;
     st = fresh(next, st); save(); emit('state');
   };
-  T.setTask = (taskId) => { st.taskId = taskId || null; st.subjectId = null; save(); emit('state'); };
+  /** Antes de cambiar de actividad: lo trabajado se queda con la anterior (menos de un minuto se considera una corrección). */
+  const leave = (next) => {
+    if (live() && st.off) cut();
+    else if (live() && (st.taskId || st.subjectId) && st.taskId !== next && T.focusSoFar() - (st.splitAt || 0) >= 60000) cut();
+    st.off = false;
+  };
+  T.setTask = (taskId) => { leave(taskId || null); st.taskId = taskId || null; st.subjectId = null; save(); emit('state'); };
   /** Estudiar una materia sin una tarea concreta. */
-  T.setSubject = (subjectId) => { st.subjectId = subjectId || null; st.taskId = null; save(); emit('state'); };
+  T.setSubject = (subjectId) => { leave(null); st.subjectId = subjectId || null; st.taskId = null; save(); emit('state'); };
   /** Etiqueta de la sesión (lock in, leer...). Se mantiene para los siguientes periodos hasta cambiarla. */
   T.setTag = (tag) => { st.tag = tag || null; save(); emit('state'); };
   /** Aplica una nueva configuración de duración a un periodo que aún no ha comenzado. */
@@ -3735,7 +3819,7 @@ window.App = window.App || {};
   F.task = (task = null, preset = {}) => {
     const t = task || { title: preset.title || '', description: '', due: preset.due ?? U.today(), time: preset.time || '', priority: 'medium', category: preset.category || 'estudio', status: 'pending', estimateMin: '', pomoEst: '', pomoDone: 0, subtasks: [], notes: '' };
     let subs = (t.subtasks || []).map((s) => ({ ...s }));
-    const body = `
+    const body = `${task ? A.V.taskTimeBox(task) : ''}
       ${ui.field('Nombre', ui.input('title', t.title, 'placeholder="¿Qué hay que hacer?" maxlength="160" autofocus required'))}
       ${ui.field('Descripción', ui.textarea('description', t.description, 'rows="2" placeholder="Opcional"'))}
       <div class="grid-2">
@@ -3964,8 +4048,10 @@ window.App = window.App || {};
     if (t.priority === 'high') bits.push(`<span class="meta prio-high">${A.icon('flag', 13)}Alta</span>`);
     else if (t.priority === 'low') bits.push(`<span class="meta prio-low">${A.icon('flag', 13)}Baja</span>`);
     if (t.subtasks && t.subtasks.length) bits.push(`<span class="meta">${A.icon('checkSquare', 13)}${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}</span>`);
-    if (t.pomoEst || t.pomoDone) bits.push(`<span class="meta">${A.icon('timer', 13)}${t.pomoDone || 0}${t.pomoEst ? '/' + t.pomoEst : ''}</span>`);
-    if (t.estimateMin) bits.push(`<span class="meta">${A.icon('clock', 13)}${U.fmtMin(t.estimateMin)}</span>`);
+    const min = Math.round(D.taskTime(t.id).ms / 60000);
+    if (min) bits.push(`<span class="meta" title="Tiempo dedicado">${A.icon('timer', 13)}${U.fmtMin(min)}${t.estimateMin ? ` de ${U.fmtMin(t.estimateMin)}` : ''}</span>`);
+    if (t.pomoEst || t.pomoDone) bits.push(`<span class="meta">${min ? '' : A.icon('timer', 13)}${t.pomoDone || 0}${t.pomoEst ? '/' + t.pomoEst : ''}${min ? ' pom.' : ''}</span>`);
+    if (t.estimateMin && !min) bits.push(`<span class="meta">${A.icon('clock', 13)}${U.fmtMin(t.estimateMin)}</span>`);
     if (t.status === 'progress') bits.push('<span class="badge b-progress">En progreso</span>');
     return bits.join('');
   };
@@ -3994,11 +4080,25 @@ window.App = window.App || {};
     el.classList.add('pop');
     const row = el.closest('.task-row'); if (row && toDone) row.classList.add('completing');
     setTimeout(() => {
+      const took = toDone ? D.taskTimeText(t.id) : '';
       D.setTaskStatus(t, toDone ? 'done' : 'pending');
-      if (toDone) ui.toast('Tarea completada', { action: { label: 'Deshacer', fn: () => D.setTaskStatus(S.get('tasks', t.id), 'pending') } });
+      if (toDone) ui.toast(took ? `Tarea completada · te llevó ${took}` : 'Tarea completada', { ...(took ? { duration: 7000 } : {}), action: { label: 'Deshacer', fn: () => D.setTaskStatus(S.get('tasks', t.id), 'pending') } });
     }, toDone ? 260 : 0);
   });
   A.act('task-edit', (el) => { const t = S.get('tasks', el.dataset.id); if (t) A.F.task(t); });
+  /** Resumen del tiempo dedicado a una tarea, comparado con lo estimado. */
+  V.taskTimeBox = (t) => {
+    const x = D.taskTime(t.id), min = Math.round((x.ms + x.live) / 60000);
+    if (!min && !x.list.length) return '';
+    const est = +t.estimateMin || 0, diff = min - est, others = x.list.length - x.pomos;
+    const bits = [U.plural(x.pomos, 'pomodoro completado', 'pomodoros completados')];
+    if (others) bits.push(U.plural(others, 'sesión incompleta', 'sesiones incompletas'));
+    if (Math.round(x.live / 60000)) bits.push(`${U.fmtMin(x.live / 60000)} en curso`);
+    if (est) bits.push(diff === 0 ? 'justo lo que estimaste' : diff > 0 ? `${U.fmtMin(diff)} más de lo que estimaste` : t.status === 'done' ? `${U.fmtMin(-diff)} menos de lo que estimaste` : `quedan ${U.fmtMin(-diff)} de lo que estimaste`);
+    return `<div class="task-time"><div class="task-time-top"><span class="label">${A.icon('timer', 14)}${t.status === 'done' ? 'Te llevó' : 'Tiempo dedicado'}</span><strong>${U.fmtMin(min)}</strong></div>
+      <p class="muted small">${bits.join(' · ')}</p>${est ? ui.bar(min / est) : ''}
+      ${x.list.length ? `<details><summary>Ver sesiones</summary><div class="task-time-list">${x.list.map(({ s, ms }) => `<div><span>${U.esc(U.fmtDayLong(U.keyOf(s.end)))} · ${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.completed ? '' : ' · incompleta'}</span><strong>${U.fmtMin(ms / 60000)}</strong></div>`).join('')}</div></details>` : ''}</div>`;
+  };
   A.act('task-focus', (el) => { A.T.setTask(el.dataset.id); if (A.T.state().mode !== 'work') A.T.setMode('work'); location.hash = '#enfoque'; });
   A.act('task-expand', (el) => { const set = V.expanded; set.has(el.dataset.id) ? set.delete(el.dataset.id) : set.add(el.dataset.id); A.render(); });
   V.expanded = new Set();
@@ -5059,7 +5159,7 @@ window.App = window.App || {};
               ${ui.field('¿En qué te concentras?', `<select class="input" data-change="timer-task"><option value="">Sin tarea asociada</option>${D.subjects().length ? `<optgroup label="Estudiar una materia">${D.subjects().map((s) => `<option value="subj:${s.id}" ${!st.taskId && st.subjectId === s.id ? 'selected' : ''}>${U.esc(s.name)}</option>`).join('')}</optgroup><optgroup label="Tareas">` : ''}${open.map((t) => `<option value="${t.id}" ${t.id === st.taskId ? 'selected' : ''}>${U.esc(t.title)}${t.pomoEst ? ` (${t.pomoDone || 0}/${t.pomoEst})` : ''}</option>`).join('')}${task && task.status === 'done' ? `<option value="${task.id}" selected>${U.esc(task.title)} (completada)</option>` : ''}${D.subjects().length ? '</optgroup>' : ''}</select>`, { cls: '' })}
               ${task ? `<div class="task-progress">
                 <div class="pomo-dots">${Array.from({ length: Math.max(task.pomoEst || 0, task.pomoDone || 0) }, (_, i) => `<span class="${i < (task.pomoDone || 0) ? 'on' : ''}"></span>`).join('') || ''}</div>
-                <span class="muted small">${task.pomoDone || 0}${task.pomoEst ? ` de ${task.pomoEst}` : ''} pomodoros${task.pomoEst && task.pomoDone >= task.pomoEst ? ' · estimación alcanzada' : ''}</span>
+                <span class="muted small">${task.pomoDone || 0}${task.pomoEst ? ` de ${task.pomoEst}` : ''} pomodoros${task.pomoEst && task.pomoDone >= task.pomoEst ? ' · estimación alcanzada' : ''}${D.taskTime(task.id).ms >= 30000 ? ` · ${U.fmtMin(D.taskTime(task.id).ms / 60000)} dedicados` : ''}</span>
                 ${task.status !== 'done' ? `<button class="btn btn-ghost btn-sm" data-action="task-toggle" data-id="${task.id}">${A.icon('check', 14)}Completar tarea</button>` : ''}
               </div>` : ''}
             </div>
@@ -5689,6 +5789,9 @@ window.App = window.App || {};
       const cats = D.focusByCategory(from, to);
       const catItems = Object.entries(cats).map(([id, v]) => ({ label: id === '_none' ? 'Sin tarea' : S.category(id).name, value: v, color: id === '_none' ? 'var(--muted-2)' : S.category(id).color })).sort((a, b) => b.value - a.value);
 
+      // Tareas
+      const byTask = D.focusByTask(from, to), taskMax = byTask.length ? byTask[0].min : 1;
+
       // Días de la semana
       const order = U.weekdaysOrdered(S.settings.firstDay);
       const byWd = order.map((wd) => { const xs = act.filter((m) => U.weekday(m.key) === wd); return { wd, focus: xs.length ? U.sum(xs, (m) => m.focusMin) / xs.length : 0, pct: xs.length ? U.sum(xs, (m) => m.pct) / xs.length : 0 }; });
@@ -5739,6 +5842,7 @@ window.App = window.App || {};
           ${trainingCard(from, to)}
           <section class="card"><div class="card-head"><h3>Cumplimiento de hábitos</h3></div>${habitRows.length ? C.hbars(habitRows.map(({ h, r }) => ({ label: h.name, icon: h.icon, pct: r.pct, color: h.color, value: `${U.pct(r.pct)} · ${r.done}/${r.expected}` }))) : '<p class="muted small">Sin hábitos programados en este periodo.</p>'}</section>
           <section class="card"><div class="card-head"><h3>Tiempo por categoría</h3></div>${catItems.length ? `<div class="donut-row">${C.donut(catItems, { center: `<strong>${U.fmtHours(totalFocus)}</strong><span class="muted xsmall">total</span>` })}<ul class="legend">${catItems.map((c) => `<li><i style="background:${c.color}"></i><span>${U.esc(c.label)}</span><span class="muted">${U.fmtMin(c.value)}</span></li>`).join('')}</ul></div>` : '<p class="muted small">Asocia tareas a tus Pomodoros para ver la distribución por categoría.</p>'}</section>
+          <section class="card"><div class="card-head"><h3>Tiempo por tarea</h3>${byTask.length > 8 ? `<span class="muted small">8 de ${byTask.length}</span>` : ''}</div>${byTask.length ? `<div class="hbars">${byTask.slice(0, 8).map((x) => { const tag = x.task ? 'button' : 'div'; return `<${tag} class="hbar hbar-task"${x.task ? ` data-action="task-edit" data-id="${U.esc(x.id)}"` : ''}><span class="hbar-top"><span class="hbar-label">${x.task && x.task.status === 'done' ? A.icon('check', 14) : ''}${U.esc(x.title)}</span><span class="hbar-val">${U.fmtMin(x.min)}</span></span>${ui.bar(x.min / taskMax)}</${tag}>`; }).join('')}</div>` : '<p class="muted small">Elige una tarea en el Pomodoro para ver aquí cuánto tiempo te lleva.</p>'}</section>
           <section class="card"><div class="card-head"><h3>Días más productivos</h3>${topWd && topWd.pct > 0 ? `<span class="muted small">Mejor: ${U.DAY_NAMES[topWd.wd]}</span>` : ''}</div>${C.bars(byWd.map((x) => ({ label: U.DAY_SHORT[x.wd], value: Math.round(x.pct * 100), tip: `${U.DAY_NAMES[x.wd]} · productividad media ${U.pct(x.pct)} · ${U.fmtMin(x.focus)} de enfoque medio`, highlight: topWd && x.wd === topWd.wd && x.pct > 0 })), { height: 170, fmt: (v) => Math.round(v) + '%' })}</section>
           <section class="card"><div class="card-head"><h3>Comparación entre semanas</h3></div>
             <div class="table-wrap"><table class="table"><thead><tr><th>Semana</th><th>Enfoque</th><th>Pomodoros</th><th>Tareas</th><th>Hábitos</th><th>Índice</th></tr></thead><tbody>

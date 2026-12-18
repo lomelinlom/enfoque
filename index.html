@@ -1407,6 +1407,58 @@ body.rest-flash .tr-rest, body.rest-flash .tr-w-head { animation: restFlash 1.1s
 .tr-short { display: none; }
 @media (max-width: 520px) { .tr-set-h .tr-long { display: none; } .tr-set-h .tr-short { display: inline; } }
 </style>
+<style>
+/* Wishlist, Finanzas y pruebas de sonido */
+.sfx-tests { flex-wrap: wrap; justify-content: flex-end; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.wish-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
+.wish-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--border); }
+.wish-row .check { margin-top: 1px; }
+.wish-main { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.wish-title, .fin-name { background: none; border: 0; padding: 0; text-align: left; color: var(--text); font: 500 14.5px/1.4 var(--font); cursor: pointer; overflow-wrap: anywhere; min-width: 0; }
+.wish-title:hover, .fin-name:hover { color: var(--accent-text); }
+.wish-row.is-done .wish-title { color: var(--muted); text-decoration: line-through; }
+.wish-note { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.wish-link { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-text); text-decoration: none; padding: 3px 0; max-width: 100%; overflow-wrap: anywhere; }
+.wish-link:hover { text-decoration: underline; }
+.wish-price { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pin-input { -webkit-text-security: disc; letter-spacing: .5em; text-align: center; font-size: 18px; }
+.fin-gate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; max-width: 420px; margin: 24px auto; padding: 32px 22px; }
+.fin-gate > .ic { color: var(--accent-text); }
+.fin-gate h2 { font-size: 18px; }
+.fin-gate .btn { margin-top: 6px; }
+.input.pin-big { width: 190px; height: 54px; font-size: 26px; margin-top: 8px; padding-left: calc(11px + .5em); }
+.fin-msg { min-height: 20px; margin: 0; color: var(--danger); }
+.fin-code { font: 600 19px/1.5 var(--mono); letter-spacing: .04em; text-align: center; padding: 14px 8px; margin: 12px 0; border-radius: var(--r); background: var(--surface-2); user-select: all; overflow-wrap: anywhere; }
+.fin-sum { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.fin-sum > div:first-child { display: flex; flex-direction: column; }
+.fin-total { font-size: 34px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fin-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fin-kpis > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fin-kpis strong { font-size: 15.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fin-split { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--ring-track); }
+.fin-late { color: var(--danger); }
+[data-theme="dark"] .fin-late, [data-theme="dark"] .fin-msg { color: #F08585; }
+.fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.fin-wide { grid-column: 1 / -1; }
+.fin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+.fin-name { display: flex; align-items: center; gap: 8px; }
+.fin-name i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.fin-amt { font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-acts { display: flex; gap: 2px; }
+.fin-debt { display: flex; flex-direction: column; gap: 7px; padding: 12px 0; border-top: 1px solid var(--border); }
+.fin-debt-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.fin-debt-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fin-sp { flex: 1; }
+.fin-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fin-pay { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); }
+.fin-pay > div { display: flex; flex-direction: column; }
+.fin-alert { margin: 0 0 14px; align-items: center; }
+.fin-alert span { flex: 1; }
+@media (max-width: 760px) { .fin-grid { grid-template-columns: minmax(0, 1fr); } .fin-kpis { grid-template-columns: 1fr 1fr; } }
+/* Reloj con horas (modo libre): un poco más pequeño para no tocar las marcas del círculo. */
+.dial .clock.clock-roll.long, body.zen .dial .clock.clock-roll.long { font-size: 12.6cqw; }
+</style>
 </head>
 <body>
   <div id="boot" class="boot" role="status" aria-live="polite"><div class="boot-mark"></div><span>Cargando tus datos…</span></div>
@@ -1552,6 +1604,19 @@ window.App = window.App || {};
   };
   U.fmtHours = (min) => { const h = (min || 0) / 60; return (h >= 10 ? h.toFixed(0) : h.toFixed(1)).replace('.0', '').replace('.', ',') + ' h'; };
   U.fmtClock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${U.pad(Math.floor(s / 60))}:${U.pad(s % 60)}`; };
+  /* Dinero: se guarda en centavos enteros para que las sumas sean exactas. */
+  const MXN = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  U.money = (c) => { c = Math.round(c || 0); const s = MXN.format(Math.abs(c) / 100).replace(/\.00$/, ''); return `${c < 0 ? '-' : ''}$${s}`; };
+  U.moneyInput = (c) => (c == null ? '' : MXN.format(c / 100).replace(/\.00$/, ''));
+  /** "1,250.50", "$1250" o "1250,5" → centavos; null si no es una cantidad válida (0 a mil millones). */
+  U.parseMoney = (s) => {
+    s = String(s ?? '').replace(/[\s$]/g, '');
+    if (/^\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+    else if (/^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(s)) s = s.replace(/,/g, '');
+    if (!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s)) return null;
+    const c = Math.round(parseFloat(s) * 100);
+    return c <= 1e11 ? c : null;
+  };
   U.pct = (n) => `${Math.round(n * 100)}%`;
   U.plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -1598,8 +1663,8 @@ window.App = window.App || {};
    open(), getAll(store), put(store, obj), putMany(store, arr), delete(store, id), clear(store). */
 (function (A) {
   const DB_NAME = 'enfoque-db';
-  const DB_VERSION = 4; // v4: colecciones de Training
-  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams', 'notes', 'customExercises', 'routines', 'workouts', 'exPrefs'];
+  const DB_VERSION = 5; // v4: colecciones de Training. v5: Wishlist y Finanzas (cifrada)
+  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams', 'notes', 'customExercises', 'routines', 'workouts', 'exPrefs', 'wishes', 'vault'];
 
   function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
@@ -1697,7 +1762,6 @@ window.App = window.App || {};
   // Configuraciones guardadas del Pomodoro (la persona puede crear y borrar las suyas).
   const DEFAULT_PRESETS = [
     { id: 'p30', name: 'Mi ritmo', work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false },
-    { id: 'clasico', name: 'Clásico', work: 25, short: 5, long: 15, longEvery: 4, longEnabled: true },
   ];
 
   // Etiquetas para las sesiones de Pomodoro (editables).
@@ -1713,8 +1777,8 @@ window.App = window.App || {};
   const DEFAULT_SETTINGS = {
     theme: 'system',
     accent: '#9F1D3F',
-    v: 3,
-    pomodoro: { work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false, overtime: true },
+    v: 4,
+    pomodoro: { free: false, work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false, overtime: true },
     presets: DEFAULT_PRESETS,
     tags: DEFAULT_TAGS,
     // Accesos rápidos en Inicio (editables).
@@ -1750,7 +1814,7 @@ window.App = window.App || {};
   }
 
   const S = {
-    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [], notes: [], customExercises: [], routines: [], workouts: [], exPrefs: [] },
+    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [], notes: [], customExercises: [], routines: [], workouts: [], exPrefs: [], wishes: [], vault: [] },
     settings: deepMerge(DEFAULT_SETTINGS, {}),
     storageKind: null,
     ready: false,
@@ -1769,13 +1833,16 @@ window.App = window.App || {};
   }
 
   /** Versión 2: ritmo 30/7 sin descanso largo como configuración activa. */
-  // v2: ritmo 30/7 sin descanso largo. v3: color vino.
+  // v2: ritmo 30/7 sin descanso largo. v3: color vino. v4: sin la configuración "Clásico" (llega el modo libre).
   function migrate(raw, merged) {
-    const v = raw && Object.keys(raw).length ? raw.v || 0 : 3;
-    if (v >= 3) return false;
+    const v = raw && Object.keys(raw).length ? raw.v || 0 : 4;
+    if (v >= 4) return false;
     if (v < 2) merged.pomodoro = { ...merged.pomodoro, work: 30, short: 7, longEnabled: false };
-    merged.accent = '#9F1D3F';
-    merged.v = 3; merged.updatedAt = Date.now();
+    if (v < 3) merged.accent = '#9F1D3F';
+    merged.presets = (merged.presets || []).filter((p) => p.id !== 'clasico');
+    const p = merged.pomodoro;
+    if (+p.work === 25 && +p.short === 5 && p.longEnabled !== false) merged.pomodoro = { ...p, work: 30, short: 7, longEnabled: false };
+    merged.v = 4; merged.updatedAt = Date.now();
     return true;
   }
   S.loadSettings = () => {
@@ -2527,6 +2594,7 @@ window.App = window.App || {};
   /** Configuración guardada que coincide con los valores actuales del Pomodoro, si hay una. */
   D.activePreset = () => {
     const c = S.settings.pomodoro;
+    if (c.free) return null;
     return (S.settings.presets || []).find((p) => +p.work === +c.work && +p.short === +c.short && (p.longEnabled !== false) === (c.longEnabled !== false) && (p.longEnabled === false || (+p.long === +c.long && +p.longEvery === +c.longEvery))) || null;
   };
   D.presetLabel = (p) => `${p.work}/${p.short}${p.longEnabled !== false ? `/${p.long}` : ''}`;
@@ -2550,11 +2618,16 @@ window.App = window.App || {};
 
   T.MODES = { work: 'Concentración', short: 'Descanso corto', long: 'Descanso largo' };
   const cfg = () => S.settings.pomodoro;
-  T.durationOf = (mode) => Math.max(1, +(mode === 'work' ? cfg().work : mode === 'short' ? cfg().short : cfg().long) || 1) * 60000;
+  /** Modo libre: la concentración no tiene meta; cuenta hacia arriba hasta que la persona la termina. */
+  const LAP = 3600000; // en modo libre la tortuga da una vuelta por hora
+  T.FREE_MAX = 4 * 3600000; // tras 4 h seguidas se pausa sola, por si se quedó olvidado
+  T.freeOn = (mode = 'work') => mode === 'work' && cfg().free === true;
+  T.isFree = () => !!st && st.mode === 'work' && !!st.free;
+  T.durationOf = (mode) => (T.freeOn(mode) ? LAP : Math.max(1, +(mode === 'work' ? cfg().work : mode === 'short' ? cfg().short : cfg().long) || 1) * 60000);
 
   function fresh(mode = 'work', keep = {}) {
     const d = T.durationOf(mode);
-    return { mode, status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.taskId ?? null, subjectId: keep.subjectId ?? null, tag: keep.tag ?? null, periodId: U.uid() };
+    return { mode, free: T.freeOn(mode), status: 'idle', duration: d, remaining: d, endsAt: null, segStart: null, focusMs: 0, periodStart: null, cycle: keep.cycle || 0, taskId: keep.taskId ?? null, subjectId: keep.subjectId ?? null, tag: keep.tag ?? null, periodId: U.uid() };
   }
   let st = null;
   function load() {
@@ -2579,63 +2652,91 @@ window.App = window.App || {};
   /** Tiempo extra: al llegar a la meta, el pomodoro sigue contando hasta que la persona lo termina. */
   T.OT_MAX = 3 * 3600000; // si se quedó olvidado más de 3 h, se registra sin el extra
   T.overtimeOn = () => cfg().overtime !== false;
-  const otAllowed = () => st.mode === 'work' && T.overtimeOn();
-  const rawRemaining = (now) => (st.status === 'running' ? st.endsAt - now : st.remaining);
+  const otAllowed = () => st.mode === 'work' && !st.free && T.overtimeOn();
+  const rawRemaining = (now) => (T.isFree() ? st.duration : st.status === 'running' ? st.endsAt - now : st.remaining);
   T.remaining = (now = Date.now()) => Math.max(0, rawRemaining(now));
   /** Milisegundos de tiempo extra (0 si aún no se llega a la meta). */
   T.overtime = (now = Date.now()) => (st.mode === 'work' && st.status !== 'idle' ? Math.max(0, -rawRemaining(now)) : 0);
   T.inOvertime = () => !!st.goalHit && st.status !== 'idle';
-  T.progress = () => 1 - T.remaining() / st.duration;
+  T.progress = () => (T.isFree() ? (T.focusSoFar() % LAP) / LAP : 1 - T.remaining() / st.duration);
   /** Texto del reloj: cuenta atrás y, en tiempo extra, "+MM:SS" hacia adelante. */
   T.clockText = (now = Date.now()) => {
+    if (T.isFree()) {
+      const s = Math.floor(T.focusSoFar(now) / 1000), h = Math.floor(s / 3600);
+      return (h ? h + ':' : '') + U.pad(Math.floor(s / 60) % 60) + ':' + U.pad(s % 60);
+    }
     if (!T.inOvertime()) return U.fmtClock(T.remaining(now));
     const s = Math.floor(T.overtime(now) / 1000);
     return '+' + U.pad(Math.floor(s / 60)) + ':' + U.pad(s % 60);
   };
   /** Posición de la tortuga: en tiempo extra da otra vuelta al reloj. */
   T.knobProgress = () => (T.inOvertime() ? (T.overtime() % st.duration) / st.duration : T.progress());
-  T.focusSoFar = (now = Date.now()) => st.mode !== 'work' ? 0 : st.focusMs + (st.status === 'running' ? (otAllowed() ? now : Math.min(now, st.endsAt)) - st.segStart : 0);
+  T.focusSoFar = (now = Date.now()) => st.mode !== 'work' ? 0 : st.focusMs + (st.status === 'running' ? Math.max(0, (st.free || otAllowed() ? now : Math.min(now, st.endsAt)) - st.segStart) : 0);
   T.longOn = () => cfg().longEnabled !== false;
   const longDue = (cycle) => T.longOn() && cycle > 0 && cycle % Math.max(1, +cfg().longEvery || 1) === 0;
-  T.nextMode = () => (st.mode === 'work' ? (longDue(st.cycle + 1) ? 'long' : 'short') : 'work');
+  T.nextMode = () => (T.isFree() ? 'short' : st.mode === 'work' ? (longDue(st.cycle + 1) ? 'long' : 'short') : 'work');
 
   T.start = () => {
     if (st.status === 'running') return;
     const now = Date.now();
     if (st.status === 'idle') { st.periodStart = now; st.focusMs = 0; st.remaining = st.duration; }
     st.status = 'running'; st.segStart = now; st.endsAt = now + st.remaining;
+    // En modo libre endsAt no se usa; se deja lejos para que una versión anterior abierta en otro dispositivo no lo dé por terminado.
+    if (st.free) { st.endsAt = now + 30 * 86400000; st.freeCap = st.focusMs + T.FREE_MAX; }
     save(); emit('state'); A.N && A.N.unlockAudio();
   };
   T.pause = () => {
     if (st.status !== 'running') return;
     const now = Date.now();
     if (st.mode === 'work') st.focusMs += now - st.segStart;
-    st.remaining = otAllowed() ? st.endsAt - now : Math.max(0, st.endsAt - now); st.status = 'paused'; st.endsAt = null; st.segStart = null;
+    st.remaining = st.free ? st.duration : otAllowed() ? st.endsAt - now : Math.max(0, st.endsAt - now); st.status = 'paused'; st.endsAt = null; st.segStart = null;
     save(); emit('state');
   };
   T.toggle = () => (st.status === 'running' ? T.pause() : T.start());
 
   /** Guarda una sesión de trabajo interrumpida si se concentró al menos 1 minuto. */
   function recordPartial(now) {
+    if (T.isFree()) { recordFree(now); return; }
     const focus = T.focusSoFar(now);
     if (st.mode === 'work' && focus >= 60000) {
       saveSession({ type: 'work', start: st.periodStart, end: now, focusMs: focus, plannedMs: st.duration, completed: false });
     }
   }
+  /** Guarda una sesión libre (desde 1 minuto). Cuenta además como pomodoro si alcanza la duración de trabajo configurada. */
+  function recordFree(now) {
+    const focus = T.focusSoFar(now);
+    if (focus < 60000) return null;
+    const counts = focus >= Math.max(1, +cfg().work || 1) * 60000;
+    const rec = saveSession({ type: 'work', free: true, start: st.periodStart, end: now, focusMs: focus, plannedMs: 0, completed: counts });
+    const t = st.taskId ? S.get('tasks', st.taskId) : null;
+    if (t) S.update('tasks', t.id, { pomoDone: (t.pomoDone || 0) + (counts ? 1 : 0), status: t.status === 'pending' ? 'progress' : t.status });
+    return rec;
+  }
+  function finishFree() {
+    const stored = (() => { try { return JSON.parse(U.ls.get(KEY) || 'null'); } catch (e) { return null; } })();
+    if (stored && stored.periodId !== st.periodId) { st = stored; emit('state'); return; } // ya la terminó otra pestaña
+    const done = { ...st }, session = recordFree(Date.now());
+    st = fresh('work', st); save();
+    emit('complete', { finished: done, session, next: 'short', manual: true, free: true }); emit('state');
+  }
+  /** Descarta la sesión libre en curso sin guardar su tiempo. */
+  T.discard = () => { if (!T.isFree() || st.status === 'idle') return; st = fresh('work', st); save(); emit('state'); };
+
   function saveSession(s) {
     const task = st.taskId ? S.get('tasks', st.taskId) : null;
     const subj = !task && st.subjectId ? S.get('subjects', st.subjectId) : null;
     const rec = S.create('sessions', { ...s, id: 's-' + st.periodId, taskId: task ? task.id : null, subjectId: (task && task.subjectId) || st.subjectId || null, category: task ? task.category : subj ? 'universidad' : null, taskTitle: task ? task.title : subj ? subj.name : null, tag: st.tag || null, tagName: (A.D.tag(st.tag) || {}).name || null });
     if (s.type === 'work') {
-      const label = s.completed ? 'Pomodoro completado' : 'Sesión de concentración interrumpida';
-      S.log('session', task ? task.title : subj ? subj.name : label, { id: 'a-' + st.periodId, refId: rec.id, ts: s.end, minutes: Math.round(s.focusMs / 60000), completed: s.completed, taskId: task ? task.id : null, category: rec.category });
+      const label = s.free ? 'Sesión libre' : s.completed ? 'Pomodoro completado' : 'Sesión de concentración interrumpida';
+      S.log('session', task ? task.title : subj ? subj.name : label, { id: 'a-' + st.periodId, refId: rec.id, ts: s.end, minutes: Math.round(s.focusMs / 60000), completed: s.free ? true : s.completed, taskId: task ? task.id : null, category: rec.category });
     }
     return rec;
   }
 
   /** Termina a mano el pomodoro en tiempo extra: se registra como completado con todo el tiempo. */
-  T.finish = () => { if (st.status !== 'idle' && st.mode === 'work' && st.goalHit) complete(Date.now(), { manual: true }); };
+  T.finish = () => { if (T.isFree()) { if (st.status !== 'idle') finishFree(); return; } if (st.status !== 'idle' && st.mode === 'work' && st.goalHit) complete(Date.now(), { manual: true }); };
   T.reset = () => {
+    if (T.isFree()) return T.finish();
     if (st.goalHit) return T.finish();
     recordPartial(Date.now());
     st = fresh(st.mode, st); save(); emit('state');
@@ -2660,7 +2761,8 @@ window.App = window.App || {};
   /** Etiqueta de la sesión (lock in, leer...). Se mantiene para los siguientes periodos hasta cambiarla. */
   T.setTag = (tag) => { st.tag = tag || null; save(); emit('state'); };
   /** Aplica una nueva configuración de duración a un periodo que aún no ha comenzado. */
-  T.refreshConfig = () => { if (st.status === 'idle' && st.duration !== T.durationOf(st.mode)) { st = fresh(st.mode, st); save(); emit('state'); } };
+  const outdated = () => st.status === 'idle' && (st.duration !== T.durationOf(st.mode) || !!st.free !== T.freeOn(st.mode));
+  T.refreshConfig = () => { if (outdated()) { st = fresh(st.mode, st); save(); emit('state'); } };
 
   function complete(at, opts = {}) {
     // Con varios dispositivos sincronizados, registra el periodo el dispositivo que lo inició; los demás
@@ -2692,7 +2794,13 @@ window.App = window.App || {};
 
   T.tick = () => {
     const now = Date.now();
-    if (st.status === 'running' && now >= st.endsAt) {
+    if (T.isFree()) {
+      const cap = st.freeCap || T.FREE_MAX;
+      if (st.status === 'running' && T.focusSoFar(now) >= cap) {
+        st.focusMs = cap; st.status = 'paused'; st.endsAt = null; st.segStart = null; st.remaining = st.duration;
+        save(); emit('freecap'); emit('state');
+      }
+    } else if (st.status === 'running' && now >= st.endsAt) {
       if (!otAllowed()) complete(st.endsAt);
       else if (now - st.endsAt > T.OT_MAX) { st.focusMs += st.endsAt - st.segStart; st.status = 'paused'; st.remaining = 0; st.segStart = null; complete(st.endsAt, { capped: true }); }
       else if (!st.goalHit) {
@@ -2711,7 +2819,7 @@ window.App = window.App || {};
     // Si una tarea asociada fue eliminada, se desvincula.
     if (st.taskId && !S.get('tasks', st.taskId)) st.taskId = null;
     if (st.subjectId && !S.get('subjects', st.subjectId)) st.subjectId = null;
-    if (st.status === 'idle' && st.duration !== T.durationOf(st.mode)) st = fresh(st.mode, st);
+    if (outdated()) st = fresh(st.mode, st);
     save(false);
     T.tick();
     setInterval(T.tick, 250);
@@ -2763,8 +2871,8 @@ window.App = window.App || {};
   };
 
   /** Efectos cortos al completar cosas (tareas, subtareas, hábitos). */
-  N.sfx = (kind, ratio = 1) => {
-    const snd = S.settings.sound; if (!snd || snd.actions === false) return;
+  N.sfx = (kind, ratio = 1, force = false) => {
+    const snd = S.settings.sound; if (!snd || (snd.actions === false && !force)) return;
     N.unlockAudio(); if (!ctx) return;
     const vol = U.clamp(+snd.volume || 0.6, 0, 1) * 0.22;
     const t0 = ctx.currentTime + 0.01;
@@ -2778,6 +2886,10 @@ window.App = window.App || {};
     else if (kind === 'subtask') { note(1320, 0, 0.16, 'sine', vol * 0.7, 1.15); }
     else if (kind === 'step') { const f = 520 * Math.pow(2, U.clamp(ratio, 0, 1) * 0.75); note(f, 0, 0.18, 'sine', vol * 0.8, 1.25); }
     else if (kind === 'habit') { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * 0.07, 0.7 - i * 0.08, 'sine', vol * 0.85)); }
+    // Entreno. Serie: golpe grave y dos notas que suben. Ejercicio: dos acordes. Descanso: tres toques de aviso.
+    else if (kind === 'set') { note(196, 0, 0.22, 'triangle', vol * 1.3, 0.6); note(440, 0.05, 0.28, 'triangle', vol * 0.8); note(659.25, 0.15, 0.5, 'triangle', vol * 0.85); }
+    else if (kind === 'exercise') { [349.23, 440, 523.25].forEach((f) => note(f, 0, 0.4, 'triangle', vol * 0.45)); [392, 493.88, 587.33, 783.99].forEach((f) => note(f, 0.22, 1.1, 'triangle', vol * 0.45)); note(1567.98, 0.34, 0.8, 'sine', vol * 0.3); }
+    else if (kind === 'rest') { note(987.77, 0, 0.16, 'sine', vol); note(987.77, 0.2, 0.16, 'sine', vol); note(1318.5, 0.4, 0.8, 'sine', vol * 1.1); }
     else if (kind === 'goal') { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => note(f, i * 0.09, 0.9, 'triangle', vol * 0.7)); }
   };
 
@@ -2879,6 +2991,8 @@ window.App = window.App || {};
 /* Iconografía de trazo (24×24), sin dependencias. */
 (function (A) {
   const P = {
+    gift: '<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M12 8v13M5 12.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/><path d="M12 8S10.5 3 7.8 3a2.5 2.5 0 0 0 0 5zM12 8s1.5-5 4.2-5a2.5 2.5 0 0 1 0 5z"/>',
+    wallet: '<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/>',
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
@@ -3612,13 +3726,13 @@ window.App = window.App || {};
     return `<section class="card timer-card">
       <div class="card-head"><h3>${A.icon('timer', 16)}Pomodoro</h3><button class="btn btn-ghost btn-sm" data-action="go" data-to="#enfoque">Abrir</button></div>
       <div class="timer-card-body">
-        ${ui.ring(A.T.progress(), { size: 92, stroke: 7, cls: 'ring-sm', color: st.mode === 'work' ? 'var(--accent)' : 'var(--ok)', inner: `<span class="mono" data-t="clock">${U.fmtClock(A.T.remaining())}</span>` }).replace('class="ring-bar"', 'class="ring-bar" data-t="ring"')}
+        ${ui.ring(A.T.progress(), { size: 92, stroke: 7, cls: 'ring-sm', color: st.mode === 'work' ? 'var(--accent)' : 'var(--ok)', inner: `<span class="mono" data-t="clock">${A.T.clockText()}</span>` }).replace('class="ring-bar"', 'class="ring-bar" data-t="ring"')}
         <div class="timer-card-info">
           <div class="eyebrow">${A.T.MODES[st.mode]}${st.status === 'paused' ? ' · En pausa' : ''}</div>
           <div class="timer-task">${task ? U.esc(task.title) : '<span class="muted">Sin tarea asociada</span>'}</div>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" data-action="timer-toggle">${A.icon(running ? 'pause' : 'play', 14)}${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}</button>
-            ${st.status !== 'idle' ? `<button class="btn btn-ghost btn-sm" data-action="timer-skip">${A.icon('skip', 14)}Saltar</button>` : ''}
+            ${st.status !== 'idle' && A.T.isFree() ? `<button class="btn btn-ghost btn-sm" data-action="timer-finish">${A.icon('check', 14)}Terminar</button>` : st.status !== 'idle' ? `<button class="btn btn-ghost btn-sm" data-action="timer-skip">${A.icon('skip', 14)}Saltar</button>` : ''}
           </div>
         </div>
       </div></section>`;
@@ -3913,6 +4027,10 @@ window.App = window.App || {};
   });
   A.act('timer-skip', () => T.skip());
   A.act('timer-finish', () => T.finish());
+  A.act('timer-discard', async () => {
+    if (T.focusSoFar() >= 60000 && !(await ui.confirm('El tiempo de esta sesión no se guardará.', { title: 'Descartar sesión', confirmLabel: 'Descartar' }))) return;
+    T.discard();
+  });
   A.act('timer-mode', async (el) => {
     const st = T.state(); const mode = el.dataset.value; if (mode === st.mode) return;
     if (st.status !== 'idle' && !st.goalHit && !(await ui.confirm('Cambiar de modo terminará el periodo en curso.', { title: 'Cambiar de modo', confirmLabel: 'Cambiar', danger: false }))) return;
@@ -3938,9 +4056,15 @@ window.App = window.App || {};
   const refreshPomoModal = () => document.querySelectorAll('.modal [data-pomo-fields]').forEach((el) => { el.innerHTML = A.views.settings.pomodoroFieldsInner(); });
   A.act('preset-apply', (el) => {
     const p = (S.settings.presets || []).find((x) => x.id === el.dataset.id); if (!p) return;
-    S.setSettings({ pomodoro: { work: +p.work, short: +p.short, long: +p.long, longEvery: +p.longEvery, longEnabled: p.longEnabled !== false } });
+    S.setSettings({ pomodoro: { free: false, work: +p.work, short: +p.short, long: +p.long, longEvery: +p.longEvery, longEnabled: p.longEnabled !== false } });
     refreshPomoModal();
     ui.toast(`Usando “${p.name}” (${D.presetLabel(p)})${T.state().status !== 'idle' ? '. Se aplicará al siguiente periodo.' : '.'}`);
+  });
+  A.act('preset-free', () => {
+    if (S.settings.pomodoro.free) return;
+    S.setSettings({ pomodoro: { free: true } });
+    refreshPomoModal();
+    ui.toast(T.state().status !== 'idle' ? 'Modo libre listo para la siguiente sesión.' : 'Modo libre: inicia y termina cuando quieras.');
   });
   A.act('preset-save', () => {
     const c = S.settings.pomodoro;
@@ -4111,9 +4235,9 @@ window.App = window.App || {};
       const shown = Math.min(day.pomos, 12);
       const dots = Array.from({ length: shown }, () => '<span class="on"></span>').join('') + (st.mode === 'work' && st.status !== 'idle' ? '<span class="cur"></span>' : '') + (day.pomos > 12 ? `<em>+${day.pomos - 12}</em>` : '');
 
-      const ot = T.inOvertime();
+      const ot = T.inOvertime(), free = T.isFree(), freeCfg = cfg.free === true;
       const stateLabel = ot ? (st.status === 'paused' ? 'Tiempo extra · en pausa' : 'Tiempo extra') : st.status === 'paused' ? 'En pausa' : running ? (st.mode === 'work' ? 'Concentrado' : 'Descansando') : 'Listo';
-      const sub = ot ? `Meta de ${U.fmtMin(st.duration / 60000)} cumplida` : running ? (st.mode === 'work' && T.overtimeOn() ? `Meta a las ${U.fmtTs(st.endsAt)}` : `Termina a las ${U.fmtTs(st.endsAt)}`) : `${T.MODES[st.mode]} · ${U.fmtMin(st.duration / 60000)}`;
+      const sub = free ? (st.status === 'idle' ? 'Sin tiempo fijo' : `Desde las ${U.fmtTs(st.periodStart)}`) : ot ? `Meta de ${U.fmtMin(st.duration / 60000)} cumplida` : running ? (st.mode === 'work' && T.overtimeOn() ? `Meta a las ${U.fmtTs(st.endsAt)}` : `Termina a las ${U.fmtTs(st.endsAt)}`) : `${T.MODES[st.mode]} · ${U.fmtMin(st.duration / 60000)}`;
       const studying = !task && st.subjectId ? D.subject(st.subjectId) : null;
       const curTag = D.tag(st.tag);
       const range = tagRange === 'period' && !cur ? 'week' : tagRange;
@@ -4127,16 +4251,17 @@ window.App = window.App || {};
         <div class="focus-layout">
           <section class="card focus-stage">
             <div class="preset-row" role="group" aria-label="Configuraciones guardadas">
-              ${presets.map((p) => `<button class="preset ${active && active.id === p.id ? 'on' : ''}" data-action="preset-apply" data-id="${U.esc(p.id)}" aria-pressed="${!!(active && active.id === p.id)}"><strong>${U.esc(p.name)}</strong><span>${D.presetLabel(p)}${p.longEnabled === false ? '' : ''}</span></button>`).join('')}
-              ${active ? '' : `<span class="preset custom on" title="Configuración actual sin guardar"><strong>Personalizado</strong><span>${D.presetLabel(cfg)}</span></span>`}
-              <button class="preset add" data-action="preset-save" aria-label="Guardar configuración actual">${A.icon('plus', 14)}<span>Guardar</span></button>
+              ${presets.map((p) => `<button class="preset ${active && active.id === p.id ? 'on' : ''}" data-action="preset-apply" data-id="${U.esc(p.id)}" aria-pressed="${!!(active && active.id === p.id)}"><strong>${U.esc(p.name)}</strong><span>${D.presetLabel(p)}</span></button>`).join('')}
+              <button class="preset ${freeCfg ? 'on' : ''}" data-action="preset-free" aria-pressed="${freeCfg}"><strong>Libre</strong><span>Sin tiempo fijo</span></button>
+              ${active || freeCfg ? '' : `<span class="preset custom on" title="Configuración actual sin guardar"><strong>Personalizado</strong><span>${D.presetLabel(cfg)}</span></span>`}
+              ${freeCfg ? '' : `<button class="preset add" data-action="preset-save" aria-label="Guardar configuración actual">${A.icon('plus', 14)}<span>Guardar</span></button>`}
             </div>
             ${ui.segmented('timer-mode', modes, st.mode)}
             <div class="dial">
               ${dial(ot ? 1 : T.progress(), T.knobProgress())}
               <div class="dial-inner">
                 <span class="dial-state">${stateLabel}</span>
-                <span class="clock clock-roll" data-t="clock" data-v="${T.clockText()}" role="timer" aria-label="${T.clockText()}">${A.clockHTML(T.clockText())}</span>
+                <span class="clock clock-roll${T.clockText().length > 6 ? ' long' : ''}" data-t="clock" data-v="${T.clockText()}" role="timer" aria-label="${T.clockText()}">${A.clockHTML(T.clockText())}</span>
                 <span class="dial-sub">${sub}</span>
                 ${curTag && st.mode === 'work' ? `<span class="dial-tag" style="--c:${curTag.color}">${U.esc(curTag.name)}</span>` : ''}
               </div>
@@ -4144,12 +4269,12 @@ window.App = window.App || {};
             ${studying && st.mode === 'work' ? `<div class="focus-on"><span class="focus-on-dot" style="background:${studying.color}"></span><span class="focus-on-text">${U.esc(studying.name)}</span></div>` : task && st.mode === 'work' ? `<div class="focus-on">${A.icon('checkSquare', 14)}<span class="focus-on-text">${U.esc(task.title)}</span></div>` : ''}
             <div class="today-dots" aria-label="${U.plural(day.pomos, 'pomodoro completado', 'pomodoros completados')} hoy">${dots || '<span class="hint-empty">Tu primer pomodoro del día te espera</span>'}</div>
             <div class="timer-controls">
-              <button class="icon-btn lg" data-action="timer-reset" aria-label="Reiniciar periodo" title="Reiniciar">${A.icon('reset', 20)}</button>
+              ${free ? `<button class="icon-btn lg" data-action="timer-discard" aria-label="Descartar sesión sin guardar" title="Descartar" ${st.status === 'idle' ? 'disabled' : ''}>${A.icon('trash', 20)}</button>` : `<button class="icon-btn lg" data-action="timer-reset" aria-label="Reiniciar periodo" title="Reiniciar">${A.icon('reset', 20)}</button>`}
               <button class="play-btn" data-action="timer-toggle" aria-label="${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}">${A.icon(running ? 'pause' : 'play', 30)}</button>
-              <button class="icon-btn lg" data-action="timer-skip" aria-label="Saltar al siguiente periodo" title="Saltar a: ${T.MODES[next]}">${A.icon('skip', 20)}</button>
+              ${free ? `<button class="icon-btn lg" data-action="timer-finish" aria-label="Terminar y guardar sesión" title="Terminar" ${st.status === 'idle' ? 'disabled' : ''}>${A.icon('check', 20)}</button>` : `<button class="icon-btn lg" data-action="timer-skip" aria-label="Saltar al siguiente periodo" title="Saltar a: ${T.MODES[next]}">${A.icon('skip', 20)}</button>`}
             </div>
             ${ot ? `<button class="btn btn-primary finish-btn" data-action="timer-finish">${A.icon('check', 16)}Terminar pomodoro · ${U.fmtMin(Math.round(T.focusSoFar() / 60000))}</button>` : ''}
-            <p class="muted small center">Después: ${T.MODES[next].toLowerCase()} de ${U.fmtMin(T.durationOf(next) / 60000)}${longOn ? ` · descanso largo cada ${cfg.longEvery} sesiones` : ' · sin descanso largo'}</p>
+            <p class="muted small center">${free ? (st.status === 'idle' ? 'Inicia y el reloj cuenta hacia arriba hasta que lo termines.' : 'Toca ✓ para terminar y guardar tu tiempo.') : next === 'work' && freeCfg ? 'Después: concentración libre, sin tiempo fijo' : `Después: ${T.MODES[next].toLowerCase()} de ${U.fmtMin(T.durationOf(next) / 60000)}${longOn ? ` · descanso largo cada ${cfg.longEvery} sesiones` : ' · sin descanso largo'}`}</p>
             <div class="tag-row" role="group" aria-label="Etiqueta de la sesión">
               ${D.tags().map((t) => `<button class="tag-chip ${st.tag === t.id ? 'on' : ''}" style="--c:${t.color}" data-action="timer-tag" data-id="${U.esc(t.id)}" aria-pressed="${st.tag === t.id}">${U.esc(t.name)}</button>`).join('')}
               <button class="tag-chip edit" data-action="tags-edit" aria-label="Editar etiquetas" title="Editar etiquetas">${A.icon(D.tags().length ? 'edit' : 'plus', 13)}${D.tags().length ? '' : 'Crear etiquetas'}</button>
@@ -4188,9 +4313,9 @@ window.App = window.App || {};
             <section class="card">
               <div class="card-head"><h3>Sesiones de hoy</h3></div>
               <div class="list">${sessions.length ? sessions.map((s) => `<div class="session-row">
-                <span class="dot-${s.type === 'work' ? (s.completed ? 'work' : 'partial') : 'break'}"></span>
-                <div><div class="small">${s.type === 'work' ? U.esc(s.taskTitle || (s.completed ? 'Pomodoro' : 'Sesión interrumpida')) : T.MODES[s.type]}${s.type === 'work' && (s.tag || s.tagName) ? ` <span class="tag-mini" style="--c:${(D.tag(s.tag) || {}).color || 'var(--muted)'}">${U.esc((D.tag(s.tag) || {}).name || s.tagName)}</span>` : ''}</div>
-                <div class="muted xsmall">${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.type === 'work' ? ' · ' + U.fmtMin(s.focusMs / 60000) + (s.overtimeMs >= 60000 ? ` (+${U.fmtMin(Math.floor(s.overtimeMs / 60000))} extra)` : '') + (s.completed ? '' : ' (interrumpida)') : ''}</div></div>
+                <span class="dot-${s.type === 'work' ? (s.completed || s.free ? 'work' : 'partial') : 'break'}"></span>
+                <div><div class="small">${s.type === 'work' ? U.esc(s.taskTitle || (s.free ? 'Sesión libre' : s.completed ? 'Pomodoro' : 'Sesión interrumpida')) : T.MODES[s.type]}${s.type === 'work' && (s.tag || s.tagName) ? ` <span class="tag-mini" style="--c:${(D.tag(s.tag) || {}).color || 'var(--muted)'}">${U.esc((D.tag(s.tag) || {}).name || s.tagName)}</span>` : ''}</div>
+                <div class="muted xsmall">${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.type === 'work' ? ' · ' + U.fmtMin(s.focusMs / 60000) + (s.overtimeMs >= 60000 ? ` (+${U.fmtMin(Math.floor(s.overtimeMs / 60000))} extra)` : '') + (s.completed || s.free ? '' : ' (interrumpida)') : ''}</div></div>
               </div>`).join('') : ui.empty('timer', 'Aún no hay sesiones', 'Pulsa iniciar para tu primer bloque.')}</div>
             </section>
           </aside>
@@ -5112,6 +5237,557 @@ window.App = window.App || {};
 
 </script>
 <script>
+/* Caja fuerte de Finanzas. Cada registro se cifra con AES-GCM antes de guardarse, así que la base de datos
+   local, la nube y las copias de seguridad sólo contienen texto cifrado.
+   - Una clave aleatoria cifra los datos. Esa clave se guarda envuelta dos veces: con el PIN y con el código
+     de recuperación (PBKDF2). Ni el PIN, ni el código, ni la clave se guardan en claro.
+   - Al desbloquear, la clave vive sólo en memoria y se olvida tras 10 minutos sin usar Finanzas.
+   Registros en la colección 'vault': { id:'key-…', kind:'key', pin, rec } y { id, kid, iv, ct }. */
+(function (A) {
+  const U = A.U, S = A.S;
+  const V = { TTL: 10 * 60000 };
+  const ITER = 600000;
+  const TRIES = 'stellom.vault.tries';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+  const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+
+  let keys = new Map();   // kid -> CryptoKey de las claves abiertas
+  let items = new Map();  // id -> { ct, obj }
+  let primary = null, lastUse = 0, gen = 0, chain = Promise.resolve(), refreshing = false, again = false;
+  V.ready = false; V.damaged = 0;
+
+  V.supported = () => !!(window.crypto && crypto.subtle);
+  const metas = () => S.data.vault.filter((r) => r.kind === 'key').sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  V.exists = () => metas().length > 0;
+  V.unlocked = () => keys.size > 0;
+  V.touch = () => { if (V.unlocked()) lastUse = Date.now(); };
+  /** Registros que se cifraron con un PIN distinto (p. ej. creado en otro dispositivo sin conexión). */
+  V.foreign = () => S.data.vault.filter((r) => r.kind !== 'key' && !keys.has(r.kid)).length;
+
+  async function kek(secret, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function wrap(secret, raw) {
+    const salt = rnd(16), iv = rnd(12);
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await kek(secret, salt, ITER), raw);
+    return { salt: b64(salt), iv: b64(iv), ct: b64(ct), iter: ITER };
+  }
+  async function unwrap(secret, w) {
+    try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(w.iv) }, await kek(secret, un64(w.salt), w.iter), un64(w.ct))); }
+    catch (e) { if (e && e.name === 'OperationError') return null; throw e; }
+  }
+  const importKey = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
+  const exportKey = async () => new Uint8Array(await crypto.subtle.exportKey('raw', keys.get(primary)));
+
+  /* Código de recuperación: 80 bits aleatorios, sin letras que se confundan (0/O, 1/I). */
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const newCode = () => [...rnd(16)].map((b) => ABC[b & 31]).join('').replace(/(.{4})(?=.)/g, '$1-');
+  const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  /* Freno a los intentos fallidos en este dispositivo. */
+  const tries = () => { try { return JSON.parse(U.ls.get(TRIES) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+  V.waitMs = () => Math.max(0, tries().until - Date.now());
+  const fail = () => { const t = tries(); t.n += 1; if (t.n >= 5) t.until = Date.now() + Math.min(15 * 60000, 30000 * 2 ** (t.n - 5)); U.ls.set(TRIES, JSON.stringify(t)); };
+
+  async function open(secret, field) {
+    let ok = false;
+    for (const m of metas()) {
+      if (keys.has(m.id)) continue;
+      const raw = await unwrap(secret, m[field]);
+      if (raw) { keys.set(m.id, await importKey(raw)); if (!primary) primary = m.id; ok = true; }
+    }
+    if (!ok) { fail(); return false; }
+    U.ls.remove(TRIES); lastUse = Date.now(); gen++;
+    await refresh();
+    return true;
+  }
+  V.unlock = async (pin) => (V.waitMs() ? false : open(pin, 'pin'));
+  V.recover = async (code) => (V.waitMs() ? false : open(normCode(code), 'rec'));
+
+  V.create = async (pin) => {
+    const raw = rnd(32), code = newCode(), id = 'key-' + U.uid();
+    const [p, r] = await Promise.all([wrap(pin, raw), wrap(normCode(code), raw)]);
+    keys.set(id, await importKey(raw)); primary = primary || id; lastUse = Date.now(); V.ready = true; gen++;
+    S.create('vault', { id, kind: 'key', pin: p, rec: r });
+    return code;
+  };
+  V.checkPin = async (pin) => !!(await unwrap(pin, S.get('vault', primary).pin));
+  V.setPin = async (pin) => { S.update('vault', primary, { pin: await wrap(pin, await exportKey()) }); };
+  V.newCode = async () => { const code = newCode(); S.update('vault', primary, { rec: await wrap(normCode(code), await exportKey()) }); return code; };
+
+  /** Añade otra clave con su PIN y vuelve a cifrar sus registros con la principal, para que quede un solo PIN. */
+  V.merge = async (pin) => {
+    if (!(await V.unlock(pin))) return false;
+    const main = primary;
+    for (const r of S.data.vault.filter((x) => x.kind !== 'key' && x.kid !== main && keys.has(x.kid))) { const it = items.get(r.id); if (it) V.save(it.obj); }
+    await chain;
+    for (const k of [...keys.keys()]) if (k !== main && !S.data.vault.some((r) => r.kid === k)) { keys.delete(k); S.remove('vault', k); }
+    return true;
+  };
+
+  V.lock = () => {
+    if (!V.unlocked()) return;
+    keys = new Map(); items = new Map(); primary = null; V.ready = false; V.damaged = 0; gen++;
+    S.emit('vault-lock');
+  };
+  V.wipe = () => { V.lock(); S.removeWhere('vault', () => true); U.ls.remove(TRIES); };
+  const expire = () => { if (V.unlocked() && Date.now() - lastUse >= V.TTL) V.lock(); };
+  setInterval(expire, 5000);
+  document.addEventListener('visibilitychange', expire);
+  window.addEventListener('focus', expire);
+  window.addEventListener('pageshow', expire);
+  V.expire = expire;
+
+  /* ---------- Registros ---------- */
+  V.list = (type) => [...items.values()].map((x) => x.obj).filter((o) => o.t === type).sort((a, b) => (a.at || 0) - (b.at || 0));
+  V.get = (id) => { const x = items.get(id); return x ? x.obj : null; };
+  /** Guarda un registro: se ve al instante y se cifra en orden, uno tras otro. */
+  V.save = (obj) => {
+    const key = keys.get(primary), kid = primary, g = gen;
+    if (!key) throw new Error('Finanzas está bloqueado. Escribe tu PIN otra vez.');
+    const rec = { at: Date.now(), ...obj, id: obj.id || 'f-' + U.uid() };
+    const prev = items.get(rec.id);
+    items.set(rec.id, { ct: prev ? prev.ct : null, obj: rec, busy: ((prev && prev.busy) || 0) + 1 });
+    const job = chain.then(async () => {
+      const iv = rnd(12);
+      const ct = b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(rec.id) }, key, enc.encode(JSON.stringify(rec))));
+      const it = g === gen || keys.has(kid) ? items.get(rec.id) : null;
+      if (it) { it.ct = ct; it.busy--; }
+      const old = S.get('vault', rec.id);
+      S.create('vault', { id: rec.id, kid, iv: b64(iv), ct, createdAt: old ? old.createdAt : undefined });
+    });
+    chain = job.catch((e) => { console.error(e); S.emit('error', 'No se pudo guardar el cambio en Finanzas.'); });
+    V.touch(); A.render();
+    return rec;
+  };
+  V.remove = (id) => { items.delete(id); V.touch(); chain = chain.then(() => { items.delete(id); S.remove('vault', id); }); A.render(); };
+  V.settled = () => chain;
+
+  /** Descifra lo que cambió (al desbloquear o al recibir cambios de otro dispositivo). */
+  async function refresh() {
+    if (!V.unlocked()) return;
+    if (refreshing) { again = true; return; }
+    refreshing = true; again = false;
+    const g = gen; let changed = !V.ready, bad = 0;
+    try {
+      const rows = S.data.vault.filter((r) => r.kind !== 'key' && keys.has(r.kid));
+      const ids = new Set(rows.map((r) => r.id));
+      for (const [id, it] of [...items]) if (!ids.has(id) && !it.busy) { items.delete(id); changed = true; }
+      for (const r of rows) {
+        const it = items.get(r.id); if (it && (it.busy || it.ct === r.ct)) continue;
+        try {
+          const obj = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(r.iv), additionalData: enc.encode(r.id) }, keys.get(r.kid), un64(r.ct))));
+          if (g !== gen) break;
+          const now = items.get(r.id); if (!now || !now.busy) { items.set(r.id, { ct: r.ct, obj }); changed = true; }
+        } catch (e) { if (g !== gen) break; bad++; }
+      }
+    } finally { refreshing = false; }
+    if (g !== gen) { if (V.unlocked()) return refresh(); return; }
+    if (bad !== V.damaged) { V.damaged = bad; changed = true; }
+    V.ready = true;
+    if (changed) A.render();
+    if (again) return refresh();
+  }
+  S.on('change', () => { if (V.unlocked()) { if (keys.size && !S.get('vault', primary)) V.lock(); else refresh(); } });
+  S.on('wipe', () => V.lock());
+
+  A.Vault = V;
+})(window.App);
+
+</script>
+<script>
+/* Wishlist: cosas que quieres recordar o conseguir, con enlace, precio y nota opcionales. */
+(function (A) {
+  const U = A.U, S = A.S, ui = A.ui;
+  const W = {};
+  let tab = 'open';
+
+  /** Devuelve una dirección http(s) válida, '' si está vacío o null si no es un enlace. */
+  W.url = (s) => {
+    s = String(s || '').trim(); if (!s) return '';
+    if (/\s/.test(s)) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[^/:]+\.[^/:]+:\d/.test(s)) s = 'https://' + s;
+    try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : null; } catch (e) { return null; }
+  };
+  const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+
+  /** Línea rápida: si el texto trae un enlace, lo separa del nombre. */
+  W.add = (text) => {
+    text = String(text || '').trim(); if (!text) return null;
+    const m = text.match(/(?:https?:\/\/|www\.)\S+/i); const url = m ? W.url(m[0]) || '' : '';
+    const title = (url ? text.replace(m[0], ' ') : text).replace(/\s+/g, ' ').trim() || host(url);
+    return S.create('wishes', { title: title.slice(0, 200), url, price: null, note: '', done: false, doneAt: null });
+  };
+
+  A.F.wish = (w = null) => ui.modal({
+    title: w ? 'Editar' : 'Añadir a la wishlist', submitLabel: w ? 'Guardar' : 'Añadir',
+    body: `${ui.field('¿Qué es?', ui.input('title', w ? w.title : '', 'maxlength="200" autocomplete="off" autofocus'))}
+      ${ui.field('Enlace (opcional)', ui.input('url', w ? w.url : '', 'inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"'))}
+      ${ui.field('Precio (opcional)', ui.input('price', w && w.price != null ? U.moneyInput(w.price) : '', 'inputmode="decimal" autocomplete="off" placeholder="$"'))}
+      ${ui.field('Nota (opcional)', ui.textarea('note', w ? w.note : '', 'rows="2" maxlength="1000" placeholder="Talla, color, dónde lo viste…"'))}`,
+    onSubmit(form, d) {
+      const url = W.url(d.url); const price = d.price ? U.parseMoney(d.price) : null;
+      if (url === null) return ui.fieldError(form, 'url', 'Ese enlace no es válido.');
+      if (d.price && price == null) return ui.fieldError(form, 'price', 'Escribe una cantidad, por ejemplo 1,250.50.');
+      const title = d.title || host(url);
+      if (!title) return ui.fieldError(form, 'title', 'Escribe qué quieres recordar.');
+      const rec = { title, url, price, note: d.note };
+      if (w) S.update('wishes', w.id, rec);
+      else { S.create('wishes', { ...rec, done: false, doneAt: null }); ui.toast('Añadido a tu wishlist', location.hash.startsWith('#wishlist') ? {} : { action: { label: 'Ver', fn: () => { location.hash = '#wishlist'; } } }); }
+    },
+  });
+  A.act('wish-new', () => A.F.wish());
+  A.act('wish-edit', (el) => { const w = S.get('wishes', el.dataset.id); if (w) A.F.wish(w); });
+  A.act('wish-tab', (el) => { tab = el.dataset.value; A.render(); });
+  A.act('wish-toggle', (el) => {
+    const w = S.get('wishes', el.dataset.id); if (!w) return;
+    S.update('wishes', w.id, { done: !w.done, doneAt: w.done ? null : Date.now() });
+    if (!w.done) { A.N.sfx('task'); ui.toast(`Conseguido: ${w.title}`, { action: { label: 'Deshacer', fn: () => S.update('wishes', w.id, { done: false, doneAt: null }) } }); }
+  });
+  A.act('wish-delete', (el) => {
+    const w = S.get('wishes', el.dataset.id); if (!w) return;
+    S.remove('wishes', w.id);
+    ui.toast('Eliminado de tu wishlist', { action: { label: 'Deshacer', fn: () => S.create('wishes', { ...w }) } });
+  });
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest && e.target.closest('[data-wish-quick]'); if (!f) return;
+    e.preventDefault();
+    const inp = f.querySelector('input');
+    if (!W.add(inp.value)) { inp.focus(); return; }
+    inp.value = ''; tab = 'open';
+  });
+
+  const item = (w) => `<div class="wish-row ${w.done ? 'is-done' : ''}">
+      <button class="check ${w.done ? "checked" : ""}" style="--cc:var(--accent)" data-action="wish-toggle" data-id="${U.esc(w.id)}" role="checkbox" aria-checked="${!!w.done}" aria-label="${w.done ? 'Marcar como pendiente' : 'Marcar como conseguido'}: ${U.esc(w.title)}">${A.icon('check', 13)}</button>
+      <div class="wish-main"><button class="wish-title" data-action="wish-edit" data-id="${U.esc(w.id)}" title="Editar">${U.esc(w.title)}</button>
+        ${w.note ? `<p class="muted small wish-note">${U.esc(w.note)}</p>` : ''}
+        ${W.url(w.url) ? `<a class="wish-link small" href="${U.esc(W.url(w.url))}" target="_blank" rel="noopener noreferrer">${A.icon('external', 13)}${U.esc(host(w.url))}</a>` : ''}</div>
+      ${w.price != null ? `<span class="wish-price">${U.money(w.price)}</span>` : '<span></span>'}
+      <button class="icon-btn sm" data-action="wish-delete" data-id="${U.esc(w.id)}" aria-label="Eliminar ${U.esc(w.title)}" title="Eliminar">${A.icon('trash', 15)}</button>
+    </div>`;
+
+  A.views.wishlist = {
+    title: 'Wishlist',
+    render() {
+      const all = S.data.wishes; const open = all.filter((w) => !w.done), done = all.filter((w) => w.done);
+      const list = (tab === 'open' ? open : done).slice().sort((a, b) => (tab === 'open' ? b.createdAt - a.createdAt : (b.doneAt || 0) - (a.doneAt || 0)));
+      const total = U.sum(open, (w) => w.price || 0);
+      return `<div class="view-wish">
+        ${ui.pageHead('Wishlist', 'Cosas que quieres recordar o conseguir.', `<button class="btn btn-primary" data-action="wish-new">${A.icon('plus', 16)}Añadir con detalles</button>`)}
+        <section class="card">
+          <form class="note-quick" data-wish-quick autocomplete="off"><input class="input" id="wish-quick" maxlength="2200" placeholder="Escribe algo o pega un enlace y pulsa Enter" aria-label="Añadir a la wishlist"><button class="btn btn-ghost" type="submit">Añadir</button></form>
+          <div class="wish-bar">${ui.segmented('wish-tab', [['open', `Pendientes (${open.length})`], ['done', `Conseguidos (${done.length})`]], tab)}${tab === 'open' && total ? `<span class="muted small">Total: <strong>${U.money(total)}</strong></span>` : ''}</div>
+          ${list.length ? list.map(item).join('') : tab === 'open' ? ui.empty('gift', 'Nada por aquí todavía', 'Apunta lo que vayas recordando. El enlace, el precio y la nota son opcionales.') : ui.empty('check', 'Aún no hay nada conseguido', 'Lo que marques como conseguido aparecerá aquí.')}
+        </section></div>`;
+    },
+  };
+  A.Wish = W;
+})(window.App);
+
+</script>
+<script>
+/* Finanzas: dinero total, apartados y deudas. Todo se lee y se guarda a través de la caja cifrada (A.Vault),
+   que se abre con un PIN de 4 dígitos. Las cantidades van en centavos. */
+(function (A) {
+  const U = A.U, S = A.S, ui = A.ui, V = A.Vault;
+  const COLORS = ['#9F1D3F', '#D08A2E', '#2E9E6A', '#1F9BA6', '#2F7BF6', '#7C5CC4', '#D6457A', '#5B6270'];
+  let busy = false, msg = '', showPaid = false;
+  const here = () => /^#\/?finanzas/.test(location.hash);
+
+  /* ---------- Cálculos ---------- */
+  const F = {};
+  F.paid = (d) => U.sum(d.pays || [], (p) => p.amount);
+  F.left = (d) => Math.max(0, d.total - F.paid(d));
+  F.summary = () => {
+    const accs = V.list('acc'), segs = V.list('seg'), debts = V.list('debt');
+    const total = U.sum(accs, (a) => a.amount), set = U.sum(segs, (s) => s.amount), owed = U.sum(debts, F.left);
+    return { accs, segs, debts, total, set, free: total - set, owed };
+  };
+
+  /* ---------- Bloqueo ---------- */
+  const modal = (o) => { const m = ui.modal(o); m.form.classList.add('fin-modal'); m.form.setAttribute('autocomplete', 'off'); return m; };
+  S.on('vault-lock', () => { document.querySelectorAll('.fin-modal').forEach((f) => { const b = f.querySelector('[data-close]'); if (b) b.click(); f.querySelectorAll('input,textarea').forEach((i) => { i.value = ''; }); f.querySelectorAll('[data-code]').forEach((c) => { c.textContent = ''; }); });
+    // Se borra al momento: con la app en segundo plano el redibujado podría tardar.
+    const view = document.getElementById('view'); if (view && view.querySelector('.view-fin')) view.innerHTML = '';
+    msg = ''; A.render(); });
+  const used = () => { V.expire(); if (V.unlocked() && (here() || document.querySelector('.fin-modal'))) V.touch(); };
+  document.addEventListener('pointerdown', used, true);
+  document.addEventListener('keydown', used, true);
+  A.act('fin-lock', () => V.lock());
+
+  const pinInput = (name, attrs = '') => `<input class="input pin-input" name="${name}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN de 4 dígitos" ${attrs}>`;
+  const isPin = (p) => /^\d{4}$/.test(p || '');
+  const waitText = () => { const s = Math.ceil(V.waitMs() / 1000); return s > 90 ? `${Math.ceil(s / 60)} minutos` : `${s} segundos`; };
+  /** Ejecuta algo que tarda (derivar la clave) con el botón del formulario desactivado. */
+  const working = async (form, fn) => {
+    const b = form.querySelector('button[type=submit]'); if (b && b.disabled) return; if (b) b.disabled = true;
+    try { await fn(); } catch (e) { console.error(e); ui.toast(e.message || 'Ocurrió un error.'); } finally { if (b) b.disabled = false; }
+  };
+
+  async function tryPin(pin) {
+    if (busy) return;
+    if (V.waitMs()) { msg = `Demasiados intentos. Espera ${waitText()}.`; A.render(); return; }
+    busy = true; msg = ''; const el = document.getElementById('fin-pin'); if (el) el.value = ''; A.render();
+    let ok = false;
+    try { ok = await V.unlock(pin); msg = ok ? '' : V.waitMs() ? `PIN incorrecto. Espera ${waitText()} para volver a intentarlo.` : 'PIN incorrecto.'; }
+    catch (e) { console.error(e); msg = 'No se pudo comprobar el PIN.'; }
+    busy = false; A.render();
+    if (!ok) setTimeout(() => { const i = document.getElementById('fin-pin'); if (i) i.focus(); }, 40);
+  }
+  A.inputHandlers['fin-pin'] = (el) => { el.value = el.value.replace(/\D/g, '').slice(0, 4); if (el.value.length === 4) tryPin(el.value); };
+  document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('pin-input')) e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); }, true);
+
+  function showCode(code) {
+    modal({
+      title: 'Guarda tu código de recuperación', submitLabel: 'Ya lo guardé',
+      body: `<p class="small">Si olvidas tu PIN, este código es la única forma de recuperar tus finanzas. Guárdalo fuera de Stellom: en papel o en tu gestor de contraseñas.</p>
+        <div class="fin-code" data-code>${code}</div>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy>${A.icon('copy', 14)}Copiar</button>
+        <p class="muted xsmall">No se volverá a mostrar, pero puedes generar otro desde Finanzas mientras esté abierto.</p>`,
+      onMount(form) { form.querySelector('[data-copy]').onclick = () => navigator.clipboard.writeText(code).then(() => ui.toast('Código copiado')).catch(() => ui.toast('No se pudo copiar; anótalo a mano.')); },
+      onSubmit() {},
+    });
+  }
+  const pinPair = (form, d) => {
+    if (!isPin(d.pin)) { ui.fieldError(form, 'pin', 'Escribe 4 números.'); return false; }
+    if (d.pin !== d.pin2) { ui.fieldError(form, 'pin2', 'Los PIN no coinciden.'); return false; }
+    return true;
+  };
+  const pairFields = `${ui.field('PIN de 4 dígitos', pinInput('pin', 'autofocus'))}${ui.field('Repite el PIN', pinInput('pin2'))}`;
+  A.act('fin-setup', () => {
+    // Con sesión iniciada hay que estar al día: así no se crea un segundo PIN si ya existe uno en otro dispositivo.
+    if (A.Sync.active() && !A.Sync.lastSync) { ui.toast('Conéctate a internet y espera a que termine la sincronización para crear tu PIN.', { duration: 6000 }); return; }
+    const m = modal({
+      title: 'Crea tu PIN', submitLabel: 'Crear PIN', body: `${pairFields}<p class="muted xsmall">Evita los fáciles de adivinar, como 1234 o tu año de nacimiento.</p>`,
+      onSubmit(form, d) {
+        if (!pinPair(form, d)) return false;
+        working(form, async () => { if (V.exists()) { m.close(); return; } const code = await V.create(d.pin); m.close(); A.render(); showCode(code); });
+        return false;
+      },
+    });
+  });
+  A.act('fin-change-pin', () => {
+    const m = modal({
+      title: 'Cambiar PIN', submitLabel: 'Cambiar', body: `${ui.field('PIN actual', pinInput('old', 'autofocus'))}${pairFields.replace('PIN de 4 dígitos</span>', 'PIN nuevo</span>').replace(' autofocus', '')}`,
+      onSubmit(form, d) {
+        if (!pinPair(form, d)) return false;
+        working(form, async () => { if (!(await V.checkPin(d.old))) { ui.fieldError(form, 'old', 'No es tu PIN actual.'); return; } await V.setPin(d.pin); m.close(); ui.toast('PIN cambiado'); });
+        return false;
+      },
+    });
+  });
+  A.act('fin-new-code', async () => {
+    if (!(await ui.confirm('Se creará un código nuevo y el anterior dejará de servir.', { title: 'Código de recuperación', confirmLabel: 'Crear código', danger: false }))) return;
+    if (!V.unlocked()) return;
+    try { showCode(await V.newCode()); } catch (e) { console.error(e); ui.toast('No se pudo crear el código.'); }
+  });
+  A.act('fin-forgot', () => {
+    const m = modal({
+      title: 'Recuperar acceso', submitLabel: 'Recuperar',
+      body: `${ui.field('Código de recuperación', ui.input('code', '', 'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autofocus'))}${pairFields.replace('PIN de 4 dígitos</span>', 'PIN nuevo</span>').replace(' autofocus', '')}`,
+      footerExtra: `<button type="button" class="btn btn-ghost btn-sm" data-action="fin-erase">No tengo el código</button>`,
+      onSubmit(form, d) {
+        if (!d.code) return ui.fieldError(form, 'code', 'Escribe tu código.');
+        if (!pinPair(form, d)) return false;
+        working(form, async () => {
+          if (V.waitMs()) { ui.fieldError(form, 'code', `Demasiados intentos. Espera ${waitText()}.`); return; }
+          if (!(await V.recover(d.code))) { ui.fieldError(form, 'code', 'Ese código no es correcto.'); return; }
+          await V.setPin(d.pin); msg = ''; m.close(); ui.toast('Listo: ya puedes usar tu PIN nuevo'); A.render();
+        });
+        return false;
+      },
+    });
+  });
+  A.act('fin-erase', () => {
+    document.querySelectorAll('.fin-modal [data-close]').forEach((b) => b.click());
+    modal({
+      title: 'Borrar Finanzas', danger: true, submitLabel: 'Borrar Finanzas',
+      body: `<p class="confirm-text">Se borrarán para siempre tus cuentas, apartados y deudas en todos tus dispositivos, junto con el PIN. El resto de Stellom no cambia. No se puede deshacer.</p>${ui.field('Escribe BORRAR para confirmar', ui.input('confirm', '', 'autocomplete="off" autofocus'))}`,
+      onSubmit(form, d) { if (d.confirm !== 'BORRAR') return ui.fieldError(form, 'confirm', 'Escribe BORRAR en mayúsculas.'); V.wipe(); msg = ''; ui.toast('Finanzas se borró'); },
+    });
+  });
+  A.act('fin-merge', () => {
+    const m = modal({
+      title: 'Unir datos con otro PIN', submitLabel: 'Unir', body: `<p class="small muted">Escribe el PIN con el que se crearon esos datos. Después todo usará tu PIN actual.</p>${ui.field('El otro PIN', pinInput('pin', 'autofocus'))}`,
+      onSubmit(form, d) {
+        if (!isPin(d.pin)) return ui.fieldError(form, 'pin', 'Escribe 4 números.');
+        working(form, async () => { if (V.waitMs()) return ui.fieldError(form, 'pin', `Demasiados intentos. Espera ${waitText()}.`); if (!(await V.merge(d.pin))) return ui.fieldError(form, 'pin', 'No coincide con esos datos.'); m.close(); ui.toast('Datos unidos'); });
+        return false;
+      },
+    });
+  });
+  A.act('fin-menu', (el) => ui.menu(el, [
+    { label: 'Cambiar PIN', icon: 'lock', fn: () => A.actions['fin-change-pin']() },
+    { label: 'Nuevo código de recuperación', icon: 'reset', fn: () => A.actions['fin-new-code']() },
+    { sep: true },
+    { label: 'Borrar Finanzas', icon: 'trash', danger: true, fn: () => A.actions['fin-erase']() },
+  ]));
+
+  /* ---------- Formularios ---------- */
+  const money = (name, value, attrs = '') => ui.input(name, value == null ? '' : U.moneyInput(value), `inputmode="decimal" autocomplete="off" placeholder="$0" ${attrs}`);
+  const amountOf = (form, d, name, { zero = false } = {}) => {
+    const c = U.parseMoney(d[name]);
+    if (c == null || (!zero && c === 0)) { ui.fieldError(form, name, 'Escribe una cantidad, por ejemplo 1,250.50.'); return null; }
+    return c;
+  };
+  const accOptions = (none) => [['', none]].concat(V.list('acc').map((a) => [a.id, `${a.name} (${U.money(a.amount)})`]));
+
+  function accForm(a = null) {
+    modal({
+      title: a ? 'Editar cuenta' : 'Añadir dinero', submitLabel: a ? 'Guardar' : 'Añadir',
+      body: `${ui.field('¿Dónde está?', ui.input('name', a ? a.name : '', 'maxlength="60" autocomplete="off" placeholder="Efectivo, tarjeta, ahorro…" autofocus'))}${ui.field('Cantidad', money('amount', a ? a.amount : null))}`,
+      footerExtra: a ? delBtn('acc', a.id) : '',
+      onSubmit(form, d) {
+        if (!d.name) return ui.fieldError(form, 'name', 'Ponle un nombre.');
+        const amount = amountOf(form, d, 'amount', { zero: true }); if (amount == null) return false;
+        V.save({ ...(a || {}), t: 'acc', name: d.name, amount });
+      },
+    });
+  }
+  function segForm(s = null) {
+    const n = V.list('seg').length; const color = s ? s.color : COLORS[n % COLORS.length];
+    modal({
+      title: s ? 'Editar apartado' : 'Nuevo apartado', submitLabel: s ? 'Guardar' : 'Crear',
+      body: `${ui.field('¿Para qué es?', ui.input('name', s ? s.name : '', 'maxlength="60" autocomplete="off" placeholder="Renta, comida, ahorro…" autofocus'))}${ui.field('Cantidad', money('amount', s ? s.amount : null), { hint: `Sin asignar: ${U.money(F.summary().free)}` })}
+        <div class="field"><span class="label">Color</span><div class="color-picker">${COLORS.map((c) => `<label class="color-opt"><input type="radio" name="color" value="${c}" ${c === color ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div></div>`,
+      footerExtra: s ? delBtn('seg', s.id) : '',
+      onSubmit(form, d) {
+        if (!d.name) return ui.fieldError(form, 'name', 'Ponle un nombre.');
+        const amount = amountOf(form, d, 'amount', { zero: true }); if (amount == null) return false;
+        V.save({ ...(s || {}), t: 'seg', name: d.name, amount, color: COLORS.includes(d.color) ? d.color : color });
+      },
+    });
+  }
+  function debtForm(x = null) {
+    modal({
+      title: x ? 'Editar deuda' : 'Nueva deuda', submitLabel: x ? 'Guardar' : 'Añadir',
+      body: `${ui.field('¿A quién o de qué?', ui.input('name', x ? x.name : '', 'maxlength="80" autocomplete="off" placeholder="Tarjeta, préstamo, un amigo…" autofocus'))}${ui.field('Total de la deuda', money('total', x ? x.total : null), { hint: x && F.paid(x) ? `Ya abonaste ${U.money(F.paid(x))}` : '' })}
+        ${ui.field('Fecha límite (opcional)', ui.clearable('due', x ? x.due || '' : '', 'type="date"'))}${ui.field('Nota (opcional)', ui.textarea('note', x ? x.note || '' : '', 'rows="2" maxlength="500"'))}`,
+      footerExtra: x ? delBtn('debt', x.id) : '',
+      onSubmit(form, d) {
+        if (!d.name) return ui.fieldError(form, 'name', 'Ponle un nombre.');
+        const total = amountOf(form, d, 'total'); if (total == null) return false;
+        if (x && total < F.paid(x)) return ui.fieldError(form, 'total', `No puede ser menos de lo que ya abonaste (${U.money(F.paid(x))}).`);
+        if (d.due && !U.isValidKey(d.due)) return ui.fieldError(form, 'due', 'Fecha no válida.');
+        V.save({ pays: [], ...(x || {}), t: 'debt', name: d.name, total, due: d.due || '', note: d.note });
+      },
+    });
+  }
+  /** Sumar o restar dinero a una cuenta o apartado. */
+  function moveForm(x, sign) {
+    const seg = x.t === 'seg', use = seg && sign < 0, accs = V.list('acc');
+    modal({
+      title: `${sign > 0 ? 'Agregar a' : use ? 'Usar de' : 'Quitar de'} ${x.name}`, submitLabel: sign > 0 ? 'Agregar' : use ? 'Usar' : 'Quitar',
+      body: `${ui.field('Cantidad', money('amount', null, 'autofocus'), { hint: sign > 0 ? (seg ? `Sin asignar: ${U.money(F.summary().free)}` : '') : `Disponible: ${U.money(x.amount)}` })}
+        ${use && accs.length ? ui.field('¿De qué cuenta salió?', ui.select('acc', accOptions('De ninguna: sólo liberar el dinero'), accs[0].id), { hint: 'Si lo gastaste, elige la cuenta para que también baje tu total.' }) : ''}`,
+      onSubmit(form, d) {
+        const c = amountOf(form, d, 'amount'); if (c == null) return false;
+        const cur = V.get(x.id); if (!cur) throw new Error('Ese registro ya no existe.');
+        if (sign < 0 && c > cur.amount) return ui.fieldError(form, 'amount', `Sólo hay ${U.money(cur.amount)}.`);
+        const acc = d.acc ? V.get(d.acc) : null;
+        if (acc && c > acc.amount) return ui.fieldError(form, 'acc', `En ${acc.name} sólo hay ${U.money(acc.amount)}.`);
+        V.save({ ...cur, amount: cur.amount + sign * c });
+        if (acc) V.save({ ...acc, amount: acc.amount - c });
+      },
+    });
+  }
+  function payForm(x) {
+    const left = F.left(x);
+    modal({
+      title: `Abonar a ${x.name}`, submitLabel: 'Abonar',
+      body: `${ui.field('Cantidad', money('amount', null, 'autofocus'), { hint: `Debes ${U.money(left)}` })}${ui.field('Fecha', ui.input('date', U.today(), 'type="date"'))}
+        ${V.list('acc').length ? ui.field('¿De qué cuenta salió?', ui.select('acc', accOptions('No descontar de ninguna'), '')) : ''}`,
+      onSubmit(form, d) {
+        const c = amountOf(form, d, 'amount'); if (c == null) return false;
+        const cur = V.get(x.id); if (!cur) throw new Error('Esa deuda ya no existe.');
+        if (c > F.left(cur)) return ui.fieldError(form, 'amount', `Sólo debes ${U.money(F.left(cur))}.`);
+        if (!U.isValidKey(d.date)) return ui.fieldError(form, 'date', 'Elige una fecha.');
+        const acc = d.acc ? V.get(d.acc) : null;
+        if (acc && c > acc.amount) return ui.fieldError(form, 'acc', `En ${acc.name} sólo hay ${U.money(acc.amount)}.`);
+        const next = { ...cur, pays: [...(cur.pays || []), { id: U.uid(), d: d.date, amount: c, acc: acc ? acc.id : '' }] };
+        V.save(next); if (acc) V.save({ ...acc, amount: acc.amount - c });
+        if (!F.left(next)) { A.N.sfx('goal'); ui.toast('¡Deuda pagada!'); } else A.N.sfx('task');
+      },
+    });
+  }
+  function paysModal(x) {
+    modal({
+      title: `Abonos a ${x.name}`, cancelLabel: 'Cerrar',
+      body: `<div class="list">${(x.pays || []).slice().sort((a, b) => (a.d < b.d ? 1 : -1)).map((p) => `<div class="fin-pay"><div><strong>${U.money(p.amount)}</strong><span class="muted xsmall">${U.fmtDay(p.d)} ${p.d.slice(0, 4)}${p.acc && V.get(p.acc) ? ` · de ${U.esc(V.get(p.acc).name)}` : ''}</span></div><button type="button" class="icon-btn sm" data-action="fin-pay-del" data-id="${U.esc(x.id)}" data-pay="${U.esc(p.id)}" aria-label="Eliminar abono">${A.icon('trash', 15)}</button></div>`).join('')}</div>`,
+    });
+  }
+  const delBtn = (t, id) => `<button type="button" class="btn btn-ghost btn-sm" data-action="fin-del" data-id="${U.esc(id)}">${A.icon('trash', 14)}Borrar</button>`;
+  const byId = (fn) => (el) => { const x = V.get(el.dataset.id); if (x) fn(x, el); };
+  const closeAll = () => document.querySelectorAll('.fin-modal [data-close]').forEach((b) => b.click());
+  A.act('fin-acc', () => accForm()); A.act('fin-seg', () => segForm()); A.act('fin-debt', () => debtForm());
+  A.act('fin-edit', byId((x) => ({ acc: accForm, seg: segForm, debt: debtForm }[x.t])(x)));
+  A.act('fin-plus', byId((x) => moveForm(x, 1))); A.act('fin-minus', byId((x) => moveForm(x, -1)));
+  A.act('fin-pay', byId(payForm)); A.act('fin-pays', byId(paysModal));
+  A.act('fin-paid-toggle', () => { showPaid = !showPaid; A.render(); });
+  A.act('fin-pay-del', byId(async (x, el) => {
+    const p = (x.pays || []).find((q) => q.id === el.dataset.pay); if (!p) return;
+    const acc = p.acc ? V.get(p.acc) : null;
+    if (!(await ui.confirm(`Se eliminará el abono de ${U.money(p.amount)} y volverá a contar como deuda${acc ? `. El dinero regresa a ${acc.name}` : ''}.`, { title: 'Eliminar abono' }))) return;
+    const cur = V.get(x.id); if (!cur) return;
+    V.save({ ...cur, pays: cur.pays.filter((q) => q.id !== p.id) });
+    const a2 = acc && V.get(acc.id); if (a2) V.save({ ...a2, amount: a2.amount + p.amount });
+    closeAll();
+  }));
+  A.act('fin-del', byId(async (x) => {
+    const what = { acc: 'la cuenta', seg: 'el apartado', debt: 'la deuda' }[x.t];
+    const extra = { acc: ' Su dinero dejará de contar en tu total.', seg: ' Ese dinero quedará sin asignar.', debt: ' También se borran sus abonos.' }[x.t];
+    if (!(await ui.confirm(`Se borrará ${what} “${x.name}”.${extra}`, { title: 'Borrar', confirmLabel: 'Borrar' }))) return;
+    if (V.unlocked()) V.remove(x.id); closeAll();
+  }));
+
+  /* ---------- Pantallas ---------- */
+  const gate = (title, text, inner) => `<div class="view-fin">${ui.pageHead('Finanzas', 'Tu dinero, tus apartados y tus deudas.')}<section class="card fin-gate">${A.icon('lock', 30)}<h2>${title}</h2><p class="muted small">${text}</p>${inner}</section></div>`;
+  const acts = (x) => `<div class="fin-acts"><button class="icon-btn sm" data-action="fin-minus" data-id="${U.esc(x.id)}" aria-label="${x.t === 'seg' ? 'Usar de' : 'Quitar de'} ${U.esc(x.name)}" title="${x.t === 'seg' ? 'Usar' : 'Quitar'}">${A.icon('minus', 15)}</button><button class="icon-btn sm" data-action="fin-plus" data-id="${U.esc(x.id)}" aria-label="Agregar a ${U.esc(x.name)}" title="Agregar">${A.icon('plus', 15)}</button></div>`;
+  const name = (x) => `<button class="fin-name" data-action="fin-edit" data-id="${U.esc(x.id)}" title="Editar">${x.color ? `<i style="background:${x.color}"></i>` : ''}<span>${U.esc(x.name)}</span></button>`;
+  const line = (x) => `<div class="fin-row">${name(x)}<strong class="fin-amt">${U.money(x.amount)}</strong>${acts(x)}</div>`;
+  function debtRow(x) {
+    const left = F.left(x), paid = F.paid(x), today = U.today(); const n = (x.pays || []).length;
+    const due = x.due && left ? `<span class="xsmall ${x.due < today ? 'fin-late' : 'muted'}">${x.due < today ? 'Venció' : 'Vence'} el ${U.fmtDay(x.due)} ${x.due.slice(0, 4)}</span>` : '';
+    return `<div class="fin-debt"><div class="fin-debt-top">${name(x)}<strong class="fin-amt">${left ? U.money(left) : 'Pagada'}</strong></div>
+      ${x.note ? `<p class="muted xsmall fin-note">${U.esc(x.note)}</p>` : ''}${ui.bar(x.total ? paid / x.total : 0, 'var(--ok)')}
+      <div class="fin-debt-foot"><span class="muted xsmall">${U.money(paid)} de ${U.money(x.total)}</span>${due}<span class="fin-sp"></span>${n ? `<button class="btn btn-ghost btn-sm" data-action="fin-pays" data-id="${U.esc(x.id)}">${U.plural(n, 'abono', 'abonos')}</button>` : ''}${left ? `<button class="btn btn-ghost btn-sm" data-action="fin-pay" data-id="${U.esc(x.id)}">Abonar</button>` : ''}</div></div>`;
+  }
+
+  A.views.finance = {
+    title: 'Finanzas',
+    render() {
+      V.expire();
+      if (!V.supported()) return gate('No disponible aquí', 'Este navegador no permite cifrar datos. Abre Stellom desde su enlace en un navegador actualizado.', '');
+      if (!V.exists()) return gate('Protege tus finanzas con un PIN', 'Sólo se abre con tu PIN de 4 dígitos y se bloquea tras 10 minutos sin usarlo. Tus cantidades se guardan cifradas, también en la nube.', `<button class="btn btn-primary" data-action="fin-setup">${A.icon('lock', 15)}Crear PIN</button>`);
+      if (!V.unlocked()) return gate('Escribe tu PIN', 'Finanzas está bloqueado.', `<input class="input pin-input pin-big" id="fin-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-input="fin-pin" aria-label="PIN de 4 dígitos" ${busy ? 'disabled' : ''}><p class="fin-msg small" role="alert">${busy ? '<span class="muted">Comprobando…</span>' : U.esc(msg)}</p><button class="btn btn-ghost btn-sm" data-action="fin-forgot">Olvidé mi PIN</button>`);
+      if (!V.ready) return gate('Abriendo…', 'Descifrando tus datos.', '');
+      const s = F.summary(); const open = s.debts.filter((d) => F.left(d)).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')); const paid = s.debts.filter((d) => !F.left(d));
+      const base = Math.max(s.total, s.set, 1); const foreign = V.foreign();
+      const add = (a, l) => `<button class="btn btn-ghost btn-sm" data-action="${a}">${A.icon('plus', 14)}${l}</button>`;
+      return `<div class="view-fin">
+        ${ui.pageHead('Finanzas', 'Se bloquea tras 10 minutos sin usarlo.', `<button class="btn btn-ghost" data-action="fin-lock">${A.icon('lock', 15)}Bloquear</button><button class="icon-btn" data-action="fin-menu" aria-label="Opciones de Finanzas">${A.icon('more', 18)}</button>`)}
+        ${foreign ? `<div class="note fin-alert">${A.icon('alert', 15)}<span>Hay ${U.plural(foreign, 'registro protegido', 'registros protegidos')} con otro PIN, creado en otro dispositivo.</span><button class="btn btn-ghost btn-sm" data-action="fin-merge">Unir</button></div>` : ''}
+        ${V.damaged ? `<div class="note fin-alert">${A.icon('alert', 15)}<span>No se pudo leer ${U.plural(V.damaged, 'registro', 'registros')}.</span></div>` : ''}
+        <section class="card fin-sum"><div><span class="muted small">Total de dinero</span><strong class="fin-total">${U.money(s.total)}</strong></div>
+          <div class="fin-kpis"><div><span class="muted xsmall">Apartado</span><strong>${U.money(s.set)}</strong></div><div><span class="muted xsmall">Sin asignar</span><strong class="${s.free < 0 ? 'fin-late' : ''}">${U.money(s.free)}</strong></div><div><span class="muted xsmall">Debes</span><strong>${U.money(s.owed)}</strong></div><div><span class="muted xsmall">Total menos deudas</span><strong class="${s.total - s.owed < 0 ? 'fin-late' : ''}">${U.money(s.total - s.owed)}</strong></div></div>
+          ${s.segs.length ? `<div class="fin-split" aria-hidden="true">${s.segs.filter((x) => x.amount).map((x) => `<span style="width:${((x.amount / base) * 100).toFixed(2)}%;background:${x.color}"></span>`).join('')}</div>` : ''}
+          ${s.free < 0 ? `<p class="small fin-late">Apartaste ${U.money(-s.free)} más de lo que tienes.</p>` : ''}</section>
+        <div class="fin-grid">
+          <section class="card"><div class="card-head"><h3>${A.icon('wallet', 16)}Mi dinero</h3>${add('fin-acc', 'Añadir')}</div>${s.accs.length ? s.accs.map(line).join('') : '<p class="muted small">Añade tu efectivo y tus cuentas para ver tu total.</p>'}</section>
+          <section class="card"><div class="card-head"><h3>${A.icon('layers', 16)}Apartados</h3>${add('fin-seg', 'Nuevo')}</div>${s.segs.length ? s.segs.map(line).join('') : '<p class="muted small">Divide tu dinero según lo que vayas a necesitar: renta, comida, ahorro…</p>'}</section>
+          <section class="card fin-wide"><div class="card-head"><h3>${A.icon('flag', 16)}Deudas</h3>${add('fin-debt', 'Añadir')}</div>${open.length ? open.map(debtRow).join('') : `<p class="muted small">${paid.length ? 'No debes nada. ¡Bien!' : 'Apunta lo que debes y registra cada abono.'}</p>`}
+            ${paid.length ? `<button class="btn btn-ghost btn-sm" data-action="fin-paid-toggle">${showPaid ? 'Ocultar pagadas' : `Ver pagadas (${paid.length})`}</button>${showPaid ? paid.map(debtRow).join('') : ''}` : ''}</section>
+        </div></div>`;
+    },
+  };
+  A.Fin = F;
+})(window.App);
+
+</script>
+<script>
 /* Ajustes: apariencia, Pomodoro, sonido, notificaciones, región, planificación, categorías y datos. */
 (function (A) {
   const U = A.U, S = A.S, ui = A.ui, N = A.N;
@@ -5162,6 +5838,7 @@ window.App = window.App || {};
   A.act('set-firstday', (el) => S.setSettings({ firstDay: +el.dataset.value }));
   A.act('set-h12', (el) => S.setSettings({ h12: el.dataset.value === '12' }));
   A.act('test-sound', () => { N.chime('work', true); if (S.settings.sound.actions !== false) setTimeout(() => N.sfx('task'), 1300); });
+  A.act('test-sfx', (el) => N.sfx(el.dataset.value, 1, true));
   A.changeHandlers['notify-master'] = async (el) => {
     if (!el.checked) { S.setSettings({ notify: { enabled: false } }); return; }
     const p = await N.requestPermission();
@@ -5205,6 +5882,7 @@ window.App = window.App || {};
     tasks: ['Tareas', ['id', 'title', 'description', 'due', 'time', 'priority', 'category', 'status', 'estimateMin', 'pomoEst', 'pomoDone', 'subtasks', 'notes', 'completedAt', 'createdAt']],
     habits: ['Hábitos', ['id', 'name', 'description', 'category', 'freq', 'days', 'perWeek', 'every', 'target', 'unit', 'time', 'reminder', 'startDate', 'archived']],
     habitLogs: ['Registro de hábitos', ['habitId', 'date', 'count']],
+    wishes: ['Wishlist', ['id', 'title', 'url', 'price', 'note', 'done', 'createdAt', 'doneAt']],
     sessions: ['Sesiones Pomodoro', ['id', 'type', 'start', 'end', 'focusMs', 'plannedMs', 'completed', 'taskId', 'taskTitle', 'category', 'tagName']],
     events: ['Eventos', ['id', 'title', 'description', 'date', 'start', 'end', 'allDay', 'category']],
     goals: ['Objetivos', ['id', 'name', 'description', 'category', 'horizon', 'startDate', 'deadline', 'metric', 'target', 'unit', 'current', 'habitId', 'taskCategory']],
@@ -5218,6 +5896,7 @@ window.App = window.App || {};
       const o = { ...r };
       for (const k of ['start', 'end', 'ts', 'completedAt', 'createdAt']) if (typeof o[k] === 'number' && (key !== 'events')) o[k] = new Date(o[k]).toISOString();
       if (o.focusMs != null) o.focusMs = Math.round(o.focusMs / 1000) + ' s';
+      if (key === 'wishes') { if (o.price != null) o.price = (o.price / 100).toFixed(2); if (o.doneAt) o.doneAt = new Date(o.doneAt).toISOString(); }
       if (Array.isArray(o.subtasks)) o.subtasks = o.subtasks.map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ');
       if (Array.isArray(o.days)) o.days = o.days.map((d) => U.DAY_SHORT[d]).join(' ');
       return o;
@@ -5254,7 +5933,8 @@ window.App = window.App || {};
     const p = S.settings.pomodoro; const longOn = p.longEnabled !== false; const act = A.D.activePreset();
     const presets = (S.settings.presets || []).map((x) => `<div class="preset-item ${act && act.id === x.id ? 'on' : ''}"><button type="button" class="preset-pick" data-action="preset-apply" data-id="${U.esc(x.id)}"><strong>${U.esc(x.name)}</strong><span>${A.D.presetLabel(x)} min${x.longEnabled === false ? ' · sin descanso largo' : ''}</span></button><button type="button" class="icon-btn" data-action="preset-delete" data-id="${U.esc(x.id)}" aria-label="Borrar ${U.esc(x.name)}">${A.icon('trash', 14)}</button></div>`).join('');
     const num = (key, label, val, min, max, suf, off = false) => ui.field(label, `<div class="input-suffix"><input class="input" type="number" inputmode="numeric" name="${key}" data-key="pomodoro.${key}" data-type="num" data-change="setting" min="${min}" max="${max}" value="${val}" ${off ? 'disabled' : ''}><span>${suf}</span></div>`);
-    return `<div class="grid-2">
+    const freeItem = `<div class="preset-item ${p.free ? 'on' : ''}"><button type="button" class="preset-pick" data-action="preset-free"><strong>Libre</strong><span>Cuenta hacia arriba, sin tiempo fijo</span></button></div>`;
+    return `${p.free ? '<p class="muted xsmall">Estás en modo libre: no hay meta de trabajo. Los descansos usan estas duraciones.</p>' : ''}<div class="grid-2">
       ${num('work', 'Trabajo', p.work, 1, 180, 'min')}
       ${num('short', 'Descanso corto', p.short, 1, 60, 'min')}
       ${num('long', 'Descanso largo', p.long, 1, 90, 'min', !longOn)}
@@ -5266,7 +5946,7 @@ window.App = window.App || {};
     ${ui.toggle('autoWork', p.autoWork, 'Iniciar trabajo automáticamente tras el descanso', 'data-key="pomodoro.autoWork" data-change="setting"')}
     ${ui.toggle('sound', S.settings.sound.enabled, 'Sonido al terminar cada periodo', 'data-key="sound.enabled" data-change="setting"')}
     ${ui.toggle('notifyPomo', S.settings.notify.pomodoro, 'Notificación al terminar una sesión', 'data-key="notify.pomodoro" data-change="setting"')}
-    <div class="presets-block"><div class="set-title">Configuraciones guardadas</div><div class="preset-list">${presets || '<p class="muted xsmall">Aún no tienes configuraciones guardadas.</p>'}</div><button type="button" class="btn btn-ghost btn-sm" data-action="preset-save">${A.icon('plus', 14)}Guardar la configuración actual</button></div>`;
+    <div class="presets-block"><div class="set-title">Configuraciones guardadas</div><div class="preset-list">${presets}${freeItem}</div><button type="button" class="btn btn-ghost btn-sm" data-action="preset-save">${A.icon('plus', 14)}Guardar la configuración actual</button></div>`;
   }
   const pomodoroModal = () => ui.modal({ title: 'Configuración del Pomodoro', body: `${pomodoroFields()}<p class="muted xsmall">Los cambios se guardan al instante. Las nuevas duraciones se aplican al siguiente periodo que comience.</p>`, cancelLabel: 'Cerrar' });
 
@@ -5303,7 +5983,7 @@ window.App = window.App || {};
 
           <section class="card"><div class="card-head"><h3>${A.icon('volume', 16)}Sonidos</h3></div>
             ${row('Sonido del Pomodoro', 'Campanilla suave al terminar cada periodo.', tog('sound.enabled', s.sound.enabled))}
-            ${row('Sonidos al completar', 'Tareas, subtareas, hábitos y objetivos.', tog('sound.actions', s.sound.actions !== false))}
+            ${row('Sonidos al completar', 'Tareas, subtareas, hábitos, objetivos y series del entreno.', tog('sound.actions', s.sound.actions !== false))}
             ${row('Volumen', '', `<input type="range" min="0" max="1" step="0.05" value="${s.sound.volume}" data-key="sound.volume" data-type="float" data-change="setting" aria-label="Volumen">`)}
             ${row('Probar sonido', '', `<button class="btn btn-ghost btn-sm" data-action="test-sound">${A.icon('play', 12)}Reproducir</button>`)}
           </section>
@@ -5313,6 +5993,7 @@ window.App = window.App || {};
             ${row('Descanso por defecto', 'Para ejercicios sin descanso configurado.', `<div class="input-suffix sm"><input class="input input-sm w-num" type="number" min="0" max="900" step="5" data-type="num" data-key="training.rest" data-change="setting" value="${s.training.rest}" aria-label="Segundos"><span>s</span></div>`)}
             ${row('Descanso automático', 'Inicia el temporizador al marcar una serie.', tog('training.autoRest', s.training.autoRest))}
             ${row('Sonido al terminar el descanso', 'También vibra si el dispositivo lo permite.', tog('training.restSound', s.training.restSound))}
+            ${row('Escuchar los sonidos', 'Usan el volumen de la sección Sonidos.', `<div class="inline-ctl sfx-tests">${[['set', 'Serie'], ['exercise', 'Ejercicio'], ['rest', 'Descanso'], ['goal', 'Entreno']].map(([k, l]) => `<button class="chip" data-action="test-sfx" data-value="${k}">${l}</button>`).join('')}</div>`)}
             ${row('Rellenar con la sesión anterior', 'Al empezar, copia los kg y repeticiones de la última vez (siempre se muestran como referencia).', tog('training.autofill', s.training.autofill))}
             ${row('Incremento sugerido', 'Para sugerencias de sobrecarga progresiva (barra, máquina, polea · mancuernas).', `<div class="inline-ctl"><select class="input input-sm" data-key="training.increment" data-type="float" data-change="setting" aria-label="Incremento con barra">${[1, 1.25, 2, 2.5, 5].map((v) => `<option value="${v}" ${+s.training.increment === v ? 'selected' : ''}>${String(v).replace('.', ',')} kg</option>`).join('')}</select><select class="input input-sm" data-key="training.incDumbbell" data-type="float" data-change="setting" aria-label="Incremento con mancuernas">${[1, 1.25, 2, 2.5].map((v) => `<option value="${v}" ${+s.training.incDumbbell === v ? 'selected' : ''}>${String(v).replace('.', ',')} kg</option>`).join('')}</select></div>`)}
           </section>
@@ -6364,7 +7045,7 @@ window.App = window.App || {};
           if (e && e.kind === 'w' && s.kg == null) s.kg = 0;
         }
         s.done = true; s.at = Date.now();
-        result = { done: true, rest: we.rest, exId: we.exId, warm: s.warm };
+        result = { done: true, rest: we.rest, exId: we.exId, warm: s.warm, exDone: we.sets.every((x) => x.done) };
       } else { s.done = false; s.at = null; result = { done: false }; }
     });
     return result;
@@ -6565,7 +7246,7 @@ window.App = window.App || {};
     document.querySelectorAll('[data-wclock]').forEach((el) => { const w = TR.get(el.dataset.wclock); if (w) { const t = TR.fmtDur(TR.durationSec(w)); if (el.textContent !== t) el.textContent = t; } });
     if (s && !s.paused && Date.now() >= s.endsAt && !rest.fired) {
       rest.fired = true; rest.st = null; saveRest();
-      if (TR.prefs().restSound) A.N.chime('break', true);
+      if (TR.prefs().restSound) A.N.sfx('rest', 1, true);
       try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) { /* */ }
       document.body.classList.add('rest-flash'); setTimeout(() => document.body.classList.remove('rest-flash'), 1200);
       A.N.notify('Descanso terminado', s.label ? `Siguiente: ${s.label}` : 'Es momento de la siguiente serie.', { tag: 'rest', route: '#entreno?w=active', duration: 5000 });
@@ -7971,7 +8652,7 @@ window.App = window.App || {};
     if (r.error) { ui.toast(r.error); return; }
     const w = TR.get(id);
     if (r.done) {
-      A.N.sfx('subtask');
+      A.N.sfx(r.exDone ? 'exercise' : 'set');
       if (w.status === 'active' && TR.prefs().autoRest && !r.warm && r.rest > 0) TR.rest.start(r.rest, TR.exName(r.exId));
       else if (w.status === 'active' && TR.prefs().autoRest && r.warm && r.rest > 0) TR.rest.start(Math.min(r.rest, 60), TR.exName(r.exId));
     }
@@ -8095,6 +8776,8 @@ window.App = window.App || {};
     { path: 'universidad', view: 'uni', label: 'Universidad', icon: 'book' },
     { path: 'calendario', view: 'calendar', label: 'Calendario', icon: 'calendar' },
     { path: 'objetivos', view: 'goals', label: 'Objetivos', icon: 'target' },
+    { path: 'wishlist', view: 'wishlist', label: 'Wishlist', icon: 'gift' },
+    { path: 'finanzas', view: 'finance', label: 'Finanzas', icon: 'wallet' },
     { path: 'estadisticas', view: 'stats', label: 'Estadísticas', icon: 'chart' },
     { path: 'historial', view: 'history', label: 'Historial', icon: 'history', hidden: true },
     { path: 'ajustes', view: 'settings', label: 'Ajustes', icon: 'settings' },
@@ -8133,6 +8816,7 @@ window.App = window.App || {};
     { label: 'Nuevo hábito', icon: 'repeat', fn: () => A.F.habit() },
     { label: 'Nuevo evento', icon: 'calendar', fn: () => A.F.event() },
     { label: 'Nuevo objetivo', icon: 'target', fn: () => A.F.goal() },
+    { label: 'Añadir a la wishlist', icon: 'gift', fn: () => A.F.wish() },
   ]));
   A.act('mini-toggle', () => T.toggle());
 
@@ -8169,7 +8853,7 @@ window.App = window.App || {};
   function rollClock(el, text) {
     const old = el.dataset.v || '';
     if (old === text && el.children.length) return;
-    el.setAttribute('aria-label', text);
+    el.setAttribute('aria-label', text); el.classList.toggle('long', text.length > 6);
     if (old.length !== text.length || el.children.length !== text.length) el.innerHTML = A.clockHTML(text);
     else [...text].forEach((ch, i) => { if (ch === old[i]) return; const s = el.children[i]; s.textContent = ch; s.classList.remove('roll'); void s.offsetWidth; s.classList.add('roll'); });
     el.dataset.v = text;
@@ -8206,8 +8890,21 @@ window.App = window.App || {};
     if (S.settings.notify.pomodoro) N.notify(title, body, { route: '#enfoque', tag: 'pomodoro', action, duration: 10000 });
     else ui.toast(`<strong>${U.esc(title)}</strong><span>${U.esc(body)}</span>`, { html: true, action, duration: 10000 });
   }
-  function onComplete({ finished, next, late, manual, capped, session }) {
+  /** Sesión libre olvidada: se pausa sola y la persona decide si la guarda o la descarta. */
+  function onFreeCap() {
+    const title = 'Tu sesión libre lleva 4 horas', body = 'La pausé por si se quedó abierta. Termínala para guardarla, reanúdala o descártala.';
+    if (S.settings.notify.pomodoro) N.notify(title, body, { route: '#enfoque', tag: 'pomodoro', duration: 15000 });
+    else ui.toast(`<strong>${title}</strong><span>${body}</span>`, { html: true, duration: 15000 });
+  }
+  function onComplete({ finished, next, late, manual, capped, session, free }) {
     const wasWork = finished.mode === 'work';
+    if (free) {
+      if (!session) { ui.toast('La sesión duró menos de un minuto: no se guardó.'); return; }
+      N.sfx('task');
+      ui.toast(`<strong>Sesión guardada · ${U.esc(U.fmtMin(Math.round(session.focusMs / 60000)))}</strong><span>${S.name() ? `¡Bien hecho, ${U.esc(S.name())}!` : '¡Bien hecho!'}</span>`, { html: true, action: { label: 'Iniciar descanso', fn: () => { if (T.state().status !== 'idle') return; T.setMode('short'); T.start(); } }, duration: 8000 });
+      celebrateUntil = Date.now() + 2600; setTimeout(markCelebrate, 60);
+      return;
+    }
     if (capped) { ui.toast('El pomodoro quedó abierto más de 3 horas: se guardó sin el tiempo extra.', { duration: 8000 }); return; }
     if (manual) {
       N.sfx('task');
@@ -8269,6 +8966,7 @@ window.App = window.App || {};
     T.on('state', A.render);
     T.on('complete', onComplete);
     T.on('goal', onGoal);
+    T.on('freecap', onFreeCap);
     T.init(); N.init();
     S.on('sync', () => { if (route().view === 'settings') A.render(); });
     const syncing = A.Sync.start();

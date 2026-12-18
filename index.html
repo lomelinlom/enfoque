@@ -4099,7 +4099,7 @@ window.App = window.App || {};
   const U = A.U, S = A.S, ui = A.ui;
   const TT = {};
 
-  TT.SLOTS = [['head', 'Cabeza'], ['face', 'Cara'], ['neck', 'Cuello'], ['back', 'Espalda'], ['cape', 'Capa'], ['feet', 'Patas'], ['around', 'Alrededor']];
+  TT.SLOTS = [['head', 'Cabeza'], ['face', 'Cara'], ['neck', 'Cuello'], ['back', 'Espalda'], ['cape', 'Capa'], ['feet', 'Patas'], ['around', 'Alrededor'], ['band', 'Bandas']];
 
   /* Los dibujos usan las mismas coordenadas que la tortuga. c(…) pinta con el color que elijas (--c). */
   const C = 'style="fill:var(--c)"';
@@ -4111,6 +4111,8 @@ window.App = window.App || {};
   const note = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="1.5" ry="1.1" transform="rotate(-20 ${x} ${y})" style="fill:var(--c)"/><path d="M${x + 1.3} ${y - 0.3} V${y - 5.4} q2.2 .4 2.4 2.4" fill="none" style="stroke:var(--c)" stroke-width=".8" stroke-linecap="round"/>`;
   /** Conjunto que gira: el círculo invisible fija el centro de giro. */
   const spin = (inner) => `<g class="t-spin"><circle cx="1" cy="-22" r="9.5" fill="none"/>${inner}</g>`;
+  /** Playera de banda sobre el caparazón: tela, dibujo propio y nombre. */
+  const shirt = (bg, ink, name, w, art) => `<path d="M-15.2 -3 A15.2 13.7 0 0 1 15.2 -3 Z" fill="${bg}" stroke="${ink}" stroke-opacity=".45" stroke-width=".5"/><path d="M8.6 -13.9 Q9.2 -8.6 14.2 -7.4" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width=".8"/>${art}<text x="-.6" y="-5.4" text-anchor="middle" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${ink}" style="font:800 3.7px system-ui,sans-serif">${name}</text>`;
   const CAPE = 'M12 -12.5 C4 -17 -10 -15 -19 -8.5 C-21 -6.5 -19.5 -4.5 -17.5 -5.6 C-15 -4 -13.5 -5.2 -12.5 -6 C-6 -9 4 -10.5 12 -9.6 Z';
 
   /** kind 'count' = pomodoros completados en total; 'streak' = mejor racha de días seguidos; sin kind = disponible desde el principio.
@@ -4166,6 +4168,16 @@ window.App = window.App || {};
     { id: 'notas', slot: 'around', name: 'Notas musicales', kind: 'count', need: 15, color: '#8E6BE0', svg: `<g class="t-rise">${note(-13, -19)}${note(-3, -23)}${note(6, -18.5)}</g>` },
     { id: 'luna', slot: 'around', name: 'Luna en órbita', kind: 'count', need: 35, color: '#E9D9A6', svg: spin(`<path ${C} d="M8 -25.6 A4 4 0 1 0 11.6 -20.6 A3.4 3.4 0 0 1 8 -25.6 Z"/>${dot(-6.6, -22, 0.8, '#F6C344')}`) },
     { id: 'halo', slot: 'around', name: 'Constelación', kind: 'count', need: 100, color: '#F6C344', svg: spin(`<circle cx="9" cy="-22" r="1.1" ${C}/><circle cx="-7" cy="-24" r=".9" ${C}/><circle cx="1" cy="-29" r=".8" ${C}/>`) },
+    // Bandas: playeras (cubren el dibujo del caparazón), peinados y guitarra. Dibujos propios, sin logos oficiales.
+    { id: 'zoe', slot: 'band', name: 'Zoé', svg: shirt('#1F2A6B', '#BDF5EE', 'ZOÉ', 11, `${dot(-0.6, -12, 2.1, '#F79AB8')}<ellipse cx="-.6" cy="-12" rx="4.4" ry="1.2" transform="rotate(-16 -.6 -12)" fill="none" stroke="#BDF5EE" stroke-width=".7"/>${star(-7, -10.6, 1.1, '#FFE08A')}${star(5.6, -11.4, 0.9, '#FFE08A')}${dot(-4.6, -14, 0.4, '#fff')}${dot(3.6, -14.3, 0.4, '#fff')}`) },
+    { id: 'caifanes', slot: 'band', name: 'Caifanes', svg: shirt('#17161C', '#F2B93B', 'CAIFANES', 19, `<path d="M1.6 -15 A3 3 0 1 0 2.4 -9.8 A3.4 3.4 0 0 1 1.6 -15 Z" fill="#F2B93B"/><path d="M-8.4 -9.4 q1 -2.2 2.8 -1 q1.4 -2 3 0 q1.6 -.4 1.6 1 Z M2 -9.4 q.6 -1.8 2.2 -1 q1.4 -1.6 2.6 .1 q1.2 -.2 1.2 .9 Z" fill="#D8343F"/>`) },
+    { id: 'linkin', slot: 'band', name: 'Linkin Park', svg: shirt('#2B2E38', '#FFFFFF', 'LINKIN PARK', 21, `<path d="M-.6 -15 L.8 -11.6 L-.6 -9.2 L-2 -11.6 Z" fill="#D8343F"/><path d="M-2.4 -12 L-8 -14.2 L-6.6 -11.8 L-8.4 -11.4 L-3 -10.2 Z M1.2 -12 L6.8 -14.2 L5.4 -11.8 L7.2 -11.4 L1.8 -10.2 Z" fill="#C9CEDA"/>`) },
+    { id: 'nirvana', slot: 'band', name: 'Nirvana', svg: shirt('#131313', '#FFD83D', 'NIRVANA', 18, `<path transform="translate(-.6 -12.1) scale(3)" fill="#FFD83D" d="M0 1 C-1.3 0 -1.2 -1 -.6 -1 C-.25 -1 0 -.7 0 -.5 C0 -.7 .25 -1 .6 -1 C1.2 -1 1.3 0 0 1 Z"/><path d="M-3.2 -12.8 q.9 -.9 1.7 0 t1.7 0 t1.7 0" fill="none" stroke="#131313" stroke-width=".7" stroke-linecap="round"/><path d="M-9 -9.4 q1.2 -1.4 2.4 0 t2.4 0 M3 -9.4 q1.2 -1.4 2.4 0 t2.4 0" fill="none" stroke="#7CC7F2" stroke-width=".8" stroke-linecap="round"/>`) },
+    { id: 'beatles', slot: 'band', name: 'The Beatles', svg: shirt('#F4F1E8', '#1B1B1F', 'THE BEATLES', 21, '<rect x="-6" y="-13" width="10.4" height="4" rx="2" fill="#F6C344" stroke="#1B1B1F" stroke-width=".4"/><path d="M-1.8 -13 V-14.7 H1 V-13 Z M-6 -11 L-8 -12.6 V-9.4 Z" fill="#E5484D" stroke="#1B1B1F" stroke-width=".3"/><g fill="#7CC7F2" stroke="#1B1B1F" stroke-width=".3"><circle cx="-3.4" cy="-11" r=".8"/><circle cx="-.6" cy="-11" r=".8"/><circle cx="2.2" cy="-11" r=".8"/></g>') },
+    { id: 'pelo-beatle', slot: 'head', name: 'Melena sesentera', inner: true, color: '#3B2419', svg: `<path ${C} d="M14.2 -6 C12.6 -11.6 15.4 -14.4 19.2 -14.3 C22.8 -14.2 24.4 -12 23.8 -10.4 Q21.6 -11.2 19.6 -10.9 Q17.8 -10.4 17.6 -6.4 Q15.8 -5.2 14.2 -6 Z"/>` },
+    { id: 'pelo-grunge', slot: 'head', name: 'Melena grunge', inner: true, color: '#E7C66B', svg: `<path ${C} d="M13.4 -3.4 C11.8 -10.6 14.6 -14.4 19 -14.4 C22.6 -14.4 24.2 -12.4 24 -10.6 Q21.6 -13 19.8 -11.6 Q19 -8.6 18.4 -3 L17.2 -4.2 L16 -2.4 L15 -4 Z"/>${line('M16.6 -11.6 Q15.2 -8.6 15.6 -5.4', '#00000033', 0.5)}` },
+    { id: 'pelo-caifan', slot: 'head', name: 'Pelo alborotado', inner: true, color: '#46405C', svg: `<path ${C} stroke="#ffffff55" stroke-width=".3" d="M14 -5.4 L12.2 -7.4 L13.6 -8.6 L12 -11 L14.2 -11.4 L13.8 -14 L16.2 -13.4 L17 -15.4 L18.8 -13.9 L20.8 -15.4 L21.4 -13.5 L23.8 -13.6 L23 -11 Q20.6 -12 19 -10.9 Q17.6 -9.4 17.4 -5.8 Z"/>` },
+    { id: 'guitarra', slot: 'back', name: 'Guitarra', color: '#D8343F', front: true, svg: `<g transform="rotate(-38 -8 -13)"><rect x="-26" y="-14" width="15" height="1.6" fill="#8A5A3A"/><rect x="-28.6" y="-14.7" width="3.4" height="3" rx=".8" fill="#4B2E22"/><path ${C} d="M-12.6 -16.6 Q-10 -18 -8.4 -16.4 Q-6.8 -15.4 -5.4 -17 Q-1 -18 -1 -13.2 Q-1 -8.6 -5.4 -9.6 Q-6.8 -11 -8.4 -10 Q-10 -8.4 -12.6 -9.8 Q-10.8 -13.2 -12.6 -16.6 Z"/><rect x="-9" y="-15" width="1.2" height="3.8" rx=".4" fill="#fff"/><rect x="-6" y="-15" width="1.2" height="3.8" rx=".4" fill="#fff"/>${line('M-26 -13.2 H-3.4', '#ffffffaa', 0.3)}</g>` },
     // Anillos del planeta
     { id: 'anillo-dorado', name: 'Anillo dorado', kind: 'count', need: 25, ring: 'gold' },
     { id: 'anillo-turquesa', name: 'Anillo turquesa', kind: 'count', need: 50, ring: 'aqua' },
@@ -4226,29 +4238,29 @@ window.App = window.App || {};
       const it = byId.get(eq.wear[slot]); if (!it || !it[part]) return '';
       return it.color ? `<g style="--c:${hex(eq.tint[it.id]) || it.color}">${it[part]}</g>` : `<g>${it[part]}</g>`;
     };
-    const back = byId.get(eq.wear.back), feet = wrap('feet');
+    const back = byId.get(eq.wear.back), front = !!back && !!back.front && !eq.wear.band, feet = wrap('feet');
     const leg = (cls, x) => `<g class="t-leg ${cls}"><rect class="t-skin" x="${x}" y="-4.5" width="5.2" height="5.2" rx="2.3"/>${feet ? `<g transform="translate(${x} 0)">${feet}</g>` : ''}</g>`;
     const vars = [hex(eq.shell) && `--shell:${hex(eq.shell)}`, hex(eq.skin) && `--skin:${hex(eq.skin)}`].filter(Boolean).join(';');
-    const head = wrap('head'); // sin casco, el sombrero baja y se ajusta a la cabeza
+    const inner = (byId.get(eq.wear.head) || {}).inner, hair = inner ? wrap('head') : ''; // el pelo va dentro del casco
+    const head = inner ? '' : wrap('head'); // sin casco, el sombrero baja y se ajusta a la cabeza
     const up = feet ? '<g class="t-up" transform="translate(0 -2.6)">' : '<g>'; // con calzado se levanta un poco para que se vea
     return `<g class="turtle ring-${eq.ring}"${vars ? ` style="${vars}"` : ''}>
       <g class="t-stars">${[[-22, -22, 4], [24, -26, 3.2], [-4, -32, 2.6], [34, -10, 2.4], [-30, -6, 2.4]].map(([x, y, s]) => `<path d="M${x} ${y - s} Q${x + s * .18} ${y - s * .18} ${x + s} ${y} Q${x + s * .18} ${y + s * .18} ${x} ${y + s} Q${x - s * .18} ${y + s * .18} ${x - s} ${y} Q${x - s * .18} ${y - s * .18} ${x} ${y - s} Z"/>`).join('')}</g>
       <g class="t-body">
-        ${up}${wrap('cape')}${back && !back.front ? wrap('back') : ''}
+        ${up}${wrap('cape')}${back && !front ? wrap('back') : ''}
         <path class="t-tail t-skin" d="M-14 -3.2 L-18.6 -1.7 L-14 -.7 Z"/></g>
         <g class="t-legs">${leg('l1', -11.5)}${leg('l2', 5.6)}</g>
         ${up}<g class="t-head">
           ${wrap('neck', 'behind')}
           <circle class="t-skin" cx="19" cy="-8.4" r="4.7"/><circle class="t-eye" cx="20.8" cy="-9.4" r="1.05"/><path class="t-smile" d="M20.2 -6.6 q1.4 .9 2.6 -.2"/>
-          ${wrap('face')}${wrap('neck')}
+          ${hair}${wrap('face')}${wrap('neck')}
           ${eq.helmet ? '<circle class="t-helmet" cx="19" cy="-8.4" r="7.4"/><path class="t-glare" d="M14.3 -11.4 a5.6 5.6 0 0 1 3.6 -3.6"/>' : ''}
           ${head && !eq.helmet ? `<g transform="translate(19 -8.4) scale(.72) translate(-19 8.4)">${head}</g>` : head}
         </g>
         <path class="t-shell" d="M-15 -3 A15 13.5 0 0 1 15 -3 Z"/>
-        <path class="t-shell-hl" d="M-9.5 -9.5 A10.5 9 0 0 1 -1 -14.2"/>
-        ${ARTS[eq.art][1]}
+        ${wrap('band') || `<path class="t-shell-hl" d="M-9.5 -9.5 A10.5 9 0 0 1 -1 -14.2"/>${ARTS[eq.art][1]}`}
         <rect class="t-belly" x="-16.2" y="-4.6" width="32.4" height="3.1" rx="1.55"/>
-        ${back && back.front ? wrap('back') : ''}
+        ${front ? wrap('back') : ''}
         ${wrap('around')}</g>
       </g>
       <text class="t-z" x="9" y="-19">z</text><text class="t-z z2" x="14" y="-27">z</text>
@@ -4312,9 +4324,9 @@ window.App = window.App || {};
             eq.shell = any(SHELLS)[0]; eq.skin = any(SKINS)[0]; eq.art = any(Object.keys(ARTS));
           } else if ('item' in d) eq.wear[tab] = d.item;
           else if ('tint' in d) eq.tint[eq.wear[tab]] = d.tint;
-          else if ('shell' in d) eq.shell = d.shell;
+          else if ('shell' in d) { eq.shell = d.shell; eq.wear.band = ''; } // la playera taparía el cambio
           else if ('skin' in d) eq.skin = d.skin;
-          else if ('art' in d) eq.art = d.art;
+          else if ('art' in d) { eq.art = d.art; eq.wear.band = ''; }
           else if ('ring' in d) eq.ring = d.ring;
           else if ('helmet' in d) eq.helmet = !!d.helmet;
           else return;

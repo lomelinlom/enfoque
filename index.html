@@ -1458,6 +1458,16 @@ body.rest-flash .tr-rest, body.rest-flash .tr-w-head { animation: restFlash 1.1s
 @media (max-width: 760px) { .fin-grid { grid-template-columns: minmax(0, 1fr); } .fin-kpis { grid-template-columns: 1fr 1fr; } }
 /* Reloj con horas (modo libre): un poco más pequeño para no tocar las marcas del círculo. */
 .dial .clock.clock-roll.long, body.zen .dial .clock.clock-roll.long { font-size: 12.6cqw; }
+/* Ajustes: ordenar la barra de secciones */
+.nav-edit { margin-top: 10px; }
+.nav-edit-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); background: var(--surface); }
+.nav-edit-row > .ic { color: var(--muted); flex: none; }
+.nav-edit-name { flex: 1; min-width: 0; font-size: 14px; }
+.nav-edit-row.off > .ic, .nav-edit-row.off .nav-edit-name { opacity: .45; }
+.nav-edit-row.dragging { background: var(--accent-soft); border-radius: 8px; }
+.nav-grip { display: grid; place-items: center; width: 32px; height: 34px; color: var(--muted-2); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; flex: none; }
+.dragging .nav-grip { cursor: grabbing; color: var(--accent-text); }
+.nav-lock { width: 28px; flex: none; }
 </style>
 </head>
 <body>
@@ -1797,6 +1807,7 @@ window.App = window.App || {};
     dayEnd: '22:00',
     motivation: true,
     habitsShowDone: true,
+    nav: { order: [], hidden: [] }, // orden y secciones ocultas de la barra (vacío = orden original)
     names: [],
     categories: DEFAULT_CATEGORIES,
     // Training: objetivo semanal, descanso por defecto (s), incrementos sugeridos (kg) y comportamiento del registro.
@@ -2991,6 +3002,9 @@ window.App = window.App || {};
 /* Iconografía de trazo (24×24), sin dependencias. */
 (function (A) {
   const P = {
+    grip: '<path d="M5 9h14M5 15h14"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 20 20 4"/>',
     gift: '<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M12 8v13M5 12.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/><path d="M12 8S10.5 3 7.8 3a2.5 2.5 0 0 0 0 5zM12 8s1.5-5 4.2-5a2.5 2.5 0 0 1 0 5z"/>',
     wallet: '<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/>',
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
@@ -5953,6 +5967,55 @@ window.App = window.App || {};
   const row = (title, desc, control) => `<div class="set-row"><div><div class="set-title">${title}</div>${desc ? `<div class="muted xsmall">${desc}</div>` : ''}</div><div class="set-ctl">${control}</div></div>`;
   const tog = (key, on, extra = '') => `<span class="switch"><input type="checkbox" data-key="${key}" data-change="setting" ${on ? 'checked' : ''} ${extra}><span class="slider"></span></span>`;
 
+  /* ---------- Barra de secciones: orden (arrastrando o con flechas) y visibilidad ---------- */
+  const saveOrder = (order) => S.setSettings({ nav: { order } });
+  A.act('nav-move', (el) => {
+    const order = A.navItems().map((r) => r.path), i = order.indexOf(el.dataset.path), j = i + +el.dataset.dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]]; saveOrder(order);
+    const { path, dir } = el.dataset; // conserva el foco para seguir moviendo con el teclado
+    requestAnimationFrame(() => { const row = document.querySelector(`.nav-edit-row[data-path="${path}"]`); if (!row) return; const b = row.querySelector(`[data-dir="${dir}"]`); (b && !b.disabled ? b : row.querySelector('[data-dir]:not(:disabled)')).focus(); });
+  });
+  A.act('nav-toggle', (el) => {
+    const p = el.dataset.path; const hidden = A.navItems().filter((r) => r.off).map((r) => r.path);
+    S.setSettings({ nav: { hidden: hidden.includes(p) ? hidden.filter((x) => x !== p) : [...hidden, p] } });
+  });
+  A.act('nav-reset', () => {
+    const old = S.settings.nav; S.setSettings({ nav: { order: [], hidden: [] } });
+    ui.toast('Barra restablecida', { action: { label: 'Deshacer', fn: () => S.setSettings({ nav: { order: old.order || [], hidden: old.hidden || [] } }) } });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest && e.target.closest('.nav-grip'); if (!grip || e.button) return;
+    e.preventDefault();
+    const row = grip.closest('.nav-edit-row'), list = row.parentElement; let moved = false;
+    row.classList.add('dragging');
+    const move = (ev) => {
+      ev.preventDefault();
+      for (const o of list.children) {
+        if (o === row) continue; const b = o.getBoundingClientRect();
+        if (ev.clientY < b.top || ev.clientY > b.bottom) continue;
+        const before = !!(row.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_PRECEDING); const mid = b.top + b.height / 2;
+        if (before && ev.clientY < mid) { list.insertBefore(row, o); moved = true; } else if (!before && ev.clientY > mid) { list.insertBefore(row, o.nextSibling); moved = true; }
+        break;
+      }
+    };
+    const end = (ev) => {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+      row.classList.remove('dragging');
+      if (!list.isConnected) return;
+      if (ev.type === 'pointercancel') A.render(); else if (moved) saveOrder([...list.children].map((x) => x.dataset.path));
+    };
+    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  });
+  function navCard() {
+    const items = A.navItems(); const n = S.settings.nav || {}; const custom = (n.order || []).length || (n.hidden || []).length;
+    return `<section class="card"><div class="card-head"><h3>${A.icon('menu', 16)}Barra de secciones</h3>${custom ? '<button class="btn btn-ghost btn-sm" data-action="nav-reset">Restablecer</button>' : ''}</div>
+      <p class="muted xsmall">Arrastra para ordenar y toca el ojo para ocultar; ocultar no borra nada. En el celular, las cuatro primeras visibles aparecen abajo.</p>
+      <div class="nav-edit">${items.map((r, i) => `<div class="nav-edit-row ${r.off ? 'off' : ''}" data-path="${r.path}"><span class="nav-grip" title="Arrastrar" aria-hidden="true">${A.icon('grip', 16)}</span>${A.icon(r.icon, 17)}<span class="nav-edit-name">${r.label}</span>
+        <button class="icon-btn sm" data-action="nav-move" data-path="${r.path}" data-dir="-1" aria-label="Subir ${r.label}" ${i ? '' : 'disabled'}>${A.icon('arrowUp', 14)}</button><button class="icon-btn sm" data-action="nav-move" data-path="${r.path}" data-dir="1" aria-label="Bajar ${r.label}" ${i < items.length - 1 ? '' : 'disabled'}>${A.icon('arrowDown', 14)}</button>
+        ${r.path === 'ajustes' ? '<span class="nav-lock" title="Siempre visible"></span>' : `<button class="icon-btn sm" data-action="nav-toggle" data-path="${r.path}" aria-pressed="${!r.off}" aria-label="${r.off ? 'Mostrar' : 'Ocultar'} ${r.label}" title="${r.off ? 'Mostrar' : 'Ocultar'}">${A.icon(r.off ? 'eyeOff' : 'eye', 16)}</button>`}</div>`).join('')}</div></section>`;
+  }
+
   A.views.settings = {
     title: 'Ajustes',
     pomodoroModal, pomodoroFieldsInner,
@@ -5978,6 +6041,8 @@ window.App = window.App || {};
             ${row('Color de acento', '', `<div class="accent-picker">${ACCENTS.map(([c, n]) => `<button class="swatch ${s.accent === c ? 'active' : ''}" style="background:${c}" data-action="set-accent" data-value="${c}" aria-label="${n}" title="${n}" aria-pressed="${s.accent === c}"></button>`).join('')}</div>`)}
             ${row('Mensaje motivador', 'Frase breve en el panel principal.', tog('motivation', s.motivation))}
           </section>
+
+          ${navCard()}
 
           <section class="card"><div class="card-head"><h3>${A.icon('timer', 16)}Pomodoro</h3></div>${pomodoroFields()}</section>
 
@@ -8768,10 +8833,10 @@ window.App = window.App || {};
   const U = A.U, S = A.S, T = A.T, N = A.N, ui = A.ui;
 
   const ROUTES = [
-    { path: 'inicio', view: 'dashboard', label: 'Inicio', icon: 'home', mobile: true },
-    { path: 'enfoque', view: 'focus', label: 'Pomodoro', icon: 'timer', mobile: true },
-    { path: 'entreno', view: 'training', label: 'Entreno', icon: 'dumbbell', mobile: true },
-    { path: 'tareas', view: 'tasks', label: 'Tareas', icon: 'checkSquare', mobile: true },
+    { path: 'inicio', view: 'dashboard', label: 'Inicio', icon: 'home' },
+    { path: 'enfoque', view: 'focus', label: 'Pomodoro', icon: 'timer' },
+    { path: 'entreno', view: 'training', label: 'Entreno', icon: 'dumbbell' },
+    { path: 'tareas', view: 'tasks', label: 'Tareas', icon: 'checkSquare' },
     { path: 'habitos', view: 'habits', label: 'Hábitos', icon: 'repeat' },
     { path: 'universidad', view: 'uni', label: 'Universidad', icon: 'book' },
     { path: 'calendario', view: 'calendar', label: 'Calendario', icon: 'calendar' },
@@ -8798,13 +8863,27 @@ window.App = window.App || {};
   mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
 
   /* ---------- Estructura ---------- */
+  const MENU = ROUTES.filter((r) => !r.hidden);
+  const navCfg = () => { const n = S.settings.nav || {}; return { order: Array.isArray(n.order) ? n.order : [], hidden: Array.isArray(n.hidden) ? n.hidden : [] }; };
+  /** Secciones en el orden elegido. Una sección nueva aparece junto a la que le precede en el orden original. */
+  A.navItems = () => {
+    const { order, hidden } = navCfg();
+    const list = [...new Set(order)].map((p) => MENU.find((r) => r.path === p)).filter(Boolean);
+    MENU.forEach((r, i) => { if (list.includes(r)) return; const prev = i ? list.indexOf(MENU[i - 1]) : -1; list.splice(prev + 1, 0, r); });
+    return list.map((r) => ({ ...r, off: r.path !== 'ajustes' && hidden.includes(r.path) })); // Ajustes siempre visible
+  };
+  const navVisible = () => A.navItems().filter((r) => !r.off);
+  let navSig = '';
+  const navSigOf = () => navVisible().map((r) => r.path).join();
+  const markActive = (r) => document.querySelectorAll('[data-route]').forEach((a) => { const on = a.dataset.route === (r.path === 'historial' ? 'estadisticas' : r.path); a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   function shell() {
-    const nav = ROUTES.filter((r) => !r.hidden).map((r) => `<a class="nav-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 18)}<span>${r.label}</span></a>`).join('');
+    navSig = navSigOf();
+    const nav = navVisible().map((r) => `<a class="nav-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 18)}<span>${r.label}</span></a>`).join('');
     $('#sidebar-nav').innerHTML = nav;
-    $('#bottom-nav').innerHTML = ROUTES.filter((r) => r.mobile).map((r) => `<a class="bn-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('') + `<button class="bn-item" data-action="more-sheet" aria-label="Más secciones">${A.icon('menu', 20)}<span>Más</span></button>`;
+    $('#bottom-nav').innerHTML = navVisible().slice(0, 4).map((r) => `<a class="bn-item" href="#${r.path}" data-route="${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('') + `<button class="bn-item" data-action="more-sheet" aria-label="Más secciones">${A.icon('menu', 20)}<span>Más</span></button>`;
   }
   A.act('more-sheet', () => {
-    const m = ui.modal({ title: 'Secciones', hideFooter: true, body: `<div class="sheet-grid">${ROUTES.filter((r) => !r.hidden).map((r) => `<a class="sheet-item" href="#${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('')}</div>` });
+    const m = ui.modal({ title: 'Secciones', hideFooter: true, body: `<div class="sheet-grid">${navVisible().map((r) => `<a class="sheet-item" href="#${r.path}">${A.icon(r.icon, 20)}<span>${r.label}</span></a>`).join('')}</div>` });
     m.form.classList.add('sheet');
     m.form.addEventListener('click', (e) => { if (e.target.closest('a')) m.close(); });
   });
@@ -8826,6 +8905,7 @@ window.App = window.App || {};
     renderQueued = false;
     const r = route(); const view = A.views[r.view]; const main = $('#view');
     const changed = current !== r.path;
+    if (navSig !== navSigOf()) { shell(); markActive(r); }
     const ae = document.activeElement; const fid = ae && ae.id && main.contains(ae) ? ae.id : null;
     const selStart = fid && 'selectionStart' in ae ? ae.selectionStart : null;
     // Lo que se está escribiendo aún no está guardado: se conserva si un redibujado llega a media escritura.
@@ -8837,7 +8917,7 @@ window.App = window.App || {};
       current = r.path; window.scrollTo(0, 0);
       main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
       clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove('enter'), 340);
-      document.querySelectorAll('[data-route]').forEach((a) => { const on = a.dataset.route === (r.path === 'historial' ? 'estadisticas' : r.path); a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+      markActive(r);
       $('#topbar-title').textContent = view.title;
     } else window.scrollTo(0, y);
     if (fid) { const el = document.getElementById(fid); if (el) { if (typing != null && el.value !== typing) { el.value = typing; el.addEventListener('blur', () => el.dispatchEvent(new Event('change', { bubbles: true })), { once: true }); } el.focus(); if (selStart != null) try { el.setSelectionRange(selStart, selStart); } catch (e) { /* */ } } }

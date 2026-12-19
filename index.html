@@ -1719,6 +1719,27 @@ button.hbar-task:focus-visible { outline: 2px solid var(--accent); outline-offse
 .stats-grid > *, .toolbar > * { min-width: 0; max-width: 100%; }
 @media (max-width: 1080px) { .dash-grid, .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .toolbar { flex-wrap: nowrap; } }
+
+/* Racha de Pomodoro */
+.pomo-streak { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; text-align: left; }
+.ps-flame { display: grid; color: var(--muted-2); }
+.pomo-streak.lit .ps-flame, .stat-streak.lit .ic { color: #F28C38; }
+.ps-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.ps-text strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ps-week { display: flex; gap: 6px; }
+.ps-week span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; line-height: 1; color: var(--muted); }
+.ps-week i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.ps-week .on i { background: #F28C38; }
+.ps-week .now { color: var(--text); font-weight: 700; }
+.ps-week .now:not(.on) i { background: transparent; box-shadow: inset 0 0 0 2px #F28C38; }
+.stat-streak { display: flex; align-items: center; gap: 4px; }
+.stat-streak small { white-space: pre; }
+.stat-streak .ic { color: var(--muted-2); }
+@media (max-width: 720px) { .stat-streak { justify-content: center; } }
+@media (max-width: 720px) { .pomo-streak { gap: 8px; padding: 10px 12px; } .ps-week { gap: 4px; } .ps-week i { width: 10px; height: 10px; } .ps-text strong { font-size: 14px; white-space: nowrap; } }
+.pool-line { margin: 0; }
+.pool-set { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 8px; }
+.pool-set p { margin: 0; }
 </style>
 </head>
 <body>
@@ -2041,7 +2062,7 @@ window.App = window.App || {};
     theme: 'system',
     accent: '#9F1D3F',
     v: 4,
-    pomodoro: { free: false, work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false, overtime: true },
+    pomodoro: { free: false, work: 30, short: 7, long: 15, longEvery: 4, longEnabled: false, autoBreaks: false, autoWork: false, overtime: true, pool: true, poolMin: 30 },
     presets: DEFAULT_PRESETS,
     tags: DEFAULT_TAGS,
     // Accesos rápidos en Inicio (editables).
@@ -2589,17 +2610,17 @@ window.App = window.App || {};
       doneByDay.get(k).push(t);
     }
     const tasksByDue = U.groupBy(S.data.tasks.filter((t) => t.due), (t) => t.due);
-    const taskTime = new Map();
-    for (const s of S.data.sessions) {
-      if (s.type !== 'work') continue;
+    const taskTime = new Map(), units = new Map(), pool = D.pomoPool();
+    for (const s of S.data.sessions.filter((x) => x.type === 'work').sort((a, b) => a.end - b.end)) {
+      units.set(s, pool.add(s, s.focusMs || 0));
       const mine = new Map(); // una sesión puede repartirse entre varias tareas
       for (const p of s.parts || [{ taskId: s.taskId, ms: s.focusMs || 0 }]) if (p.taskId && p.ms > 0) mine.set(p.taskId, (mine.get(p.taskId) || 0) + p.ms);
       for (const [id, ms] of mine) {
-        if (!taskTime.has(id)) taskTime.set(id, { ms: 0, pomos: 0, list: [] });
-        const x = taskTime.get(id); x.ms += ms; if (s.completed) x.pomos++; x.list.push({ s, ms });
+        if (!taskTime.has(id)) taskTime.set(id, { ms: 0, pomos: 0, open: 0, list: [], pool: D.pomoPool() });
+        const x = taskTime.get(id); x.ms += ms; x.pomos += x.pool.add(s, ms); if (!s.completed && !s.free) x.open++; x.list.push({ s, ms });
       }
     }
-    idx = { logs, sessionsByDay, doneByDay, tasksByDue, taskTime, streaks: new Map() };
+    idx = { logs, sessionsByDay, doneByDay, tasksByDue, taskTime, units, poolLeft: pool.left, streaks: new Map() };
     memoRev = S.rev;
     return idx;
   }
@@ -2734,15 +2755,34 @@ window.App = window.App || {};
     const da = (a.due || '9999') + (a.time || '99'), db = (b.due || '9999') + (b.time || '99');
     return da.localeCompare(db) || D.PRIORITY[a.priority || 'medium'].rank - D.PRIORITY[b.priority || 'medium'].rank || a.createdAt - b.createdAt;
   };
+  /** Minutos que valen un pomodoro al juntarse; 0 si la opción está apagada. */
+  D.poolMin = () => { const p = S.settings.pomodoro; return p.pool === false ? 0 : Math.min(180, Math.max(1, Math.round(+p.poolMin) || 30)); };
+  /** Contador que junta minutos entre sesiones, en orden: cada poolMin minutos suman un pomodoro y lo que sobra pasa a la siguiente.
+      Un pomodoro normal completado vale siempre al menos 1. Con la opción apagada, solo cuentan los completados. */
+  D.pomoPool = () => {
+    const M = D.poolMin() * 60000;
+    const c = { left: 0, add(s, ms) {
+      if (!M) return s.completed ? 1 : 0;
+      const base = s.completed && !s.free ? Math.max(1, Math.floor((ms + 500) / M)) : 0;
+      c.left += Math.max(0, ms - base * M);
+      const more = Math.floor((c.left + 500) / M); c.left = Math.max(0, c.left - more * M);
+      return base + more;
+    } };
+    return c;
+  };
+  D.pomosOf = (s) => index().units.get(s) || 0;
+  /** Lo que llevas juntado para el siguiente pomodoro, en ms. */
+  D.poolLeft = () => index().poolLeft;
   /** Tiempo real de concentración en una tarea, sumado de sus sesiones guardadas; live = lo que lleva la sesión en curso. */
   D.taskTime = (id) => {
-    const x = index().taskTime.get(id) || { ms: 0, pomos: 0, list: [] };
+    const x = index().taskTime.get(id) || { ms: 0, pomos: 0, open: 0, list: [] };
     return { ...x, list: x.list.slice().sort((a, b) => b.s.end - a.s.end), live: A.T ? A.T.liveFor(id) : 0 };
   };
   /** "1 h 20 min en 3 pomodoros"; cadena vacía si aún no hay tiempo. */
   D.taskTimeText = (id) => {
     const x = D.taskTime(id), ms = x.ms + x.live; if (ms < 30000) return '';
-    const n = x.pomos + (x.live && A.T.inOvertime() ? 1 : 0);
+    const M = D.poolMin() * 60000, extra = x.live && M ? Math.floor(((x.pool ? x.pool.left : 0) + x.live) / M) : 0;
+    const n = x.pomos + (x.live ? Math.max(A.T.inOvertime() ? 1 : 0, extra) : 0);
     return `${U.fmtMin(ms / 60000)}${n ? ` en ${U.plural(n, 'pomodoro', 'pomodoros')}` : ''}`;
   };
   /** Tareas con más tiempo dedicado entre dos fechas. */
@@ -2773,7 +2813,7 @@ window.App = window.App || {};
     const ix = index();
     const sessions = ix.sessionsByDay.get(k) || [];
     const focusMin = U.sum(sessions, (s) => s.focusMs) / 60000;
-    const pomodoros = sessions.filter((s) => s.completed).length;
+    const pomodoros = U.sum(sessions, D.pomosOf);
     const completed = ix.doneByDay.get(k) || [];
     const due = ix.tasksByDue[k] || [];
     const dueDone = due.filter((t) => t.status === 'done').length;
@@ -2828,7 +2868,7 @@ window.App = window.App || {};
     const inRange = (ts) => { const k = U.keyOf(ts); return k >= from && k <= to; };
     switch (g.metric) {
       case 'focusHours': current = U.sum(S.data.sessions.filter((s) => s.type === 'work' && inRange(s.end)), (s) => s.focusMs) / 3600000; break;
-      case 'pomodoros': current = S.data.sessions.filter((s) => s.type === 'work' && s.completed && inRange(s.end)).length; break;
+      case 'pomodoros': current = U.sum(S.data.sessions.filter((s) => inRange(s.end)), D.pomosOf); break;
       case 'tasks': current = S.data.tasks.filter((t) => t.status === 'done' && t.completedAt && inRange(t.completedAt) && (!g.taskCategory || t.category === g.taskCategory)).length; break;
       case 'habit': {
         const h = S.get('habits', g.habitId);
@@ -2875,7 +2915,7 @@ window.App = window.App || {};
       if (s.type !== 'work') continue;
       const k = U.keyOf(s.end);
       if (k < a || (b && k > b)) continue;
-      ms += s.focusMs || 0; if (s.completed) pomos++;
+      ms += s.focusMs || 0; pomos += D.pomosOf(s);
     }
     return { min: ms / 60000, pomos };
   };
@@ -2990,23 +3030,29 @@ window.App = window.App || {};
   };
   T.toggle = () => (st.status === 'running' ? T.pause() : T.start());
 
+  /** Guarda la sesión y suma a la tarea los pomodoros que ganó con ella. */
+  function saveWork(s) {
+    const t = st.taskId ? S.get('tasks', st.taskId) : null, before = t ? A.D.taskTime(t.id).pomos : 0;
+    const rec = saveSession(s);
+    const n = t ? A.D.taskTime(t.id).pomos - before : 0;
+    if (t && (n > 0 || s.free || s.completed)) S.update('tasks', t.id, { pomoDone: (t.pomoDone || 0) + Math.max(0, n), status: t.status === 'pending' ? 'progress' : t.status });
+    return rec;
+  }
   /** Guarda una sesión de trabajo interrumpida si se concentró al menos 1 minuto. */
   function recordPartial(now) {
     if (T.isFree()) { recordFree(now); return; }
     const focus = T.focusSoFar(now);
     if (st.mode === 'work' && focus >= 60000) {
-      saveSession({ type: 'work', start: st.periodStart, end: now, focusMs: focus, plannedMs: st.duration, completed: false });
+      saveWork({ type: 'work', start: st.periodStart, end: now, focusMs: focus, plannedMs: st.duration, completed: false });
     }
   }
-  /** Guarda una sesión libre (desde 1 minuto). Cuenta además como pomodoro si alcanza la duración de trabajo configurada. */
+  /** Guarda una sesión libre (desde 1 minuto). Sus minutos se juntan para formar pomodoros (D.pomoPool);
+      con esa opción apagada, cuenta como uno si alcanza la duración de trabajo configurada. */
   function recordFree(now) {
     const focus = T.focusSoFar(now);
     if (focus < 60000) return null;
     const counts = focus >= Math.max(1, +cfg().work || 1) * 60000;
-    const rec = saveSession({ type: 'work', free: true, start: st.periodStart, end: now, focusMs: focus, plannedMs: 0, completed: counts });
-    const t = st.taskId ? S.get('tasks', st.taskId) : null;
-    if (t) S.update('tasks', t.id, { pomoDone: (t.pomoDone || 0) + (counts ? 1 : 0), status: t.status === 'pending' ? 'progress' : t.status });
-    return rec;
+    return saveWork({ type: 'work', free: true, start: st.periodStart, end: now, focusMs: focus, plannedMs: 0, completed: counts });
   }
   function finishFree() {
     const stored = (() => { try { return JSON.parse(U.ls.get(KEY) || 'null'); } catch (e) { return null; } })();
@@ -3104,9 +3150,7 @@ window.App = window.App || {};
     let session;
     if (st.mode === 'work') {
       const focus = st.status === 'running' ? st.focusMs + (at - st.segStart) : st.focusMs;
-      session = saveSession({ type: 'work', start: st.periodStart, end: at, focusMs: focus, plannedMs: st.duration, overtimeMs: Math.max(0, Math.round(focus - st.duration)), completed: true });
-      const t = st.taskId ? S.get('tasks', st.taskId) : null;
-      if (t) S.update('tasks', t.id, { pomoDone: (t.pomoDone || 0) + 1, status: t.status === 'pending' ? 'progress' : t.status });
+      session = saveWork({ type: 'work', start: st.periodStart, end: at, focusMs: focus, plannedMs: st.duration, overtimeMs: Math.max(0, Math.round(focus - st.duration)), completed: true });
       st.cycle += 1;
     } else {
       session = saveSession({ type: st.mode, start: st.periodStart, end: at, focusMs: 0, plannedMs: st.duration, completed: true });
@@ -4090,14 +4134,14 @@ window.App = window.App || {};
   V.taskTimeBox = (t) => {
     const x = D.taskTime(t.id), min = Math.round((x.ms + x.live) / 60000);
     if (!min && !x.list.length) return '';
-    const est = +t.estimateMin || 0, diff = min - est, others = x.list.length - x.pomos;
+    const est = +t.estimateMin || 0, diff = min - est, others = x.open;
     const bits = [U.plural(x.pomos, 'pomodoro completado', 'pomodoros completados')];
     if (others) bits.push(U.plural(others, 'sesión incompleta', 'sesiones incompletas'));
     if (Math.round(x.live / 60000)) bits.push(`${U.fmtMin(x.live / 60000)} en curso`);
     if (est) bits.push(diff === 0 ? 'justo lo que estimaste' : diff > 0 ? `${U.fmtMin(diff)} más de lo que estimaste` : t.status === 'done' ? `${U.fmtMin(-diff)} menos de lo que estimaste` : `quedan ${U.fmtMin(-diff)} de lo que estimaste`);
     return `<div class="task-time"><div class="task-time-top"><span class="label">${A.icon('timer', 14)}${t.status === 'done' ? 'Te llevó' : 'Tiempo dedicado'}</span><strong>${U.fmtMin(min)}</strong></div>
       <p class="muted small">${bits.join(' · ')}</p>${est ? ui.bar(min / est) : ''}
-      ${x.list.length ? `<details><summary>Ver sesiones</summary><div class="task-time-list">${x.list.map(({ s, ms }) => `<div><span>${U.esc(U.fmtDayLong(U.keyOf(s.end)))} · ${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.completed ? '' : ' · incompleta'}</span><strong>${U.fmtMin(ms / 60000)}</strong></div>`).join('')}</div></details>` : ''}</div>`;
+      ${x.list.length ? `<details><summary>Ver sesiones</summary><div class="task-time-list">${x.list.map(({ s, ms }) => `<div><span>${U.esc(U.fmtDayLong(U.keyOf(s.end)))} · ${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}${s.completed || s.free ? '' : ' · incompleta'}</span><strong>${U.fmtMin(ms / 60000)}</strong></div>`).join('')}</div></details>` : ''}</div>`;
   };
   A.act('task-focus', (el) => { A.T.setTask(el.dataset.id); if (A.T.state().mode !== 'work') A.T.setMode('work'); location.hash = '#enfoque'; });
   A.act('task-expand', (el) => { const set = V.expanded; set.has(el.dataset.id) ? set.delete(el.dataset.id) : set.add(el.dataset.id); A.render(); });
@@ -4263,7 +4307,7 @@ window.App = window.App || {};
       const habitsShown = S.settings.habitsShowDone ? habits : habits.filter((h) => !D.isDone(h, today));
       const line = LINES[(U.diffDays('2024-01-01', today) % LINES.length + LINES.length) % LINES.length];
       const up = upcoming();
-      const goal = S.settings.dailyFocusGoal;
+      const goal = S.settings.dailyFocusGoal, streak = A.Turtle.stats();
       const empty = !S.data.tasks.length && !S.data.habits.length && !S.data.sessions.length && !S.data.events.length;
 
       return `<div class="view-dashboard">
@@ -4295,6 +4339,7 @@ window.App = window.App || {};
             <div class="stat"><span class="stat-label">Hábitos</span><span class="stat-value">${m.habitsDone}<small>/${m.habitsScheduled}</small></span></div>
             <div class="stat"><span class="stat-label">Concentración</span><span class="stat-value">${Math.round(m.focusMin)}<small> min</small></span></div>
             <div class="stat"><span class="stat-label">Pomodoros</span><span class="stat-value">${m.pomodoros}</span></div>
+            <div class="stat"><span class="stat-label">Racha Pomodoro</span><span class="stat-value stat-streak ${streak.today ? 'lit' : ''}" ${streak.current && !streak.today ? 'title="Completa un pomodoro hoy para no perderla"' : ''}>${A.icon('flame', 18)}${streak.current}<small> ${streak.current === 1 ? 'día' : 'días'}</small></span></div>
           </div>
           <div class="summary-break">
             ${[['Tareas del día', m.tasksPct, 'checkSquare'], ['Hábitos', m.habitsPct, 'repeat'], [`Enfoque (meta ${U.fmtMin(goal)})`, m.focusPct, 'timer']].filter((x) => x[1] != null).map(([l, p, ic]) => `<div class="hbar"><div class="hbar-top"><span class="hbar-label">${A.icon(ic, 14)}${l}</span><span class="hbar-val">${U.pct(p)}</span></div>${ui.bar(p)}</div>`).join('') || '<p class="muted small">Planifica tareas o hábitos para hoy para ver tu progreso.</p>'}
@@ -4680,10 +4725,10 @@ window.App = window.App || {};
     atomico: ['Corazón atómico', `${heart(1, -9.2, 3, '#fff')}<g fill="none" stroke="#FFD75A" stroke-width=".6"><ellipse cx="1" cy="-9.4" rx="7" ry="2.2" transform="rotate(24 1 -9.4)"/><ellipse cx="1" cy="-9.4" rx="7" ry="2.2" transform="rotate(-24 1 -9.4)"/></g>${dot(7.2, -6.4, 0.8, '#FFD75A')}${dot(-5.2, -6.4, 0.8, '#FFD75A')}`, 36],
   };
 
-  /** Pomodoros completados y rachas (días seguidos con al menos un pomodoro completado). */
+  /** Pomodoros (cada 30 min cuentan como uno) y rachas (días seguidos con al menos uno). */
   TT.stats = () => {
     const days = new Set(); let total = 0;
-    for (const s of S.data.sessions) if (s.type === 'work' && s.completed) { total++; days.add(U.keyOf(s.end)); }
+    for (const s of S.data.sessions) { const n = A.D.pomosOf(s); if (n) { total += n; days.add(U.keyOf(s.end)); } }
     const keys = [...days].sort();
     let best = 0, run = 0, prev = null;
     for (const k of keys) { run = prev && U.addDays(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; }
@@ -4691,7 +4736,7 @@ window.App = window.App || {};
     let current = 0;
     let k = days.has(today) ? today : days.has(U.addDays(today, -1)) ? U.addDays(today, -1) : null;
     while (k && days.has(k)) { current++; k = U.addDays(k, -1); }
-    return { total, best, current };
+    return { total, best, current, days, today: days.has(today) };
   };
   const value = (it, st) => (it.kind === 'count' ? st.total : st.best);
   TT.unlocked = (st = TT.stats()) => TT.ITEMS.filter((it) => !it.kind || value(it, st) >= it.need).map((it) => it.id);
@@ -4890,6 +4935,24 @@ window.App = window.App || {};
    enfoque acumulado (día, semana, mes y periodo) y periodos como semestres o vacaciones. */
 (function (A) {
   const U = A.U, S = A.S, D = A.D, ui = A.ui, T = A.T;
+
+  /* ---------- Racha: días seguidos con al menos un pomodoro completado ---------- */
+  function streakBox(today) {
+    const st = A.Turtle.stats(), n = st.current;
+    const week = Array.from({ length: 7 }, (_, i) => U.addDays(today, i - 6));
+    const note = !n ? 'Completa un pomodoro para empezarla' : !st.today ? 'Completa uno hoy para no perderla' : n >= st.best ? (n > 1 ? 'Es tu mejor racha' : 'Vuelve mañana para seguirla') : `Tu mejor: ${U.plural(st.best, 'día', 'días')}`;
+    return `<div class="pomo-streak ${st.today ? 'lit' : ''}">
+      <span class="ps-flame" aria-hidden="true">${A.icon('flame', 22)}</span>
+      <div class="ps-text"><strong>${n ? `${U.plural(n, 'día', 'días')} de racha` : 'Sin racha activa'}</strong><span class="muted xsmall">${note}</span></div>
+      <div class="ps-week" role="img" aria-label="${week.filter((k) => st.days.has(k)).length} de los últimos 7 días con pomodoro">${week.map((k) => `<span class="${st.days.has(k) ? 'on' : ''} ${k === today ? 'now' : ''}"><i></i>${'DLMMJVS'[U.weekday(k)]}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  /** Minutos juntados para el siguiente pomodoro (solo si hay algo juntado). */
+  function poolLine() {
+    const M = D.poolMin(), got = M ? Math.min(M - 1, Math.floor(D.poolLeft() / 60000)) : 0;
+    return got > 0 ? `<p class="muted small center pool-line">Llevas ${got} de ${M} min juntados para otro pomodoro</p>` : '';
+  }
 
   /* ---------- Temporizador ---------- */
   A.act('timer-toggle', () => T.toggle());
@@ -5143,6 +5206,8 @@ window.App = window.App || {};
             </div>
             ${studying && st.mode === 'work' ? `<div class="focus-on"><span class="focus-on-dot" style="background:${studying.color}"></span><span class="focus-on-text">${U.esc(studying.name)}</span></div>` : task && st.mode === 'work' ? `<div class="focus-on">${A.icon('checkSquare', 14)}<span class="focus-on-text">${U.esc(task.title)}</span></div>` : ''}
             <div class="today-dots" aria-label="${U.plural(day.pomos, 'pomodoro completado', 'pomodoros completados')} hoy">${dots || '<span class="hint-empty">Tu primer pomodoro del día te espera</span>'}</div>
+            ${poolLine()}
+            ${streakBox(today)}
             <div class="timer-controls">
               ${free ? `<button class="icon-btn lg" data-action="timer-discard" aria-label="Descartar sesión sin guardar" title="Descartar" ${st.status === 'idle' ? 'disabled' : ''}>${A.icon('trash', 20)}</button>` : `<button class="icon-btn lg" data-action="timer-reset" aria-label="Reiniciar periodo" title="Reiniciar">${A.icon('reset', 20)}</button>`}
               <button class="play-btn" data-action="timer-toggle" aria-label="${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}">${A.icon(running ? 'pause' : 'play', 30)}</button>
@@ -6711,6 +6776,7 @@ window.App = window.App || {};
     if (path === 'dayStart' && U.isValidTime(v) && v >= S.settings.dayEnd) { ui.toast('El inicio de la jornada debe ser anterior al fin.'); A.render(); return; }
     S.setSettings(patchOf(path, el.dataset.type === 'float' ? +v : v));
     if (path === 'pomodoro.longEnabled') document.querySelectorAll('[data-key="pomodoro.long"], [data-key="pomodoro.longEvery"]').forEach((i) => { i.disabled = !v; });
+    if (path === 'pomodoro.pool') document.querySelectorAll('[data-key="pomodoro.poolMin"]').forEach((i) => { i.disabled = !v; });
   };
   A.act('set-theme', (el) => S.setSettings({ theme: el.dataset.value }));
   A.act('set-accent', (el) => S.setSettings({ accent: el.dataset.value }));
@@ -6821,6 +6887,9 @@ window.App = window.App || {};
     </div>
     ${ui.toggle('longEnabled', longOn, 'Usar descanso largo', 'data-key="pomodoro.longEnabled" data-change="setting"')}
     ${ui.toggle('overtime', p.overtime !== false, 'Seguir contando al llegar a la meta (tiempo extra)', 'data-key="pomodoro.overtime" data-change="setting"')}
+    ${ui.toggle('pool', p.pool !== false, 'Juntar minutos para formar pomodoros', 'data-key="pomodoro.pool" data-change="setting"')}
+    <div class="pool-set">${num('poolMin', 'Minutos que valen un pomodoro', A.D.poolMin() || p.poolMin || 30, 5, 180, 'min', p.pool === false)}
+    <p class="muted xsmall">Se suman tus sesiones cortas, libres, interrumpidas y el tiempo extra, aunque sean de días distintos. Un pomodoro completado siempre vale al menos 1. Al cambiarlo se vuelve a contar todo tu historial, incluidos racha y desbloqueos.</p></div>
     ${ui.toggle('autoBreaks', p.autoBreaks, 'Iniciar descansos automáticamente', 'data-key="pomodoro.autoBreaks" data-change="setting"')}
     ${ui.toggle('autoWork', p.autoWork, 'Iniciar trabajo automáticamente tras el descanso', 'data-key="pomodoro.autoWork" data-change="setting"')}
     ${ui.toggle('sound', S.settings.sound.enabled, 'Sonido al terminar cada periodo', 'data-key="sound.enabled" data-change="setting"')}

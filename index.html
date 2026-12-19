@@ -1084,10 +1084,6 @@ body.zen .dial .clock.clock-roll { font-size: clamp(52px, 14vw, 76px); }
 .wk-best .ic { color: #E2A72E; }
 .wk-h { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
 .wk-empty { padding: 24px 0; }
-.wk-home-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.wk-home-row > div { display: flex; flex-direction: column; gap: 1px; }
-.wk-home-row strong { font-size: 18px; font-weight: 650; }
-@media (max-width: 560px) { .wk-home-row { grid-template-columns: repeat(2, 1fr); row-gap: 12px; } }
 .wk-note { margin: -6px 0 12px; }
 
 /* ---------- Notas rápidas ---------- */
@@ -1782,6 +1778,116 @@ body.shop-mode .main { margin: 0 auto !important; max-width: 640px; padding: 0 1
 .wish-bar.shop-bar { flex-wrap: nowrap; }
 .shop-bar > span { min-width: 0; }
 .shop-bar .btn { flex: none; }
+
+/* Resúmenes */
+.stats-tabs { margin-bottom: 14px; }
+.recap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.recap .wk-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.recap .wk-tile strong small { font-size: 13px; font-weight: 500; }
+.recap-facts { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.recap-facts p { display: flex; align-items: center; gap: 8px; margin: 0; }
+.recap-facts .ic { flex: none; color: #E2A72E; }
+.recap-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 26px; }
+.recap-lists > div { min-width: 0; }
+.recap-lists .tag-bar-top .small { overflow-wrap: anywhere; }
+.recap-medals { display: flex; flex-wrap: wrap; gap: 8px; }
+.recap-un { margin: 0; line-height: 1.7; }
+.recap-home { display: flex; align-items: center; gap: 4px; margin: 0 0 14px; padding: 0 8px 0 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.recap-home > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 6px 11px 14px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.recap-home > button:first-child > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.recap-home .ic { flex: none; color: var(--accent-text); }
+.recap-home .icon-btn .ic { color: inherit; }
+@media (max-width: 560px) { .recap .wk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .recap-top .btn { width: 100%; } }
+
+/* Medallas */
+.medal { --m1: #8a8f98; --m2: #5b6270; --m3: #b6bac1; position: relative; display: grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 50%; color: #fff; background: radial-gradient(circle at 32% 26%, var(--m3), var(--m1) 46%, var(--m2)); }
+.medal i { position: absolute; inset: 5px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.55); }
+.medal svg { position: relative; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.medal.t1 { --m1: #B06A3B; --m2: #74401F; --m3: #E3A77B; }
+.medal.t2 { --m1: #8E9AA8; --m2: #586473; --m3: #DCE4EC; }
+.medal.t3 { --m1: #D19A22; --m2: #8A5E0C; --m3: #FFE08A; }
+.medal.t0 { background: var(--surface-2); color: var(--muted-2); }
+.medal.t0 i { border-color: var(--border-strong); }
+.medal.t0 svg { filter: none; }
+.medals-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.medals-top > div { display: flex; flex-direction: column; }
+.medals-top > div > strong { font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.medals-top small { font-size: 16px; font-weight: 500; }
+.view-stats > .card + .card { margin-top: 14px; }
+.medal-chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); font: inherit; font-size: 14px; color: var(--text); text-align: left; cursor: pointer; }
+.medal-chip > span:last-child { display: flex; flex-direction: column; }
+.medal-chip .medal { width: 40px; height: 40px; }
+.medal-chip .medal i { inset: 3px; }
+.medal-chip .medal svg { width: 18px; height: 18px; }
+.medal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.medal-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px; border: 1px solid var(--border); border-radius: 14px; background: transparent; font: inherit; font-size: 14px; color: var(--text); text-align: center; cursor: pointer; }
+.medal-card:hover, .medal-chip:hover { border-color: var(--border-strong); }
+.medal-card .progress { width: 100%; margin-top: auto; }
+.medal-card.locked > strong { color: var(--text-2); }
+.medal-prog { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.medal-pips { display: flex; gap: 5px; }
+.medal-pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--ring-track); }
+.medal-pips .t1 { background: #B06A3B; } .medal-pips .t2 { background: #9AA6B4; } .medal-pips .t3 { background: #D9A52C; }
+.medal-detail { display: flex; flex-direction: column; gap: 8px; }
+.medal-detail p { margin: 0; }
+.medal-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0 0; border-top: 1px solid var(--border); }
+.medal-row > div { display: flex; flex-direction: column; }
+.medal-row .medal { width: 46px; height: 46px; }
+@media (max-width: 560px) {
+  .medal-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .medal-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 14px; padding: 12px; text-align: left; align-items: center; }
+  .medal-card .medal { grid-row: 1 / 5; width: 54px; height: 54px; }
+  .medal-card > .muted, .medal-card .progress, .medal-prog { grid-column: 2 / 4; }
+  .medal-card .progress { margin: 4px 0 1px; }
+}
+
+/* Historia */
+.story { --s1: #4A0F22; --s2: #12070C; position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; overflow: hidden; color: #FFF3EF; background: radial-gradient(120% 80% at 50% 12%, var(--s1), var(--s2) 72%); }
+.story[data-tone="b"] { --s1: #7A1B33; --s2: #1A070E; }
+.story[data-tone="c"] { --s1: #3A1B52; --s2: #0F0816; }
+.story[data-tone="d"] { --s1: #143F52; --s2: #060F15; }
+.story[data-tone="e"] { --s1: #73390F; --s2: #170B04; }
+.story:focus { outline: none; }
+.st-prog { position: relative; z-index: 3; display: flex; gap: 5px; padding: calc(12px + env(safe-area-inset-top)) 14px 0; }
+.st-prog i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.25); }
+.st-prog i.on { background: #fff; }
+.st-x { position: absolute; z-index: 4; right: 10px; top: calc(22px + env(safe-area-inset-top)); color: #fff; }
+.st-x:hover { background: rgba(255,255,255,.14); color: #fff; }
+.st-stars i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .35; animation: st-tw 4.2s var(--d) ease-in-out infinite; }
+.st-body { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 24px 24px calc(40px + env(safe-area-inset-bottom)); pointer-events: none; }
+.st-slide { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 520px; text-align: center; }
+.st-slide > * { animation: st-in .55s var(--ease) both; }
+.st-slide > :nth-child(2) { animation-delay: .12s; } .st-slide > :nth-child(3) { animation-delay: .24s; } .st-slide > :nth-child(n+4) { animation-delay: .36s; }
+.st-eyebrow { margin: 0; font-size: 18px; opacity: .85; }
+.st-title { margin: 0; font-size: clamp(38px, 11vw, 64px); line-height: 1.05; font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.st-title.long { font-size: clamp(26px, 7vw, 40px); }
+.st-num { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: clamp(84px, 26vw, 150px); line-height: 1; font-weight: 780; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.st-num small { font-size: .24em; font-weight: 600; letter-spacing: 0; }
+.st-sub { margin: 0; font-size: 18px; line-height: 1.5; opacity: .9; }
+.st-turtle svg { display: block; width: min(250px, 62vw); overflow: visible; }
+.st-turtle.small svg { width: 110px; }
+.st-icon { opacity: .95; } .st-icon.flame { color: #FFB14A; }
+.st-pair { display: flex; justify-content: center; gap: 44px; }
+.st-pair .st-num { font-size: clamp(58px, 18vw, 100px); }
+.st-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; width: 100%; height: 170px; }
+.st-bars span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; opacity: .85; }
+.st-bars i { width: 100%; height: max(3px, calc(var(--h) * .86)); border-radius: 6px; background: rgba(255,255,255,.35); transform-origin: 50% 100%; animation: st-grow .6s calc(.2s + var(--i) * .04s) var(--ease) both; }
+.st-bars .top { opacity: 1; font-weight: 700; } .st-bars .top i { background: #FFD06B; }
+.st-medals { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.st-medals > div { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; font-size: 13px; line-height: 1.25; }
+.st-medals .medal { width: 68px; height: 68px; }
+.st-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 360px; }
+.st-sum > div { display: flex; flex-direction: column; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.1); }
+.st-sum strong { font-size: 22px; } .st-sum span { font-size: 13px; opacity: .8; }
+.btn.st-done { pointer-events: auto; background: #fff; color: #3A0D1B; border-color: #fff; padding: 0 26px; }
+.st-nav { position: absolute; z-index: 2; top: 70px; bottom: 0; border: 0; background: none; cursor: pointer; }
+.st-nav.prev { left: 0; width: 32%; } .st-nav.next { right: 0; width: 68%; }
+.st-nav:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: -8px; border-radius: 18px; }
+.story.last .st-body { z-index: 3; }
+@keyframes st-in { from { opacity: 0; transform: translateY(18px); } }
+@keyframes st-grow { from { transform: scaleY(0); } }
+@keyframes st-tw { 50% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .st-slide > *, .st-bars i, .st-stars i { animation: none; } }
 </style>
 </head>
 <body>
@@ -2125,6 +2231,7 @@ window.App = window.App || {};
     habitsShowDone: true,
     nav: { order: [], hidden: [] }, // orden y secciones ocultas de la barra (vacío = orden original)
     names: [],
+    medals: {}, // niveles ganados: { 'id-nivel': fecha }
     // Grupos de la lista de compras (editables), en el orden en que se muestran.
     shopGroups: [
       { id: 'super', name: 'Súper', color: '#2E9E6A' }, { id: 'farmacia', name: 'Farmacia', color: '#C8323C' },
@@ -4373,7 +4480,7 @@ window.App = window.App || {};
             <button class="qa" data-action="new-event">${A.icon('calendar', 16)}<span>Nuevo evento</span></button>
           </div>
         </header>
-        ${A.Weekly ? A.Weekly.homeCard() : ''}
+        ${A.Recap.homeCard()}
 
         ${empty ? `<section class="card onboarding"><div><h3>Empieza a organizar tu día</h3><p class="muted">Crea tu primera tarea, define un hábito o inicia una sesión de concentración. Todo lo que registres se guarda, se sincroniza entre tus dispositivos y alimenta tus estadísticas.</p></div></section>` : ''}
 
@@ -4786,6 +4893,18 @@ window.App = window.App || {};
     while (k && days.has(k)) { current++; k = U.addDays(k, -1); }
     return { total, best, current, days, today: days.has(today) };
   };
+  /** Cuándo se desbloqueó cada cosa: [{ id, name, at }], recorriendo las sesiones en orden. */
+  TT.timeline = () => {
+    const ss = S.data.sessions.filter((s) => A.D.pomosOf(s)).sort((a, b) => a.end - b.end), out = [];
+    const left = new Set(TT.ITEMS.filter((it) => it.kind)); let total = 0, best = 0, run = 0, prev = null;
+    for (const s of ss) {
+      if (!left.size) break;
+      const k = U.keyOf(s.end); total += A.D.pomosOf(s);
+      if (k !== prev) { run = prev && U.addDays(prev, 1) === k ? run + 1 : 1; prev = k; if (run > best) best = run; }
+      for (const it of left) if ((it.kind === 'count' ? total : best) >= it.need) { out.push({ id: it.id, name: it.name, at: k }); left.delete(it); }
+    }
+    return out;
+  };
   const value = (it, st) => (it.kind === 'count' ? st.total : st.best);
   TT.unlocked = (st = TT.stats()) => TT.ITEMS.filter((it) => !it.kind || value(it, st) >= it.need).map((it) => it.id);
   const cfg = () => S.settings.turtle || {};
@@ -4848,6 +4967,7 @@ window.App = window.App || {};
     </g>`;
   };
   const svg = (eq, label) => `<svg viewBox="${eq.wear.pal ? '-41 -38 73 42' : '-34 -36 66 40'}" ${label ? `aria-label="${label}" role="img"` : 'aria-hidden="true"'}>${TT.markup(eq)}</svg>`;
+  TT.svg = svg;
   const needText = (it, st) => (it.kind === 'count' ? `${Math.min(value(it, st), it.need)} de ${it.need} pomodoros` : `Racha de ${it.need} días · tu mejor: ${st.best}`);
 
   /* ---------- Tarjeta "Tu tortuga" ---------- */
@@ -5855,9 +5975,18 @@ window.App = window.App || {};
       ${ws.length ? `<div class="kpis tr-mini-kpis"><div class="stat"><span class="stat-label">Entrenamientos</span><span class="stat-value">${ws.length}</span><span class="stat-sub">${U.plural(days, 'día', 'días')} con entreno</span></div><div class="stat"><span class="stat-label">Tiempo</span><span class="stat-value small-val">${U.fmtMin(Math.round(sec / 60))}</span></div><div class="stat"><span class="stat-label">Volumen</span><span class="stat-value small-val">${A.TR.fmtVol(vol)}</span></div></div>` : `<p class="muted small">${all ? 'Sin entrenamientos en este periodo.' : 'Cuando registres entrenamientos en Entreno aparecerán aquí.'}</p>`}</section>`;
   }
 
+  /* Pestañas: los datos de siempre, los resúmenes y la vitrina de logros. */
+  let tab = 'data';
+  A.StatsTab = { set: (t) => { tab = t; if (location.hash === '#estadisticas') { window.scrollTo(0, 0); A.render(); } else location.hash = '#estadisticas'; } };
+  A.act('stats-tab', (el) => { tab = el.dataset.value; A.render(); });
+  const head = (sub) => `${ui.pageHead('Estadísticas', sub, `<a class="btn btn-ghost" href="#historial">${A.icon('history', 16)}Historial</a>`)}
+        <div class="stats-tabs">${ui.segmented('stats-tab', [['data', 'Datos'], ['recap', 'Resúmenes'], ['medals', 'Logros']], tab)}</div>`;
+
   A.views.stats = {
     title: 'Estadísticas',
     render() {
+      if (tab === 'recap') return `<div class="view-stats">${head('Tu semana, tu mes y tu año.')}${A.Recap.body()}</div>`;
+      if (tab === 'medals') return `<div class="view-stats">${head('Lo que has ganado con tus registros.')}${A.Medals.body()}</div>`;
       const { from, to } = period(); const today = U.today();
       const days = U.range(from, to);
       const ms = days.map(D.dayMetrics);
@@ -5920,7 +6049,7 @@ window.App = window.App || {};
 
       const rangeLabel = st.range === 'custom' ? `${U.fmtDay(from)} – ${U.fmtDay(to)}` : `Últimos ${st.range} días`;
       return `<div class="view-stats">
-        ${ui.pageHead('Estadísticas', rangeLabel, `<button class="btn btn-ghost" data-action="weekly-open">${A.icon('sparkle', 16)}Resumen semanal</button><a class="btn btn-ghost" href="#historial">${A.icon('history', 16)}Historial</a>`)}
+        ${head(rangeLabel)}
         <div class="toolbar">
           ${ui.segmented('stats-range', [['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['custom', 'Personalizado']], st.range)}
           ${st.range === 'custom' ? `<div class="date-range"><input class="input input-sm" type="date" value="${st.from}" max="${today}" data-change="stats-from" aria-label="Desde"><span class="muted">→</span><input class="input input-sm" type="date" value="${st.to}" max="${today}" data-change="stats-to" aria-label="Hasta"></div>` : ''}
@@ -6037,10 +6166,9 @@ window.App = window.App || {};
 
 </script>
 <script>
-/* Resumen semanal: concentración (total, por etiqueta y por materia), pomodoros, tareas y hábitos de una
-   semana comparados con la anterior. Aparece en Inicio los domingos y se puede abrir desde Estadísticas. */
+/* Datos de una semana para el aviso del resumen semanal. La vista está en recap.js. */
 (function (A) {
-  const U = A.U, S = A.S, D = A.D, ui = A.ui;
+  const U = A.U, S = A.S, D = A.D;
   const W = {};
 
   /** Semana a mostrar por defecto: la actual, salvo que hoy sea su primer día (entonces, la anterior). */
@@ -6068,77 +6196,289 @@ window.App = window.App || {};
     return { ws, we, end, focusMin, pomos, tasks, habitsPct: he ? hd / he : null, habitsDone: hd, habitsExpected: he, byTag: D.focusByTag(ws, end), bySubject, best, daily, partial: we > today };
   };
 
-  const pctDiff = (a, b) => (b > 0 ? (a - b) / b : a > 0 ? 1 : 0);
-  /** Comparación con la semana anterior: ↑/↓ y cuánto. */
-  const delta = (cur, prev, fmt = (x) => x) => {
-    if (prev == null || cur == null) return '';
-    if (Math.round(cur * 10) === Math.round(prev * 10)) return '<span class="wk-delta eq">igual que la semana pasada</span>';
-    const up = cur > prev; const p = Math.round(Math.abs(pctDiff(cur, prev)) * 100);
-    return `<span class="wk-delta ${up ? 'up' : 'down'}">${up ? '↑' : '↓'} ${prev > 0 ? p + '%' : fmt(cur - prev)} vs. ${fmt(prev)}</span>`;
-  };
-  const weekLabel = (d) => `${U.fmtDay(d.ws)} – ${U.fmtDay(d.we)}`;
-
-  const bars = (list) => {
-    const max = Math.max(1, ...list.map((x) => x.min));
-    return `<div class="tag-bars">${list.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color}"></span><span class="small">${U.esc(x.name)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, (x.min / max) * 100).toFixed(1)}%;--c:${x.color}"></span></div></div>`).join('')}</div>`;
-  };
-
-  W.html = (ws) => {
-    const d = W.data(ws); const p = W.data(U.addDays(ws, -7), d.partial ? U.range(ws, d.end).length : 7);
-    const dmax = Math.max(1, ...d.daily.map((x) => x.min || 0));
-    const dayNames = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-    const empty = !d.focusMin && !d.tasks && !d.habitsExpected;
-    return `<div class="weekly">
-      <div class="wk-nav"><button type="button" class="icon-btn" data-wk="-7" aria-label="Semana anterior">${A.icon('chevronLeft', 18)}</button><strong>${weekLabel(d)}${d.partial ? ' <span class="muted xsmall">(en curso)</span>' : ''}</strong><button type="button" class="icon-btn" data-wk="7" aria-label="Semana siguiente" ${U.addDays(ws, 7) > U.today() ? 'disabled' : ''}>${A.icon('chevronRight', 18)}</button></div>
-      ${d.partial ? '<p class="muted xsmall center wk-note">Semana en curso: se compara con los mismos días de la semana pasada.</p>' : ''}
-      ${empty ? `<p class="muted small center wk-empty">No hay actividad registrada esta semana.</p>` : `
-      <div class="wk-tiles">
-        <div class="wk-tile"><span class="muted xsmall">Concentración</span><strong>${U.fmtMin(d.focusMin)}</strong>${delta(d.focusMin, p.focusMin, U.fmtMin)}</div>
-        <div class="wk-tile"><span class="muted xsmall">Pomodoros</span><strong>${d.pomos}</strong>${delta(d.pomos, p.pomos)}</div>
-        <div class="wk-tile"><span class="muted xsmall">Hábitos cumplidos</span><strong>${d.habitsPct == null ? '—' : Math.round(d.habitsPct * 100) + '%'}</strong>${d.habitsPct == null ? '<span class="wk-delta eq">sin hábitos programados</span>' : p.habitsPct == null ? `<span class="wk-delta eq">${d.habitsDone} de ${d.habitsExpected}</span>` : (() => { const x = Math.round(d.habitsPct * 100), y = Math.round(p.habitsPct * 100); return x === y ? '<span class="wk-delta eq">igual que la semana pasada</span>' : `<span class="wk-delta ${x > y ? 'up' : 'down'}">${x > y ? '↑' : '↓'} ${Math.abs(x - y)} pts vs. ${y}%</span>`; })()}</div>
-        <div class="wk-tile"><span class="muted xsmall">Tareas completadas</span><strong>${d.tasks}</strong>${delta(d.tasks, p.tasks)}</div>
-      </div>
-      <div class="wk-days" aria-label="Concentración por día">${d.daily.map((x) => `<div class="wk-day ${x.k === U.today() ? 'today' : ''}"><div class="wk-col"><span style="height:${x.min == null ? 0 : Math.max(x.min ? 4 : 0, (x.min / dmax) * 100).toFixed(1)}%"></span></div><span class="xsmall muted">${dayNames[U.weekday(x.k)]}</span></div>`).join('')}</div>
-      ${d.best && d.best.focusMin > 0 ? `<p class="small wk-best">${A.icon('star', 14)}Tu mejor día: <strong>${U.fmtDayFull(d.best.key).split(',')[0]}</strong> con ${U.fmtMin(d.best.focusMin)} de concentración.</p>` : ''}
-      ${d.byTag.length ? `<h4 class="wk-h">Por etiqueta</h4>${bars(d.byTag)}` : ''}
-      ${d.bySubject.length ? `<h4 class="wk-h">Por materia</h4>${bars(d.bySubject)}` : ''}`}
-    </div>`;
-  };
-
-  W.open = (ws = W.defaultStart()) => {
-    let cur = ws;
-    ui.modal({
-      title: 'Resumen semanal', wide: true, hideFooter: true,
-      body: `<div data-wk-body>${W.html(cur)}</div>`,
-      onMount(form) {
-        form.addEventListener('click', (e) => {
-          const b = e.target.closest('[data-wk]'); if (!b || b.disabled) return;
-          cur = U.addDays(cur, +b.dataset.wk); form.querySelector('[data-wk-body]').innerHTML = W.html(cur);
-        });
-      },
-    });
-  };
-  A.act('weekly-open', () => W.open());
-
-  /** Tarjeta para Inicio: sólo los domingos (o el primer día de la semana, con la semana que terminó). */
-  W.homeCard = () => {
-    const t = U.today(); const fd = S.settings.firstDay;
-    const lastDay = U.addDays(U.startOfWeek(t, fd), 6);
-    if (t !== lastDay && t !== U.startOfWeek(t, fd)) return '';
-    const ws = W.defaultStart(); const d = W.data(ws); const p = W.data(U.addDays(ws, -7), d.partial ? U.range(ws, d.end).length : 7);
-    if (!d.focusMin && !d.tasks && !d.habitsExpected) return '';
-    return `<section class="card wk-home">
-      <div class="card-head"><h3>${A.icon('sparkle', 16)}${t === lastDay ? 'Tu semana' : 'Tu semana pasada'}</h3><button class="btn btn-ghost btn-sm" data-action="weekly-open">Ver resumen</button></div>
-      <div class="wk-home-row">
-        <div><strong>${U.fmtMin(d.focusMin)}</strong><span class="muted xsmall">concentración</span>${delta(d.focusMin, p.focusMin, U.fmtMin)}</div>
-        <div><strong>${d.pomos}</strong><span class="muted xsmall">pomodoros</span></div>
-        <div><strong>${d.habitsPct == null ? '—' : Math.round(d.habitsPct * 100) + '%'}</strong><span class="muted xsmall">hábitos</span></div>
-        <div><strong>${d.tasks}</strong><span class="muted xsmall">tareas</span></div>
-      </div>
-    </section>`;
-  };
 
   A.Weekly = W;
+})(window.App);
+
+</script>
+<script>
+/* Vitrina de logros: medallas de bronce, plata y oro calculadas de los registros reales, con la fecha en que se ganaron.
+   Lo ganado se guarda en los ajustes (medals: { 'id-nivel': 'AAAA-MM-DD' }) para no perderlo si después se borra un registro. */
+(function (A) {
+  const U = A.U, S = A.S, D = A.D, ui = A.ui;
+  const M = {};
+  const TIERS = ['Bronce', 'Plata', 'Oro'];
+  const work = () => S.data.sessions.filter((s) => s.type === 'work');
+  const done = () => S.data.workouts.filter((w) => w.status === 'done');
+  const round = (n) => Math.floor(n * 10 + 1e-6) / 10;
+
+  /** Cada medalla da una serie de [día, cantidad]. 'sum' acumula; 'max' se queda con el mejor valor. */
+  const LIST = [
+    { id: 'horas', group: 'Enfoque', name: 'Viaje largo', desc: 'Horas totales de concentración', icon: 'timer', need: [10, 100, 500], unit: 'horas', series: (c) => work().map((s) => [c.key(s), (s.focusMs || 0) / 3600000]) },
+    { id: 'pomos', group: 'Enfoque', name: 'Vuelta tras vuelta', desc: 'Pomodoros en total', icon: 'repeat', need: [25, 250, 1000], unit: 'pomodoros', series: (c) => work().map((s) => [c.key(s), D.pomosOf(s)]) },
+    { id: 'dia', group: 'Enfoque', name: 'Día redondo', desc: 'Horas de concentración en un solo día', icon: 'sun', need: [2, 4, 6], unit: 'horas', type: 'max', series: (c) => { const m = new Map(); for (const s of work()) m.set(c.key(s), (m.get(c.key(s)) || 0) + (s.focusMs || 0) / 3600000); return [...m]; } },
+    { id: 'racha', group: 'Constancia', name: 'Llama viva', desc: 'Días seguidos con al menos un pomodoro', icon: 'flame', need: [3, 14, 60], unit: 'días', type: 'max', series: () => { let run = 0, prev = null; return [...A.Turtle.stats().days].sort().map((k) => { run = prev && U.addDays(prev, 1) === k ? run + 1 : 1; prev = k; return [k, run]; }); } },
+    { id: 'habito', group: 'Constancia', name: 'Sin faltar', desc: 'Mejor racha en un mismo hábito', icon: 'zap', need: [7, 30, 100], unit: 'días', type: 'max', series: () => {
+      const out = [], today = U.today();
+      for (const h of S.data.habits) { if (h.freq === 'weekly' || !h.startDate) continue; let run = 0; for (let k = h.startDate; k <= today; k = U.addDays(k, 1)) { if (!D.isScheduled(h, k)) continue; if (D.isDone(h, k)) out.push([k, ++run]); else if (k !== today) run = 0; } }
+      return out;
+    } },
+    { id: 'habitos', group: 'Constancia', name: 'Poco a poco', desc: 'Hábitos cumplidos en total', icon: 'leaf', need: [25, 250, 1000], unit: 'hábitos', series: () => { const by = new Map(S.data.habits.map((h) => [h.id, h])); return S.data.habitLogs.filter((l) => by.has(l.habitId) && (l.count || 0) >= D.dayTarget(by.get(l.habitId))).map((l) => [l.date, 1]); } },
+    { id: 'entrenos', group: 'Entreno', name: 'Hierro y paciencia', desc: 'Entrenos terminados', icon: 'dumbbell', need: [5, 50, 200], unit: 'entrenos', series: () => done().map((w) => [w.date, 1]) },
+    { id: 'volumen', group: 'Entreno', name: 'Peso pesado', desc: 'Toneladas levantadas en total', icon: 'layers', need: [10, 100, 500], unit: 'toneladas', series: () => done().map((w) => [w.date, (w.volume || 0) / 1000]) },
+    { id: 'records', group: 'Entreno', name: 'Más que ayer', desc: 'Récords personales', icon: 'trophy', need: [3, 25, 100], unit: 'récords', series: () => { const by = new Map(done().map((w) => [w.id, w.date])); return by.size ? A.TR.records().events.filter((e) => by.has(e.wid)).map((e) => [by.get(e.wid), 1]) : []; } },
+    { id: 'tareas', group: 'Pendientes y escuela', name: 'Lista limpia', desc: 'Tareas completadas', icon: 'checkSquare', need: [10, 100, 500], unit: 'tareas', series: () => S.data.tasks.filter((t) => t.status === 'done' && t.completedAt).map((t) => [U.keyOf(t.completedAt), 1]) },
+    { id: 'estudio', group: 'Pendientes y escuela', name: 'Mente en órbita', desc: 'Horas estudiando tus materias', icon: 'book', need: [10, 50, 200], unit: 'horas', series: (c) => work().filter((s) => s.subjectId).map((s) => [c.key(s), (s.focusMs || 0) / 3600000]) },
+    { id: 'examenes', group: 'Pendientes y escuela', name: 'Prueba superada', desc: 'Exámenes y entregas terminados', icon: 'flag', need: [1, 10, 40], unit: 'terminados', series: () => S.data.exams.filter((e) => e.done && U.isValidKey(e.date)).map((e) => [e.date > U.today() ? U.today() : e.date, 1]) },
+  ];
+
+  /* ---------- Cálculo (una vez por cambio de datos) ---------- */
+  let memo = null, memoKey = '';
+  function compute() {
+    const sig = `${S.rev}|${U.today()}`; if (memo && memoKey === sig) return memo;
+    const keys = new Map(), c = { key: (s) => { let k = keys.get(s); if (!k) { k = U.keyOf(s.end); keys.set(s, k); } return k; } };
+    const saved = S.settings.medals || {};
+    memo = LIST.map((medal) => {
+      let v = 0; const at = [null, null, null];
+      for (const [k, n] of medal.series(c).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+        v = medal.type === 'max' ? Math.max(v, n) : v + n;
+        medal.need.forEach((need, i) => { if (!at[i] && v + 1e-6 >= need) at[i] = k; });
+      }
+      const now = at.slice(); // lo que dicen los datos de hoy, sin lo guardado
+      at.forEach((x, i) => { const s = saved[`${medal.id}-${i + 1}`]; if (s && (!x || s < x)) at[i] = s; });
+      return { medal, value: v, at, now, tier: at.filter(Boolean).length };
+    });
+    memoKey = sig; return memo;
+  }
+  M.all = () => compute();
+  /** Niveles ganados con su fecha: [{ medal, tier, at }], del más reciente al más antiguo. */
+  M.earned = () => compute().flatMap((x) => x.at.map((at, i) => (at ? { medal: x.medal, tier: i + 1, at } : null)).filter(Boolean)).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.tier - a.tier));
+
+  /* ---------- Avisos ---------- */
+  /** Solo con los datos completos: si la nube aún no responde, guardar ajustes podría pisar los del otro dispositivo. */
+  const settled = () => { const Y = A.Sync; return !Y || Y.status === 'ok' || (!Y.active() && (Y.status === 'off' || !!U.ls.get('enfoque.localOnly'))); };
+  function check() {
+    if (!S.ready || !settled()) return;
+    const saved = S.settings.medals || {}, first = !S.settings.medalsV, today = U.today(), fresh = {}, news = [];
+    for (const x of compute()) x.now.forEach((at, i) => { const id = `${x.medal.id}-${i + 1}`; if (at && !saved[id]) { fresh[id] = at; if (!first && at === today) news.push({ medal: x.medal, tier: i + 1 }); } });
+    if (!Object.keys(fresh).length) return;
+    S.setSettings({ medals: fresh, medalsV: 1 });
+    if (!news.length) return;
+    const top = news.sort((a, b) => b.tier - a.tier)[0]; A.N.sfx('task', 1.5);
+    ui.toast(`<strong>Medalla de ${TIERS[top.tier - 1].toLowerCase()}: ${U.esc(top.medal.name)}</strong><span>${news.length > 1 ? `y ${news.length - 1} más` : `${top.medal.need[top.tier - 1]} ${top.medal.unit}`}</span>`, { html: true, duration: 8000, action: { label: 'Ver', fn: () => A.StatsTab.set('medals') } });
+  }
+  const later = U.debounce(check, 1500);
+  S.on('change', later); S.on('sync', later);
+  M.check = check;
+
+  /* ---------- Dibujo ---------- */
+  M.art = (m, tier) => `<span class="medal t${tier}" aria-hidden="true"><i></i>${A.icon(m.icon, 26)}</span>`;
+  M.chip = (e) => `<button class="medal-chip" data-action="medal-open" data-id="${e.medal.id}">${M.art(e.medal, e.tier)}<span><strong>${U.esc(e.medal.name)}</strong><span class="muted xsmall">${TIERS[e.tier - 1]} · ${U.fmtDay(e.at)}</span></span></button>`;
+  const progress = (x) => {
+    if (x.tier === 3) return { text: 'Completa', pct: 1 };
+    const need = x.medal.need[x.tier]; return { text: `${String(round(Math.min(x.value, need))).replace('.', ',')} de ${need} ${x.medal.unit}`, pct: x.value / need };
+  };
+  M.body = () => {
+    const all = compute(), n = U.sum(all, (x) => x.tier), groups = [...new Set(LIST.map((m) => m.group))], last = M.earned()[0];
+    return `<section class="card medals-top"><div><strong>${n}<small class="muted"> de ${LIST.length * 3}</small></strong><span class="muted small">medallas ganadas</span></div>${last ? M.chip(last) : '<p class="muted small">Se ganan solas con lo que registras en la app.</p>'}</section>
+      ${groups.map((g) => `<section class="card"><div class="card-head"><h3>${g}</h3></div><div class="medal-grid">${all.filter((x) => x.medal.group === g).map((x) => { const p = progress(x); return `<button class="medal-card ${x.tier ? '' : 'locked'}" data-action="medal-open" data-id="${x.medal.id}">${M.art(x.medal, x.tier)}<strong>${U.esc(x.medal.name)}</strong><span class="medal-pips" role="img" aria-label="${x.tier ? `Nivel ${TIERS[x.tier - 1].toLowerCase()}` : 'Sin ganar'}">${[1, 2, 3].map((i) => `<i class="${i <= x.tier ? 't' + i : ''}"></i>`).join('')}</span><span class="muted xsmall">${x.medal.desc}</span>${ui.bar(p.pct)}<span class="xsmall medal-prog">${p.text}</span></button>`; }).join('')}</div></section>`).join('')}`;
+  };
+  A.act('medal-open', (el) => {
+    const x = compute().find((y) => y.medal.id === el.dataset.id); if (!x) return; const p = progress(x);
+    ui.modal({
+      title: x.medal.name, cancelLabel: 'Cerrar',
+      body: `<div class="medal-detail"><p class="muted small">${x.medal.desc}. Llevas <strong>${String(round(x.value)).replace('.', ',')}</strong> ${x.medal.unit}.</p>${x.tier < 3 ? `${ui.bar(p.pct)}<p class="xsmall muted">${p.text} para ${TIERS[x.tier].toLowerCase()}</p>` : ''}
+        ${x.medal.need.map((need, i) => `<div class="medal-row ${x.at[i] ? '' : 'locked'}">${M.art(x.medal, x.at[i] ? i + 1 : 0)}<div><strong>${TIERS[i]}</strong><span class="muted small">${need} ${x.medal.unit}</span></div><span class="muted small">${x.at[i] ? U.fmtDay(x.at[i]) + (x.at[i].slice(0, 4) === U.today().slice(0, 4) ? '' : ' ' + x.at[i].slice(0, 4)) : 'Por ganar'}</span></div>`).join('')}</div>`,
+    });
+  });
+  A.Medals = M;
+})(window.App);
+
+</script>
+<script>
+/* Resúmenes de semana, mes y año (pestaña de Estadísticas), su versión en historia y la tarjeta de cierre en Inicio.
+   Todo se calcula de los registros reales; nada se guarda. */
+(function (A) {
+  const U = A.U, S = A.S, D = A.D, ui = A.ui, C = A.C;
+  const R = {};
+  const KINDS = [['week', 'Semana'], ['month', 'Mes'], ['year', 'Año']];
+  const WORD = { week: ['la semana', 'la semana anterior', 'Esta semana'], month: ['el mes', 'el mes anterior', 'Este mes'], year: ['el año', 'el año anterior', 'Este año'] };
+  let kind = 'week', from = null;
+
+  /* ---------- Periodos ---------- */
+  R.start = (k, day = U.today()) => (k === 'week' ? U.startOfWeek(day, S.settings.firstDay) : k === 'month' ? U.startOfMonth(day) : day.slice(0, 4) + '-01-01');
+  R.shift = (k, f, n) => (k === 'week' ? U.addDays(f, 7 * n) : k === 'month' ? U.addMonths(f, n) : `${+f.slice(0, 4) + n}-01-01`);
+  R.end = (k, f) => U.addDays(R.shift(k, f, 1), -1);
+  R.label = (k, f) => (k === 'week' ? `${U.fmtDay(f)} – ${U.fmtDay(R.end(k, f))}` : k === 'month' ? U.fmtMonth(f) : f.slice(0, 4));
+  const monthName = (f) => U.MONTHS[+f.slice(5, 7) - 1];
+
+  /** Primer día con algo registrado: no tiene caso navegar antes de eso. */
+  function firstDay() {
+    let min = U.today();
+    for (const s of S.data.sessions) { const k = U.keyOf(s.end); if (k < min) min = k; }
+    for (const l of S.data.habitLogs) if (l.date < min) min = l.date;
+    for (const w of S.data.workouts) if (w.date && w.date < min) min = w.date;
+    for (const t of S.data.tasks) if (t.completedAt) { const k = U.keyOf(t.completedAt); if (k < min) min = k; }
+    return min;
+  }
+
+  /** Datos del periodo; nDays limita cuántos días contar, para comparar periodos en curso con la misma cantidad de días. */
+  let memo = new Map(), memoKey = '';
+  R.data = (k, f, nDays = Infinity) => {
+    const today = U.today(), sig = `${S.rev}|${today}`; if (memoKey !== sig) { memo = new Map(); memoKey = sig; }
+    const ck = `${k}|${f}|${nDays}`; if (memo.has(ck)) return memo.get(ck);
+    const last = R.end(k, f), cap = nDays === Infinity ? last : U.addDays(f, nDays - 1), end = [last, today, cap].sort()[0];
+    const ms = f <= end ? U.range(f, end).map(D.dayMetrics) : [], focusMin = U.sum(ms, (m) => m.focusMin);
+    let hd = 0, he = 0; if (f <= today) for (const h of D.activeHabits()) { const r = D.habitRate(h, f, end); hd += r.done; he += r.expected; }
+    const pomoDays = A.Turtle.stats().days; let streak = 0, run = 0;
+    for (const m of ms) { run = pomoDays.has(m.key) ? run + 1 : 0; if (run > streak) streak = run; }
+    const subj = new Map();
+    for (const m of ms) for (const s of m.sessions) if (s.subjectId) subj.set(s.subjectId, (subj.get(s.subjectId) || 0) + (s.focusMs || 0) / 60000);
+    const bySubject = [...subj].map(([id, min]) => { const x = D.subject(id); return { id, min, name: x ? x.name : 'Materia borrada', color: x ? x.color : 'var(--muted)' }; }).sort((a, b) => b.min - a.min);
+    const ws = S.data.workouts.filter((w) => w.status === 'done' && w.date >= f && w.date <= end), wid = new Set(ws.map((w) => w.id));
+    const best = ms.reduce((b, m) => (m.focusMin > (b ? b.focusMin : 0) ? m : b), null);
+    const bars = k === 'year'
+      ? Array.from({ length: 12 }, (_, i) => { const key = `${f.slice(0, 4)}-${U.pad(i + 1)}`; const min = U.sum(ms.filter((m) => m.key.startsWith(key)), (m) => m.focusMin); return { label: U.cap(U.MONTHS[i].slice(0, 3)), value: min / 60, tip: `${U.cap(U.MONTHS[i])} · ${U.fmtMin(min)}`, highlight: today.startsWith(key), key }; })
+      : U.range(f, last).map((d, i) => { const m = ms[i], min = m && m.key === d ? m.focusMin : 0; return { label: k === 'week' ? U.DAY_SHORT[U.weekday(d)] : String(+d.slice(8)), value: min / 60, tip: `${U.fmtDayLong(d)} · ${U.fmtMin(min)}`, highlight: d === today, key: d }; });
+    const inside = (x) => x.at >= f && x.at <= end;
+    const r = {
+      kind: k, from: f, to: last, end, nDays: ms.length, partial: last > today, focusMin, pomos: U.sum(ms, (m) => m.pomodoros), tasks: U.sum(ms, (m) => m.tasksCompleted),
+      days: ms.filter((m) => m.focusMin > 0).length, streak, best, bars, habitsDone: hd, habitsExpected: he, habitsPct: he ? hd / he : null,
+      byTag: D.focusByTag(f, end).filter((x) => x.min > 0), bySubject, byTask: D.focusByTask(f, end),
+      workouts: ws.length, trainMin: Math.round(U.sum(ws, (w) => A.TR.durationSec(w)) / 60), volume: U.sum(ws, (w) => w.volume || 0), prs: ws.length ? A.TR.records().events.filter((e) => wid.has(e.wid)).length : 0,
+      unlocked: A.Turtle.timeline().filter(inside), medals: A.Medals ? A.Medals.earned().filter(inside) : [],
+    };
+    r.empty = !r.focusMin && !r.tasks && !r.habitsDone && !r.workouts;
+    memo.set(ck, r); return r;
+  };
+  const prevOf = (d) => { const f = R.shift(d.kind, d.from, -1); return R.data(d.kind, f, d.partial ? d.nDays : Infinity); };
+
+  /* ---------- Vista en Estadísticas ---------- */
+  function delta(cur, prev, fmt = (x) => x) {
+    if (cur == null || prev == null) return '';
+    if (Math.round(cur * 10) === Math.round(prev * 10)) return '<span class="wk-delta eq">igual que antes</span>';
+    const up = cur > prev, p = prev > 0 ? `${Math.round(Math.abs(cur - prev) / prev * 100)}%` : '';
+    return `<span class="wk-delta ${up ? 'up' : 'down'}">${up ? '↑' : '↓'} ${p ? `${p} vs. ` : 'antes: '}${fmt(prev)}</span>`;
+  }
+  const tile = (label, val, extra = '') => `<div class="wk-tile"><span class="muted xsmall">${label}</span><strong>${val}</strong>${extra}</div>`;
+  const list = (xs) => { const max = Math.max(1, ...xs.map((x) => x.min)); return `<div class="tag-bars">${xs.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color || 'var(--accent)'}"></span><span class="small">${U.esc(x.name || x.title)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, x.min / max * 100).toFixed(1)}%;--c:${x.color || 'var(--accent)'}"></span></div></div>`).join('')}</div>`; };
+  const fmtPct = (x) => `${Math.round(x * 100)}%`;
+
+  R.body = () => {
+    const cur = R.start(kind); if (!from || from > cur) from = cur;
+    const d = R.data(kind, from), p = prevOf(d), first = R.start(kind, firstDay()), hasPrev = !p.empty;
+    const dl = (a, b, f) => (hasPrev ? delta(a, b, f) : '');
+    const lists = [['Por materia', d.bySubject], ['Por etiqueta', d.byTag], ['Tareas con más tiempo', d.byTask]].filter((x) => x[1].length);
+    const facts = [
+      d.best ? ['star', `Tu mejor día: <strong>${U.esc(kind === 'week' ? U.DAY_NAMES[U.weekday(d.best.key)] : U.fmtDayLong(d.best.key))}</strong>, con ${U.fmtMin(d.best.focusMin)}`] : null,
+      d.streak > 1 ? ['flame', `Mejor racha: <strong>${d.streak} días</strong> seguidos con pomodoro`] : null,
+      kind === 'year' && d.focusMin ? (() => { const b = d.bars.reduce((x, y) => (y.value > x.value ? y : x)); return ['trophy', `Tu mejor mes: <strong>${U.MONTHS[+b.key.slice(5) - 1]}</strong>, con ${U.fmtMin(b.value * 60)}`]; })() : null,
+      d.prs ? ['medal', `<strong>${U.plural(d.prs, 'récord', 'récords')}</strong> en tus entrenos`] : null,
+    ].filter(Boolean);
+    return `<section class="card recap">
+      <div class="recap-top">${ui.segmented('recap-kind', KINDS, kind)}${kind !== 'week' && !d.empty ? `<button class="btn btn-primary btn-sm" data-action="recap-story">${A.icon('play', 14)}Ver historia</button>` : ''}</div>
+      <div class="wk-nav"><button class="icon-btn" data-action="recap-move" data-n="-1" aria-label="Anterior" ${from <= first ? 'disabled' : ''}>${A.icon('chevronLeft', 18)}</button><strong>${R.label(kind, from)}${d.partial ? ' <span class="muted xsmall">(en curso)</span>' : ''}</strong><button class="icon-btn" data-action="recap-move" data-n="1" aria-label="Siguiente" ${from >= cur ? 'disabled' : ''}>${A.icon('chevronRight', 18)}</button></div>
+      ${d.empty ? `<p class="muted small center wk-empty">No hay actividad registrada en ${WORD[kind][0]}.</p>` : `
+      ${d.partial && hasPrev ? `<p class="muted xsmall center wk-note">Se compara con los mismos días ${("de " + WORD[kind][1]).replace("de el", "del")}.</p>` : ''}
+      <div class="wk-tiles">
+        ${tile('Concentración', U.fmtMin(d.focusMin), dl(d.focusMin, p.focusMin, U.fmtMin))}
+        ${tile('Pomodoros', d.pomos, dl(d.pomos, p.pomos))}
+        ${tile('Hábitos cumplidos', d.habitsPct == null ? '—' : fmtPct(d.habitsPct), d.habitsPct == null || p.habitsPct == null ? '' : dl(d.habitsPct * 100, p.habitsPct * 100, (x) => Math.round(x) + '%'))}
+        ${tile('Tareas completadas', d.tasks, dl(d.tasks, p.tasks))}
+        ${tile('Entrenos', d.workouts, d.workouts ? `<span class="wk-delta eq">${U.fmtMin(d.trainMin)}${d.volume ? ` · ${A.TR.fmtVol(d.volume)}` : ''}</span>` : '')}
+        ${tile('Días con enfoque', `${d.days}<small class="muted"> de ${d.nDays}</small>`)}
+      </div>
+      ${d.focusMin ? `<h4 class="wk-h">Horas de concentración ${kind === 'year' ? 'por mes' : 'por día'}</h4>${C.bars(d.bars, { height: 180, fmt: (v) => String(Math.round(v * 10) / 10).replace('.', ',') + 'h' })}` : ''}
+      ${facts.length ? `<div class="recap-facts">${facts.map(([ic, t]) => `<p class="small">${A.icon(ic, 15)}<span>${t}</span></p>`).join('')}</div>` : ''}
+      ${lists.length ? `<div class="recap-lists">${lists.map(([t, xs]) => `<div><h4 class="wk-h">${t}</h4>${list(xs.slice(0, 5))}</div>`).join('')}</div>` : ''}
+      ${d.medals.length ? `<h4 class="wk-h">Medallas ganadas</h4><div class="recap-medals">${d.medals.map((m) => A.Medals.chip(m)).join('')}</div>` : ''}
+      ${d.unlocked.length ? `<h4 class="wk-h">Tu tortuga desbloqueó</h4><p class="small muted recap-un">${d.unlocked.map((x) => U.esc(x.name)).join(' · ')}</p>` : ''}`}
+    </section>`;
+  };
+  R.show = (k, f = null) => { if (k) kind = k; from = f; A.StatsTab.set('recap'); };
+  A.act('recap-kind', (el) => { kind = el.dataset.value; from = null; A.render(); });
+  A.act('recap-move', (el) => { from = R.shift(kind, from, +el.dataset.n); A.render(); });
+  A.act('recap-story', () => R.story(kind, from));
+  A.act('weekly-open', () => R.show('week', R.closing('week') || R.start('week')));
+
+  /* ---------- Historia: una pantalla por dato, se pasa con un toque ---------- */
+  function slides(d) {
+    const p = prevOf(d), month = d.kind === 'month', name = month ? monthName(d.from) : d.from.slice(0, 4), out = [];
+    const num = (v, unit = '') => `<div class="st-num"><span data-n="${v}">${v}</span>${unit ? `<small>${unit}</small>` : ''}</div>`;
+    const add = (tone, html) => out.push({ tone, html });
+    add('a', `<p class="st-eyebrow">${d.partial ? 'Lo que llevas de' : 'Así fue tu'}</p><h2 class="st-title">${U.esc(U.cap(name))}</h2><div class="st-turtle">${A.Turtle.svg(A.Turtle.equipped())}</div><p class="st-sub">${S.name() ? `${U.esc(S.name())}, toca para empezar` : 'Toca para empezar'}</p>`);
+    if (d.focusMin >= 1) {
+      const hours = d.focusMin >= 60, diff = d.focusMin - p.focusMin;
+      add('b', `<p class="st-eyebrow">Te concentraste</p>${num(hours ? Math.round(d.focusMin / 60) : Math.round(d.focusMin), hours ? (Math.round(d.focusMin / 60) === 1 ? 'hora' : 'horas') : 'min')}<p class="st-sub">${U.plural(d.pomos, 'pomodoro', 'pomodoros')} en ${U.plural(d.days, 'día', 'días')}${!p.empty && diff >= 1 ? `<br>${U.fmtMin(diff)} más que ${WORD[d.kind][1]}${d.partial ? ' en los mismos días' : ''}` : ''}</p>`);
+    }
+    if (d.kind === 'year' && d.focusMin) {
+      const max = Math.max(...d.bars.map((b) => b.value)), top = d.bars.find((b) => b.value === max);
+      add('c', `<p class="st-eyebrow">Tu mejor mes</p><h2 class="st-title">${U.cap(U.MONTHS[+top.key.slice(5) - 1])}</h2><div class="st-bars">${d.bars.map((b, i) => `<span class="${b === top ? 'top' : ''}"><i style="--h:${(b.value / max * 100).toFixed(1)}%;--i:${i}"></i>${b.label.charAt(0)}</span>`).join('')}</div><p class="st-sub">${U.fmtMin(max * 60)} de concentración</p>`);
+    }
+    if (d.best) add('d', `<p class="st-eyebrow">Tu mejor día</p><h2 class="st-title">${U.DAY_NAMES[U.weekday(d.best.key)]} ${+d.best.key.slice(8)}${d.kind === 'year' ? ` de ${U.MONTHS[+d.best.key.slice(5, 7) - 1]}` : ''}</h2><p class="st-sub">${U.fmtMin(d.best.focusMin)} · ${U.plural(d.best.pomodoros, 'pomodoro', 'pomodoros')}</p>`);
+    if (d.streak > 1) add('e', `<div class="st-icon flame">${A.icon('flame', 92)}</div>${num(d.streak, 'días')}<p class="st-sub">Tu racha más larga con pomodoro</p>`);
+    const top = d.bySubject[0] ? ['La materia que más estudiaste', d.bySubject[0].name, d.bySubject[0].min] : d.byTask[0] ? ['La tarea que más tiempo te llevó', d.byTask[0].title, d.byTask[0].min] : d.byTag[0] && d.byTag[0].id ? ['Tu etiqueta favorita', d.byTag[0].name, d.byTag[0].min] : null;
+    if (top) add('c', `<p class="st-eyebrow">${top[0]}</p><h2 class="st-title ${top[1].length > 22 ? 'long' : ''}">${U.esc(top[1])}</h2><p class="st-sub">${U.fmtMin(top[2])}</p>`);
+    if (d.workouts) add('b', `<div class="st-icon">${A.icon('dumbbell', 84)}</div>${num(d.workouts, d.workouts === 1 ? 'entreno' : 'entrenos')}<p class="st-sub">${[U.fmtMin(d.trainMin), d.volume ? `${A.TR.fmtVol(d.volume)} levantados` : '', d.prs ? U.plural(d.prs, 'récord', 'récords') : ''].filter(Boolean).join(' · ')}</p>`);
+    if (d.tasks || d.habitsDone) add('d', `<p class="st-eyebrow">También cumpliste</p><div class="st-pair">${d.tasks ? `<div>${num(d.tasks)}<p class="st-sub">${d.tasks === 1 ? 'tarea' : 'tareas'}</p></div>` : ''}${d.habitsDone ? `<div>${num(d.habitsDone)}<p class="st-sub">${d.habitsDone === 1 ? 'hábito' : 'hábitos'}</p></div>` : ''}</div>`);
+    if (d.medals.length || d.unlocked.length) add('e', `<p class="st-eyebrow">Te ganaste</p>${d.medals.length ? `<div class="st-medals">${d.medals.slice(0, 6).map((m) => `<div>${A.Medals.art(m.medal, m.tier)}<span>${U.esc(m.medal.name)}</span></div>`).join('')}</div>` : ''}<p class="st-sub">${[d.medals.length ? U.plural(d.medals.length, 'medalla', 'medallas') : '', d.unlocked.length ? `${U.plural(d.unlocked.length, 'cosa', 'cosas')} para tu tortuga` : ''].filter(Boolean).join(' y ')}</p>`);
+    const cells = [['Enfoque', U.fmtMin(d.focusMin)], ['Pomodoros', d.pomos], d.streak > 1 ? ['Racha', `${d.streak} días`] : null, d.workouts ? ['Entrenos', d.workouts] : null, d.tasks ? ['Tareas', d.tasks] : null, d.habitsPct != null ? ['Hábitos', fmtPct(d.habitsPct)] : null].filter(Boolean);
+    add('a', `<p class="st-eyebrow">${U.esc(U.cap(name))} en Stellom</p><div class="st-sum">${cells.map(([l, v]) => `<div><strong>${v}</strong><span>${l}</span></div>`).join('')}</div><div class="st-turtle small">${A.Turtle.svg(A.Turtle.equipped())}</div><button class="btn st-done" data-st="close">Terminar</button>`);
+    return out;
+  }
+  R.story = (k, f) => {
+    const list = slides(R.data(k, f)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, back = document.activeElement;
+    const el = document.createElement('div'); el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Resumen de ${R.label(k, f)}`);
+    el.innerHTML = `<div class="st-prog" aria-hidden="true">${list.map(() => '<i></i>').join('')}</div><button class="icon-btn st-x" data-st="close" aria-label="Cerrar">${A.icon('x', 20)}</button>
+      <div class="st-stars" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37.7) % 100}%;top:${(i * 61.3) % 100}%;--s:${1 + (i % 3)}px;--d:${(i % 7) * -0.6}s"></i>`).join('')}</div>
+      <div class="st-body" aria-live="polite"></div><button class="st-nav prev" data-st="-1" aria-label="Anterior"></button><button class="st-nav next" data-st="1" aria-label="Siguiente"></button>`;
+    let i = 0, raf = 0;
+    const body = el.querySelector('.st-body');
+    const draw = () => {
+      cancelAnimationFrame(raf); el.dataset.tone = list[i].tone; body.innerHTML = `<div class="st-slide">${list[i].html}</div>`;
+      el.querySelectorAll('.st-prog i').forEach((b, j) => b.classList.toggle('on', j <= i));
+      el.classList.toggle('last', i === list.length - 1);
+      const nums = [...body.querySelectorAll('[data-n]')]; if (calm || !nums.length) return;
+      const t0 = performance.now(), step = (t) => { const u = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - u, 3); nums.forEach((n) => { n.textContent = Math.round(+n.dataset.n * e); }); if (u < 1) raf = requestAnimationFrame(step); };
+      nums.forEach((n) => { n.textContent = '0'; }); raf = requestAnimationFrame(step);
+    };
+    const close = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', key, true); window.removeEventListener('hashchange', close); el.remove(); document.body.classList.remove('no-scroll'); if (back && back.isConnected) back.focus(); };
+    const go = (n) => { if (i + n < 0) return; if (i + n >= list.length) { close(); return; } i += n; draw(); };
+    const key = (e) => {
+      if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')].filter((x) => x.offsetParent), j = b.indexOf(document.activeElement); b[(j + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); return; } else { e.stopPropagation(); return; }
+      e.preventDefault(); e.stopPropagation();
+    };
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (!b) return; b.dataset.st === 'close' ? close() : go(+b.dataset.st); });
+    document.addEventListener('keydown', key, true); window.addEventListener('hashchange', close);
+    document.body.appendChild(el); document.body.classList.add('no-scroll'); draw(); el.tabIndex = -1; el.focus({ preventScroll: true });
+  };
+
+  /* ---------- Tarjeta de cierre en Inicio ---------- */
+  /** Periodo que toca mostrar: su último día, o el primer día del siguiente (tres días para mes y año). */
+  R.closing = (k) => {
+    const t = U.today(), cur = R.start(k);
+    if (t === R.end(k, cur)) return cur;
+    return U.diffDays(cur, t) < (k === 'week' ? 1 : 3) ? R.shift(k, cur, -1) : null;
+  };
+  const HIDE = 'stellom.recapHide';
+  const hiddenList = () => { try { return JSON.parse(U.ls.get(HIDE) || '[]'); } catch (e) { return []; } };
+  R.homeCard = () => {
+    const hid = hiddenList();
+    for (const k of ['year', 'month', 'week']) {
+      const f = R.closing(k); if (!f || hid.includes(k + f)) continue;
+      const d = R.data(k, f); if (d.empty) continue;
+      const title = k === 'week' ? (d.from === R.start('week') ? 'Tu semana' : 'Tu semana pasada') : k === 'month' ? `Tu ${monthName(f)}` : `Tu ${f.slice(0, 4)}`;
+      const bits = [d.focusMin ? `${U.fmtMin(d.focusMin)} de enfoque` : '', d.workouts ? U.plural(d.workouts, 'entreno', 'entrenos') : '', d.tasks ? U.plural(d.tasks, 'tarea', 'tareas') : '', !d.focusMin && d.habitsDone ? U.plural(d.habitsDone, 'hábito', 'hábitos') : ''].filter(Boolean).slice(0, 3).join(' · ');
+      return `<div class="recap-home"><button data-action="recap-home" data-kind="${k}" data-from="${f}">${A.icon('sparkle', 16)}<span><strong>${title}</strong><span class="muted small">${bits}</span></span>${A.icon('chevronRight', 16)}</button><button class="icon-btn sm" data-action="recap-hide" data-key="${k + f}" aria-label="Ocultar" title="Ocultar">${A.icon('x', 14)}</button></div>`;
+    }
+    return '';
+  };
+  A.act('recap-home', (el) => { const { kind: k, from: f } = el.dataset; if (k === 'week') R.show('week', f); else R.story(k, f); });
+  A.act('recap-hide', (el) => { try { U.ls.set(HIDE, JSON.stringify([...hiddenList(), el.dataset.key].slice(-12))); } catch (e) { /* */ } A.render(); });
+
+  A.Recap = R;
 })(window.App);
 
 </script>

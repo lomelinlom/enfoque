@@ -1740,6 +1740,53 @@ button.hbar-task:focus-visible { outline: 2px solid var(--accent); outline-offse
 .pool-line { margin: 0; }
 .pool-set { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 8px; }
 .pool-set p { margin: 0; }
+
+/* Compras */
+.shop-tabs { margin-bottom: 14px; }
+.view-shop > .card { margin-bottom: 14px; }
+.shop-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.shop-chips > .muted { min-width: 66px; }
+.shop-chips .chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; overflow-wrap: anywhere; }
+.shop-tpl { display: inline-flex; align-items: center; max-width: 100%; }
+.shop-bar { margin: 0 0 4px; }
+.shop-group { margin-top: 14px; }
+.shop-group h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.shop-group h4 i { width: 9px; height: 9px; border-radius: 50%; }
+.shop-group h4 .btn { margin-left: auto; }
+.shop-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+.shop-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.shop-qty { display: inline-block; padding: 0 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 500; }
+.shop-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; overflow-wrap: anywhere; }
+.shop-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.shop-row.is-done .wish-title { color: var(--muted); text-decoration: line-through; }
+.shop-row.is-done .wish-price { color: var(--muted); font-weight: 500; }
+.wish-buy { display: inline-flex; align-items: center; gap: 5px; padding: 3px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent-text); cursor: pointer; }
+.wish-buy.muted { color: var(--muted); cursor: default; }
+.shop-home { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.shop-home > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shop-home .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-home > .ic { flex: none; color: var(--accent-text); }
+.shop-home:hover { border-color: var(--border-strong); }
+.shop-prod { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+.shop-prod:first-child { border-top: 0; }
+.shop-prod > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.shop-group-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+body.shop-mode .sidebar, body.shop-mode .topbar, body.shop-mode .bottom-nav, body.shop-mode .mini-timer { display: none !important; }
+body.shop-mode .main { margin: 0 auto !important; max-width: 640px; padding: 0 18px calc(96px + env(safe-area-inset-bottom)) !important; }
+.market-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 0 12px; background: var(--bg); }
+.market-head > div { display: flex; flex-direction: column; }
+.market-head > div > strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.market .shop-group { margin-top: 22px; }
+.market .shop-group h4 { font-size: 15px; }
+.market .shop-row { gap: 16px; padding: 4px 0; min-height: 60px; }
+.market .check { width: 34px; height: 34px; }
+.market .shop-main { align-self: stretch; justify-content: center; }
+.market .wish-title { width: 100%; padding: 12px 0; font-size: 20px; }
+.market .shop-meta { margin: -10px 0 8px; font-size: 13.5px; }
+.market .shop-qty { font-size: 16px; }
+.wish-bar.shop-bar { flex-wrap: nowrap; }
+.shop-bar > span { min-width: 0; }
+.shop-bar .btn { flex: none; }
 </style>
 </head>
 <body>
@@ -1947,8 +1994,8 @@ window.App = window.App || {};
    open(), getAll(store), put(store, obj), putMany(store, arr), delete(store, id), clear(store). */
 (function (A) {
   const DB_NAME = 'enfoque-db';
-  const DB_VERSION = 5; // v4: colecciones de Training. v5: Wishlist y Finanzas (cifrada)
-  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams', 'notes', 'customExercises', 'routines', 'workouts', 'exPrefs', 'wishes', 'vault'];
+  const DB_VERSION = 6; // v4: colecciones de Training. v5: Wishlist y Finanzas (cifrada). v6: lista de compras
+  const STORES = ['tasks', 'habits', 'habitLogs', 'events', 'goals', 'sessions', 'activity', 'subjects', 'exams', 'notes', 'customExercises', 'routines', 'workouts', 'exPrefs', 'wishes', 'vault', 'shopItems', 'shopProducts', 'shopLists'];
 
   function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
@@ -2083,6 +2130,11 @@ window.App = window.App || {};
     habitsShowDone: true,
     nav: { order: [], hidden: [] }, // orden y secciones ocultas de la barra (vacío = orden original)
     names: [],
+    // Grupos de la lista de compras (editables), en el orden en que se muestran.
+    shopGroups: [
+      { id: 'super', name: 'Súper', color: '#2E9E6A' }, { id: 'farmacia', name: 'Farmacia', color: '#C8323C' },
+      { id: 'limpieza', name: 'Limpieza', color: '#2F7BF6' }, { id: 'escuela', name: 'Escuela', color: '#D08A2E' }, { id: 'otros', name: 'Otros', color: '#5B6270' },
+    ],
     categories: DEFAULT_CATEGORIES,
     // Training: objetivo semanal, descanso por defecto (s), incrementos sugeridos (kg) y comportamiento del registro.
     training: { weeklyGoal: 3, rest: 90, autoRest: true, restSound: true, autofill: false, increment: 2.5, incDumbbell: 2 },
@@ -2099,7 +2151,7 @@ window.App = window.App || {};
   }
 
   const S = {
-    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [], notes: [], customExercises: [], routines: [], workouts: [], exPrefs: [], wishes: [], vault: [] },
+    data: { tasks: [], habits: [], habitLogs: [], events: [], goals: [], sessions: [], activity: [], subjects: [], exams: [], notes: [], customExercises: [], routines: [], workouts: [], exPrefs: [], wishes: [], vault: [], shopItems: [], shopProducts: [], shopLists: [] },
     settings: deepMerge(DEFAULT_SETTINGS, {}),
     storageKind: null,
     ready: false,
@@ -3521,6 +3573,7 @@ window.App = window.App || {};
     grip: '<path d="M5 9h14M5 15h14"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeOff: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 20 20 4"/>',
+    cart: '<path d="M2.5 4h2.4l2.3 11h11l2.3-8H5.7"/><circle cx="8.8" cy="19.4" r="1.4"/><circle cx="16.6" cy="19.4" r="1.4"/>',
     gift: '<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M12 8v13M5 12.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/><path d="M12 8S10.5 3 7.8 3a2.5 2.5 0 0 0 0 5zM12 8s1.5-5 4.2-5a2.5 2.5 0 0 1 0 5z"/>',
     wallet: '<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/>',
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5H7z"/>',
@@ -4354,6 +4407,7 @@ window.App = window.App || {};
               ${pending.length > 8 ? `<button class="btn btn-ghost btn-sm more-link" data-action="go" data-to="#tareas">Ver ${pending.length - 8} más</button>` : ''}</div>
               ${doneToday.length && pending.length ? `<details class="done-fold"><summary>${U.plural(doneToday.length, 'completada', 'completadas')} hoy</summary><div class="list">${doneToday.map((t) => V.taskRow(t)).join('')}</div></details>` : ''}
             </section>
+            ${A.Shop.homeCard()}
             ${A.Notes ? A.Notes.homeCard() : ''}
             <section class="card">
               <div class="card-head"><h3>${A.icon('clock', 16)}Próximas actividades</h3><button class="icon-btn" data-action="go" data-to="#calendario" aria-label="Abrir calendario">${A.icon('calendar')}</button></div>
@@ -6380,7 +6434,7 @@ window.App = window.App || {};
       if (!title) return ui.fieldError(form, 'title', 'Escribe qué quieres recordar.');
       const rec = { title, url, price, note: d.note };
       if (w) S.update('wishes', w.id, rec);
-      else { S.create('wishes', { ...rec, done: false, doneAt: null }); ui.toast('Añadido a tu wishlist', location.hash.startsWith('#wishlist') ? {} : { action: { label: 'Ver', fn: () => { location.hash = '#wishlist'; } } }); }
+      else { S.create('wishes', { ...rec, done: false, doneAt: null }); ui.toast('Añadido a tu wishlist', location.hash.startsWith('#compras') ? {} : { action: { label: 'Ver', fn: () => A.Shop.show('wish') } }); }
     },
   });
   A.act('wish-new', () => A.F.wish());
@@ -6408,27 +6462,368 @@ window.App = window.App || {};
       <button class="check ${w.done ? "checked" : ""}" style="--cc:var(--accent)" data-action="wish-toggle" data-id="${U.esc(w.id)}" role="checkbox" aria-checked="${!!w.done}" aria-label="${w.done ? 'Marcar como pendiente' : 'Marcar como conseguido'}: ${U.esc(w.title)}">${A.icon('check', 13)}</button>
       <div class="wish-main"><button class="wish-title" data-action="wish-edit" data-id="${U.esc(w.id)}" title="Editar">${U.esc(w.title)}</button>
         ${w.note ? `<p class="muted small wish-note">${U.esc(w.note)}</p>` : ''}
+        ${w.done ? '' : A.Shop.inList(w) ? `<span class="wish-buy muted small">${A.icon('check', 13)}En tu lista</span>` : `<button class="wish-buy small" data-action="wish-buy" data-id="${U.esc(w.id)}">${A.icon('cart', 13)}Pasar a la lista</button>`}
         ${W.url(w.url) ? `<a class="wish-link small" href="${U.esc(W.url(w.url))}" target="_blank" rel="noopener noreferrer">${A.icon('external', 13)}${U.esc(host(w.url))}</a>` : ''}</div>
       ${w.price != null ? `<span class="wish-price">${U.money(w.price)}</span>` : '<span></span>'}
       <button class="icon-btn sm" data-action="wish-delete" data-id="${U.esc(w.id)}" aria-label="Eliminar ${U.esc(w.title)}" title="Eliminar">${A.icon('trash', 15)}</button>
     </div>`;
 
-  A.views.wishlist = {
-    title: 'Wishlist',
-    render() {
+  /** Contenido de la pestaña Wishlist dentro de Compras. */
+  W.body = () => {
       const all = S.data.wishes; const open = all.filter((w) => !w.done), done = all.filter((w) => w.done);
       const list = (tab === 'open' ? open : done).slice().sort((a, b) => (tab === 'open' ? b.createdAt - a.createdAt : (b.doneAt || 0) - (a.doneAt || 0)));
       const total = U.sum(open, (w) => w.price || 0);
-      return `<div class="view-wish">
-        ${ui.pageHead('Wishlist', 'Cosas que quieres recordar o conseguir.', `<button class="btn btn-primary" data-action="wish-new">${A.icon('plus', 16)}Añadir con detalles</button>`)}
-        <section class="card">
+      return `<section class="card">
           <form class="note-quick" data-wish-quick autocomplete="off"><input class="input" id="wish-quick" maxlength="2200" placeholder="Escribe algo o pega un enlace y pulsa Enter" aria-label="Añadir a la wishlist"><button class="btn btn-ghost" type="submit">Añadir</button></form>
           <div class="wish-bar">${ui.segmented('wish-tab', [['open', `Pendientes (${open.length})`], ['done', `Conseguidos (${done.length})`]], tab)}${tab === 'open' && total ? `<span class="muted small">Total: <strong>${U.money(total)}</strong></span>` : ''}</div>
           ${list.length ? list.map(item).join('') : tab === 'open' ? ui.empty('gift', 'Nada por aquí todavía', 'Apunta lo que vayas recordando. El enlace, el precio y la nota son opcionales.') : ui.empty('check', 'Aún no hay nada conseguido', 'Lo que marques como conseguido aparecerá aquí.')}
-        </section></div>`;
-    },
+        </section>`;
   };
   A.Wish = W;
+})(window.App);
+
+</script>
+<script>
+/* Compras: la lista del día a día y la Wishlist, en una sola sección con dos pestañas.
+   shopItems    = lo que hay en la lista (pendiente o comprado).
+   shopProducts = lo que la app recuerda de cada producto (grupo, precio, veces comprado, cada cuánto se repite).
+   shopLists    = listas guardadas que se agregan completas.
+   El id de un producto sale de su nombre, así dos dispositivos nunca lo duplican. */
+(function (A) {
+  const U = A.U, S = A.S, ui = A.ui;
+  const SP = {};
+  let tab = 'list', market = false, lock = null;
+
+  /* ---------- Grupos ---------- */
+  const PALETTE = ['#2E9E6A', '#C8323C', '#2F7BF6', '#D08A2E', '#7C5CC4', '#D6457A', '#1F9BA6', '#5B6270'];
+  const GUESS = {
+    super: 'leche huevo pan arroz frijol pollo carne res cerdo pescado atun jamon queso yogur crema mantequilla fruta verdura manzana platano naranja limon aguacate tomate jitomate cebolla papa zanahoria lechuga ajo cilantro chile avena cereal tortilla pasta sopa aceite sal azucar cafe te agua refresco jugo galleta proteina nuez almendra salsa mayonesa harina tostada fresa uva mango pina sandia melon brocoli espinaca pepino calabaza salchicha tocino granola miel mermelada cacahuate',
+    farmacia: 'pastilla medicina paracetamol ibuprofeno vitamina curita alcohol gasa jarabe crema-dental pasta-de-dientes cepillo-de-dientes desodorante shampoo champu acondicionador rastrillo hilo-dental bloqueador condon suero omeprazol antigripal cubrebocas jabon-de-manos gel-antibacterial',
+    limpieza: 'detergente cloro jabon suavizante escoba trapeador esponja fibra bolsa-de-basura papel-higienico servilleta lavatrastes pinol fabuloso limpiador toalla-de-papel trapo aromatizante insecticida',
+    escuela: 'cuaderno libreta pluma lapiz marcador marcatextos hoja folder carpeta copia impresion goma sacapuntas regla calculadora post-it cartulina engrapadora grapa corrector tinta',
+  };
+  SP.groups = () => S.settings.shopGroups || [];
+  const groupOf = (id) => SP.groups().find((g) => g.id === id) || { id: '', name: 'Sin grupo', color: '#8A8F98' };
+
+  /** Clave de un producto: sin acentos ni mayúsculas y en singular, para que "Leches" y "leche" sean lo mismo. */
+  SP.key = (title) => {
+    const w = String(title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+      .map((x) => (x.length > 4 && /[lrndj]es$/.test(x) ? x.slice(0, -2) : x.length > 3 && /[aeiou]s$/.test(x) ? x.slice(0, -1) : x));
+    const k = w.join('-').slice(0, 80);
+    return k || 'x' + [...String(title || '')].map((c) => c.codePointAt(0).toString(36)).join('').slice(0, 60);
+  };
+  const pid = (title) => 'p-' + SP.key(title);
+  const product = (title) => S.get('shopProducts', pid(title));
+  function guessGroup(title) {
+    const p = product(title); if (p && SP.groups().some((g) => g.id === p.group)) return p.group;
+    const k = '-' + SP.key(title) + '-';
+    let best = null;
+    for (const [g, words] of Object.entries(GUESS)) for (const w of words.split(' ')) if (k.includes('-' + SP.key(w.replace(/-/g, ' ')) + '-') && (!best || w.length > best.w.length)) best = { g, w };
+    if (best && SP.groups().some((g) => g.id === best.g)) return best.g;
+    const other = SP.groups().find((g) => g.id === 'otros') || SP.groups()[SP.groups().length - 1];
+    return other ? other.id : '';
+  }
+
+  /* ---------- Texto rápido: "2 leches, 1 kg de pollo $120, pan" ---------- */
+  const UNITS = 'kg|kilos?|g|gr|gramos?|l|lt|lts|litros?|ml|pz|pzas?|piezas?|paquetes?|cajas?|latas?|bolsas?|botellas?|docenas?|frascos?|rollos?|sobres?|manojos?';
+  const RE_NUM = new RegExp(`^(\\d+(?:[.,]\\d+)?|\\d+/\\d+|½)\\s*(?:(${UNITS})\\s+(?:de\\s+)?|\\s)(.+)$`, 'i');
+  const RE_WORD = new RegExp(`^(un|una|medio|media|dos|tres|cuatro|cinco|seis)\\s+(${UNITS})\\s+(?:de\\s+)?(.+)$`, 'i');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  SP.parseOne = (raw) => {
+    let t = String(raw || '').replace(/\s+/g, ' ').trim(), qty = '', price = null;
+    const m = t.match(/^(.+?)\s*\$\s*([\d.,]+)$/); if (m) { const c = U.parseMoney(m[2]); if (c != null) { price = c; t = m[1]; } }
+    const n = t.match(RE_NUM), w = n ? null : t.match(RE_WORD), x = n || w ? null : t.match(/^(.+?)\s+x\s?(\d+)$/i);
+    if (n) { qty = n[2] ? `${n[1]} ${n[2]}` : n[1]; t = n[3]; } else if (w) { qty = `${w[1]} ${w[2]}`.toLowerCase(); t = w[3]; } else if (x) { qty = x[2]; t = x[1]; }
+    t = t.trim().slice(0, 120);
+    return t ? { title: cap(t), qty, price } : null;
+  };
+  /** Separa por comas, punto y coma o renglones, sin romper cantidades como "1,5 kg" o "$1,200". */
+  SP.parse = (text) => String(text || '').replace(/(\d),(\d)/g, '$1\u0001$2').split(/[,;\n]/).map((x) => SP.parseOne(x.replace(/\u0001/g, ','))).filter(Boolean);
+
+  /* ---------- Operaciones ---------- */
+  SP.open = () => S.data.shopItems.filter((i) => !i.done);
+  SP.done = () => S.data.shopItems.filter((i) => i.done);
+  const openByKey = (title) => { const k = SP.key(title); return SP.open().find((i) => SP.key(i.title) === k); };
+
+  /** Agrega a la lista; si ya estaba pendiente, solo actualiza lo que se haya escrito. Devuelve { item, isNew }. */
+  SP.add = (d) => {
+    const p = product(d.title), had = openByKey(d.title);
+    if (had) {
+      const patch = {}; for (const k of ['qty', 'price', 'note', 'wishId']) if (d[k] != null && d[k] !== '') patch[k] = d[k];
+      return { item: Object.keys(patch).length ? S.update('shopItems', had.id, patch) : had, isNew: false };
+    }
+    const item = S.create('shopItems', { ...(d.id ? { id: d.id } : {}), title: p ? p.title : d.title, qty: d.qty || '', group: d.group || guessGroup(d.title), price: d.price != null ? d.price : p ? p.price : null, note: d.note || '', wishId: d.wishId || null, auto: !!d.auto, done: false, doneAt: null });
+    return { item, isNew: true };
+  };
+  SP.addMany = (arr) => {
+    const before = S.data.shopItems.slice(); const res = arr.map(SP.add), fresh = res.filter((r) => r.isNew).map((r) => r.item), old = res.length - fresh.length;
+    return { fresh, old, undo: () => { res.forEach((r) => { const b = before.find((x) => x.id === r.item.id); if (b) S.update('shopItems', b.id, b); else S.remove('shopItems', r.item.id); }); } };
+  };
+  function sayAdded(r, where) {
+    if (!r.fresh.length && !r.old) return;
+    const msg = r.fresh.length ? `${r.fresh.length === 1 ? `Agregado: ${r.fresh[0].title}` : `${r.fresh.length} cosas agregadas`}${r.old ? ` · ${r.old} ya ${r.old === 1 ? 'estaba' : 'estaban'}` : ''}` : r.old === 1 ? 'Ya estaba en tu lista' : 'Ya estaban en tu lista';
+    ui.toast(msg, where && !location.hash.startsWith('#compras') ? { action: { label: 'Ver', fn: () => { tab = 'list'; location.hash = '#compras'; } } } : r.fresh.length ? { action: { label: 'Deshacer', fn: r.undo } } : {});
+  }
+
+  /** Guarda lo que se aprende de un producto (sin contarlo como compra). */
+  function learn(title, patch) {
+    const id = pid(title), p = S.get('shopProducts', id);
+    if (p) return S.update('shopProducts', id, patch);
+    return S.create('shopProducts', { id, title, group: '', qty: '', price: null, times: 0, lastAt: null, every: 0, nextOn: null, ...patch });
+  }
+  SP.buy = (item) => {
+    const p = product(item.title), today = U.today();
+    const prev = p ? { times: p.times || 0, lastAt: p.lastAt || null, nextOn: p.nextOn || null } : { times: 0, lastAt: null, nextOn: null };
+    learn(item.title, { group: item.group, qty: item.qty, price: item.price, times: prev.times + 1, lastAt: Date.now(), nextOn: p && p.every ? U.addDays(today, p.every) : null });
+    S.update('shopItems', item.id, { done: true, doneAt: Date.now(), prev });
+    const w = item.wishId && S.get('wishes', item.wishId); if (w && !w.done) S.update('wishes', w.id, { done: true, doneAt: Date.now() });
+  };
+  SP.unbuy = (item) => {
+    const p = product(item.title);
+    if (p && item.prev) S.update('shopProducts', p.id, { times: Math.max(0, (p.times || 0) - 1), lastAt: item.prev.lastAt, nextOn: p.every ? item.prev.nextOn : null });
+    S.update('shopItems', item.id, { done: false, doneAt: null, prev: null });
+    const w = item.wishId && S.get('wishes', item.wishId); if (w && w.done) S.update('wishes', w.id, { done: false, doneAt: null });
+  };
+  SP.drop = (item) => {
+    const p = product(item.title), skip = p && p.every && p.nextOn && p.nextOn <= U.today() && !item.done;
+    S.remove('shopItems', item.id);
+    if (skip) S.update('shopProducts', p.id, { nextOn: U.addDays(U.today(), p.every) }); // "esta vez no": vuelve en el siguiente ciclo
+    return () => { S.create('shopItems', { ...item }); if (skip) S.update('shopProducts', p.id, { nextOn: p.nextOn }); };
+  };
+
+  /** Regresa a la lista lo que toca repetir. Con sincronización activa espera a tener los datos al día. */
+  SP.refresh = () => {
+    if (!S.ready) return;
+    const Y = A.Sync; if (Y && Y.active() && Y.status !== 'ok') return;
+    const today = U.today();
+    for (const p of S.data.shopProducts) if (p.every && p.nextOn && p.nextOn <= today && !openByKey(p.title)) SP.add({ id: `r-${p.id}-${p.nextOn}`, title: p.title, qty: p.qty, group: p.group, price: p.price, auto: true });
+  };
+  S.on('sync', () => SP.refresh());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) SP.refresh(); });
+  setInterval(SP.refresh, 60000);
+
+  SP.frequent = () => S.data.shopProducts.filter((p) => p.times > 0 && !openByKey(p.title)).sort((a, b) => b.times - a.times || (b.lastAt || 0) - (a.lastAt || 0));
+
+  /* ---------- Ventanas ---------- */
+  A.F.shopQuick = () => ui.modal({
+    title: 'Añadir a compras', submitLabel: 'Añadir',
+    body: ui.field('¿Qué necesitas?', ui.textarea('text', '', 'rows="3" maxlength="4000" autofocus placeholder="2 leches, 1 kg de pollo, pan"'), { hint: 'Separa varias cosas con comas o renglones.' }),
+    onSubmit(form, d) { const list = SP.parse(d.text); if (!list.length) return ui.fieldError(form, 'text', 'Escribe al menos una cosa.'); sayAdded(SP.addMany(list), true); },
+  });
+  A.F.shopItem = (it) => {
+    const p = product(it.title);
+    const m = ui.modal({
+      title: 'Editar', submitLabel: 'Guardar',
+      footerExtra: it.done ? '' : `<button type="button" class="btn btn-ghost" data-to-wish>${A.icon('gift', 15)}${it.wishId ? 'Dejar en wishlist' : 'Pasar a wishlist'}</button>`,
+      body: `${ui.field('¿Qué es?', ui.input('title', it.title, 'maxlength="120" autocomplete="off"'))}
+        <div class="grid-2">${ui.field('Cantidad (opcional)', ui.input('qty', it.qty, 'maxlength="40" autocomplete="off" placeholder="2, 1 kg…"'))}
+        ${ui.field('Precio aproximado (opcional)', ui.input('price', U.moneyInput(it.price), 'inputmode="decimal" autocomplete="off" placeholder="$"'))}
+        ${ui.field('Grupo', ui.select('group', SP.groups().map((g) => [g.id, g.name]).concat(SP.groups().some((g) => g.id === it.group) ? [] : [['', 'Sin grupo']]), groupOf(it.group).id))}
+        ${ui.field('Se repite cada (opcional)', `<div class="input-suffix">${ui.input('every', p && p.every ? p.every : '', 'type="number" min="1" max="365" inputmode="numeric"')}<span>días</span></div>`)}</div>
+        <p class="muted xsmall">Si se repite, vuelve solo a la lista esos días después de que lo compres.</p>
+        ${ui.field('Nota (opcional)', ui.textarea('note', it.note, 'rows="2" maxlength="500" placeholder="Marca, tamaño…"'))}`,
+      onMount(form, close) {
+        const b = form.querySelector('[data-to-wish]'); if (b) b.onclick = () => { close(); SP.toWish(S.get('shopItems', it.id) || it); };
+      },
+      onSubmit(form, d) {
+        if (!d.title) return ui.fieldError(form, 'title', 'Escribe qué es.');
+        const price = d.price ? U.parseMoney(d.price) : null; if (d.price && price == null) return ui.fieldError(form, 'price', 'Escribe una cantidad, por ejemplo 45.50.');
+        const every = d.every === '' ? 0 : Number(d.every); if (!Number.isInteger(every) || every < 0 || every > 365 || (d.every !== '' && !every)) return ui.fieldError(form, 'every', 'Escribe días enteros, de 1 a 365.');
+        const twin = SP.open().find((x) => x.id !== it.id && SP.key(x.title) === SP.key(d.title)); if (twin && !it.done) return ui.fieldError(form, 'title', 'Eso ya está en tu lista.');
+        const moved = p && pid(d.title) !== p.id, q = product(d.title);
+        S.update('shopItems', it.id, { title: d.title, qty: d.qty, price, group: d.group, note: d.note });
+        if (moved && p.every) S.update('shopProducts', p.id, { every: 0, nextOn: null });
+        // Al repetirse: la cuenta empieza cuando lo compres; si ya está comprado, desde esa compra.
+        const from = it.done && it.doneAt ? U.keyOf(it.doneAt) : null;
+        const same = q && q.every === every;
+        learn(d.title, { title: d.title, group: d.group, price, qty: d.qty, every, nextOn: !every ? null : same ? q.nextOn : from ? U.addDays(from, every) : null });
+      },
+    });
+    return m;
+  };
+  SP.toWish = (it) => {
+    let made = null; const had = it.wishId && S.get('wishes', it.wishId);
+    if (!had) made = S.create('wishes', { title: it.title, url: '', price: it.price, note: [it.qty, it.note].filter(Boolean).join(' · '), done: false, doneAt: null });
+    const back = SP.drop(it);
+    ui.toast(had ? 'Se quedó solo en tu wishlist' : 'Pasado a tu wishlist', { action: { label: 'Deshacer', fn: () => { if (made) S.remove('wishes', made.id); back(); } } });
+  };
+  SP.fromWish = (w) => {
+    const url = A.Wish.url(w.url); const r = SP.addMany([{ title: w.title.slice(0, 120), price: w.price, note: w.note || '', wishId: w.id }]);
+    if (url && r.fresh[0]) S.update('shopItems', r.fresh[0].id, { url });
+    ui.toast('Agregado a tu lista de compras', { action: { label: 'Deshacer', fn: r.undo } });
+  };
+  SP.inList = (w) => SP.open().some((i) => i.wishId === w.id);
+
+  const lineOf = (i) => `${i.qty ? i.qty + (/[a-z]$/i.test(i.qty) ? ' de ' : ' ') : ''}${i.title}${i.price != null ? ` $${U.moneyInput(i.price)}` : ''}`;
+  A.F.shopList = (l = null, items = null) => {
+    const src = l ? l.items : items || [];
+    ui.modal({
+      title: l ? 'Editar lista' : 'Guardar lista', submitLabel: 'Guardar',
+      footerExtra: l ? `<button type="button" class="btn btn-ghost" data-del-list>${A.icon('trash', 15)}Eliminar</button>` : '',
+      body: `${ui.field('Nombre', ui.input('title', l ? l.title : '', 'maxlength="60" autocomplete="off" autofocus placeholder="Súper semanal"'))}
+        ${ui.field('Qué lleva', ui.textarea('text', src.map(lineOf).join('\n'), 'rows="8" maxlength="8000" placeholder="2 leches\n1 kg de pollo\nPan"'), { hint: 'Una cosa por renglón.' })}`,
+      onMount(form, close) { const b = form.querySelector('[data-del-list]'); if (b) b.onclick = () => { close(); S.remove('shopLists', l.id); ui.toast('Lista eliminada', { action: { label: 'Deshacer', fn: () => S.create('shopLists', { ...l }) } }); }; },
+      onSubmit(form, d) {
+        if (!d.title) return ui.fieldError(form, 'title', 'Ponle un nombre.');
+        const kept = new Map(src.map((i) => [lineOf(i), i]));
+        const list = d.text.split('\n').flatMap((line) => { const k = kept.get(line.trim()); return k ? [{ title: k.title, qty: k.qty || '', price: k.price ?? null, group: k.group || '' }] : SP.parse(line).map((x) => ({ ...x, group: '' })); });
+        if (!list.length) return ui.fieldError(form, 'text', 'Agrega al menos una cosa.');
+        if (l) S.update('shopLists', l.id, { title: d.title, items: list }); else S.create('shopLists', { title: d.title, items: list });
+        ui.toast('Lista guardada');
+      },
+    });
+  };
+  A.F.shopGroups = () => {
+    const row = (g) => `<div class="link-edit-row shop-group-row" data-id="${U.esc(g.id)}" data-color="${U.esc(g.color)}"><input class="input" value="${U.esc(g.name)}" maxlength="24" autocomplete="off" aria-label="Nombre del grupo" placeholder="Nombre">
+      <div class="tag-colors" role="group" aria-label="Color">${PALETTE.map((c) => `<button type="button" class="swatch sm ${c === g.color ? 'active' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+      <button type="button" class="icon-btn" data-del aria-label="Borrar grupo">${A.icon('trash', 15)}</button></div>`;
+    ui.modal({
+      title: 'Grupos de compras', wide: true,
+      body: `<p class="muted small">Aparecen en este orden en tu lista. Si borras uno, sus cosas pasan a “Sin grupo”.</p><div class="link-edit-list">${SP.groups().map(row).join('')}</div>
+        <button type="button" class="btn btn-ghost btn-sm" data-add>${A.icon('plus', 14)}Añadir grupo</button><p class="tag-err small" data-err role="alert"></p>`,
+      onMount(form) {
+        const list = form.querySelector('.link-edit-list');
+        form.addEventListener('click', (e) => {
+          const sw = e.target.closest('.swatch[data-color]');
+          if (sw) { const r = sw.closest('.link-edit-row'); r.dataset.color = sw.dataset.color; r.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('active', b === sw)); }
+          else if (e.target.closest('[data-del]')) e.target.closest('.link-edit-row').remove();
+          else if (e.target.closest('[data-add]')) { list.insertAdjacentHTML('beforeend', row({ id: '', name: '', color: PALETTE[list.children.length % PALETTE.length] })); list.lastElementChild.querySelector('input').focus(); }
+        });
+      },
+      onSubmit(form) {
+        const err = form.querySelector('[data-err]');
+        const gs = [...form.querySelectorAll('.link-edit-row')].map((r) => ({ id: r.dataset.id || U.uid(), name: r.querySelector('input').value.trim(), color: r.dataset.color })).filter((g) => g.name);
+        if (!gs.length) { err.textContent = 'Deja al menos un grupo.'; return false; }
+        if (gs.length > 12) { err.textContent = 'Puedes tener hasta 12 grupos.'; return false; }
+        S.setSettings({ shopGroups: gs }); ui.toast('Grupos guardados');
+      },
+    });
+  };
+  /** Todo lo que la app recuerda: repeticiones y frecuentes, con opción de olvidarlo. */
+  A.F.shopProducts = () => {
+    const body = () => {
+      const ps = S.data.shopProducts.filter((p) => p.times > 0 || p.every).sort((a, b) => (b.every ? 1 : 0) - (a.every ? 1 : 0) || b.times - a.times);
+      return ps.length ? ps.map((p) => `<div class="shop-prod"><div><strong>${U.esc(p.title)}</strong><span class="muted xsmall">${[p.times ? `Comprado ${U.plural(p.times, 'vez', 'veces')}` : '', p.every ? (p.nextOn ? `cada ${U.plural(p.every, 'día', 'días')} · vuelve ${U.relDay(p.nextOn).toLowerCase()}` : `cada ${U.plural(p.every, 'día', 'días')} al comprarlo`) : ''].filter(Boolean).join(' · ')}</span></div>
+        ${p.every ? `<button type="button" class="btn btn-ghost btn-sm" data-stop="${U.esc(p.id)}">No repetir</button>` : '<span></span>'}<button type="button" class="icon-btn sm" data-forget="${U.esc(p.id)}" aria-label="Olvidar ${U.esc(p.title)}" title="Olvidar">${A.icon('trash', 15)}</button></div>`).join('') : '<p class="muted small">Aquí aparecerá lo que vayas comprando.</p>';
+    };
+    ui.modal({
+      title: 'Frecuentes y repetidos', cancelLabel: 'Cerrar', body: `<div data-prods>${body()}</div>`,
+      onMount(form) {
+        const box = form.querySelector('[data-prods]');
+        box.addEventListener('click', (e) => {
+          const st = e.target.closest('[data-stop]'), fg = e.target.closest('[data-forget]'); if (!st && !fg) return;
+          const p = S.get('shopProducts', (st || fg).dataset.stop || (st || fg).dataset.forget); if (!p) return;
+          if (st) S.update('shopProducts', p.id, { every: 0, nextOn: null });
+          else { S.remove('shopProducts', p.id); ui.toast(`Olvidado: ${p.title}`, { action: { label: 'Deshacer', fn: () => { S.create('shopProducts', { ...p }); if (box.isConnected) box.innerHTML = body(); } } }); }
+          box.innerHTML = body();
+        });
+      },
+    });
+  };
+
+  /* ---------- Acciones ---------- */
+  const byId = (el) => S.get('shopItems', el.dataset.id);
+  A.act('shop-tab', (el) => { tab = el.dataset.value; A.render(); });
+  A.act('shop-edit', (el) => { const i = byId(el); if (i) A.F.shopItem(i); });
+  A.act('shop-toggle', (el) => {
+    const i = byId(el); if (!i) return;
+    if (i.done) { if (openByKey(i.title)) { ui.toast('Ya está pendiente en tu lista.'); return; } SP.unbuy(i); return; }
+    SP.buy(i); A.N.sfx('task');
+    if (market) ui.toast(`Comprado: ${i.title}`, { duration: 2500, action: { label: 'Deshacer', fn: () => { const x = S.get('shopItems', i.id); if (x && x.done) SP.unbuy(x); } } });
+  });
+  A.act('shop-delete', (el) => { const i = byId(el); if (!i) return; const back = SP.drop(i); ui.toast(`Eliminado: ${i.title}`, { action: { label: 'Deshacer', fn: back } }); });
+  A.act('shop-clear', () => {
+    const gone = SP.done(); if (!gone.length) return;
+    gone.forEach((i) => S.remove('shopItems', i.id)); if (market) setMarket(false);
+    ui.toast(`${U.plural(gone.length, 'comprado quitado', 'comprados quitados')}`, { action: { label: 'Deshacer', fn: () => gone.forEach((i) => S.create('shopItems', { ...i })) } });
+  });
+  A.act('shop-freq', (el) => { const p = S.get('shopProducts', el.dataset.id); if (p) sayAdded(SP.addMany([{ title: p.title, qty: p.qty, group: p.group, price: p.price }])); });
+  A.act('shop-products', () => A.F.shopProducts());
+  A.act('shop-groups', () => A.F.shopGroups());
+  A.act('shop-list-add', (el) => { const l = S.get('shopLists', el.dataset.id); if (l) sayAdded(SP.addMany(l.items)); });
+  A.act('shop-list-edit', (el) => { const l = S.get('shopLists', el.dataset.id); if (l) A.F.shopList(l); });
+  A.act('shop-list-new', () => A.F.shopList(null, SP.open()));
+  A.act('wish-buy', (el) => { const w = S.get('wishes', el.dataset.id); if (w) SP.fromWish(w); });
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest && e.target.closest('[data-shop-quick]'); if (!f) return;
+    e.preventDefault();
+    const inp = f.querySelector('input'), list = SP.parse(inp.value); if (!list.length) { inp.focus(); return; }
+    inp.value = ''; const r = SP.addMany(list); if (r.fresh.length !== 1 || r.old) sayAdded(r);
+  });
+
+  /* ---------- Modo súper: pantalla completa, letra grande y solo lo pendiente ---------- */
+  async function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock && !document.hidden) { const l = await navigator.wakeLock.request('screen'); if (market) lock = l; else l.release(); }
+      else if (!on && lock) { const l = lock; lock = null; await l.release(); }
+    } catch (e) { /* la pantalla puede apagarse; no afecta la lista */ }
+  }
+  function setMarket(on) { if (market === on) return; market = on; document.body.classList.toggle('shop-mode', on); keepAwake(on); if (on) window.scrollTo(0, 0); A.render(); }
+  A.act('shop-market', () => setMarket(!market));
+  window.addEventListener('hashchange', () => { if (!/^#(compras|wishlist)/.test(location.hash)) setMarket(false); });
+  document.addEventListener('visibilitychange', () => { if (market && !document.hidden) keepAwake(true); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && market && !document.querySelector('.modal-backdrop')) setMarket(false); });
+
+  /* ---------- Vistas ---------- */
+  const grouped = (items) => {
+    const out = SP.groups().map((g) => ({ g, items: items.filter((i) => i.group === g.id) }));
+    out.push({ g: groupOf(''), items: items.filter((i) => !SP.groups().some((g) => g.id === i.group)) });
+    return out.filter((x) => x.items.length).map((x) => ({ ...x, items: x.items.sort((a, b) => a.createdAt - b.createdAt) }));
+  };
+  const row = (i) => {
+    const p = product(i.title), g = groupOf(i.group), url = i.url && A.Wish.url(i.url);
+    const meta = [i.note ? U.esc(i.note) : '', p && p.every ? `${A.icon('repeat', 12)}cada ${U.plural(p.every, 'día', 'días')}` : '', i.wishId ? `${A.icon('gift', 12)}de tu wishlist` : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    return `<div class="shop-row ${i.done ? 'is-done' : ''}">
+      <button class="check ${i.done ? 'checked' : ''}" style="--cc:${U.esc(g.color)}" data-action="shop-toggle" data-id="${U.esc(i.id)}" role="checkbox" aria-checked="${!!i.done}" aria-label="${i.done ? 'Marcar como pendiente' : 'Marcar como comprado'}: ${U.esc(i.title)}">${A.icon('check', market ? 18 : 13)}</button>
+      <div class="shop-main"><button class="wish-title" ${market ? `data-action="shop-toggle"` : 'data-action="shop-edit" title="Editar"'} data-id="${U.esc(i.id)}">${U.esc(i.title)}${i.qty ? ` <span class="shop-qty">${U.esc(i.qty)}</span>` : ''}</button>${meta ? `<div class="shop-meta muted xsmall">${meta}</div>` : ''}
+        ${url && !market ? `<a class="wish-link small" href="${U.esc(url)}" target="_blank" rel="noopener noreferrer">${A.icon('external', 13)}Ver enlace</a>` : ''}</div>
+      ${i.price != null ? `<span class="wish-price">${U.money(i.price)}</span>` : '<span></span>'}
+      ${market ? '' : `<button class="icon-btn sm" data-action="shop-delete" data-id="${U.esc(i.id)}" aria-label="Eliminar ${U.esc(i.title)}" title="Eliminar">${A.icon('trash', 15)}</button>`}</div>`;
+  };
+  const groupsHtml = (items) => grouped(items).map(({ g, items: xs }) => `<div class="shop-group"><h4><i style="background:${U.esc(g.color)}"></i>${U.esc(g.name)}<span class="muted">${xs.length}</span></h4>${xs.map(row).join('')}</div>`).join('');
+  const totalText = (items) => { const t = U.sum(items, (i) => i.price || 0), miss = items.filter((i) => i.price == null).length; return t ? `Aprox. <strong>${U.money(t)}</strong>${miss ? ` · ${miss} sin precio` : ''}` : ''; };
+
+  function marketView() {
+    const open = SP.open(), done = SP.done(), all = open.length + done.length;
+    return `<div class="view-shop market"><header class="market-head"><div><strong>${done.length} de ${all}</strong><span class="muted small">${totalText(open) || 'Toca lo que ya tengas'}</span></div><button class="btn btn-ghost" data-action="shop-market">${A.icon('x', 16)}Salir</button></header>
+      ${ui.bar(all ? done.length / all : 0)}
+      ${open.length ? groupsHtml(open) : ui.empty('check', all ? '¡Listo, ya tienes todo!' : 'Tu lista está vacía', all ? '' : 'Sal del modo súper para agregar cosas.', done.length ? `<button class="btn btn-primary" data-action="shop-clear">Terminar y quitar comprados</button>` : '')}</div>`;
+  }
+  function listView() {
+    const open = SP.open(), done = SP.done().sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), freq = SP.frequent().slice(0, 10), lists = S.data.shopLists.slice().sort((a, b) => a.createdAt - b.createdAt);
+    const some = S.data.shopProducts.some((p) => p.times > 0 || p.every), total = totalText(open);
+    return `<section class="card">
+        <form class="note-quick" data-shop-quick autocomplete="off"><input class="input" id="shop-quick" maxlength="2000" placeholder="2 leches, 1 kg de pollo, pan…" aria-label="Añadir a la lista de compras" enterkeyhint="done"><button class="btn btn-ghost" type="submit">Añadir</button></form>
+        ${freq.length || some ? `<div class="shop-chips"><span class="muted xsmall">Frecuentes</span>${freq.map((p) => `<button class="chip" data-action="shop-freq" data-id="${U.esc(p.id)}">${A.icon('plus', 12)}${U.esc(p.title)}</button>`).join('')}<button class="chip" data-action="shop-products" aria-label="Administrar frecuentes y repetidos" title="Administrar">${A.icon('edit', 12)}</button></div>` : ''}
+        ${open.length || lists.length ? `<div class="shop-chips"><span class="muted xsmall">Listas</span>${lists.map((l) => `<span class="shop-tpl"><button class="chip" data-action="shop-list-add" data-id="${U.esc(l.id)}">${A.icon('plus', 12)}${U.esc(l.title)} (${l.items.length})</button><button class="icon-btn sm" data-action="shop-list-edit" data-id="${U.esc(l.id)}" aria-label="Editar ${U.esc(l.title)}" title="Editar">${A.icon('edit', 13)}</button></span>`).join('')}<button class="chip" data-action="shop-list-new">${A.icon('plus', 12)}${open.length ? 'Guardar la actual' : 'Nueva lista'}</button></div>` : ''}
+      </section>
+      <section class="card">
+        <div class="wish-bar shop-bar"><span class="small">${open.length ? `<strong>${U.plural(open.length, 'pendiente', 'pendientes')}</strong>` : ''}${total ? ` <span class="muted">· ${total}</span>` : ''}</span><button class="btn btn-ghost btn-sm" data-action="shop-groups">${A.icon('tag', 14)}Grupos</button></div>
+        ${open.length ? groupsHtml(open) : ui.empty('cart', done.length ? 'Ya compraste todo' : 'Nada por comprar', 'Escribe lo que necesites. Puedes poner varias cosas separadas por comas.')}
+        ${done.length ? `<div class="shop-group shop-done"><h4>Comprado<span class="muted">${done.length}</span><button class="btn btn-ghost btn-sm" data-action="shop-clear">Quitar comprados</button></h4>${done.map(row).join('')}</div>` : ''}
+      </section>`;
+  }
+  A.views.shopping = {
+    title: 'Compras',
+    render() {
+      if (/^#\/?wishlist/.test(location.hash)) { tab = 'wish'; history.replaceState(null, '', '#compras'); } // enlaces anteriores
+      if (market) return marketView();
+      const n = SP.open().length, w = S.data.wishes.filter((x) => !x.done).length;
+      const act = tab === 'wish' ? `<button class="btn btn-primary" data-action="wish-new">${A.icon('plus', 16)}Añadir con detalles</button>` : n ? `<button class="btn btn-primary" data-action="shop-market">${A.icon('cart', 16)}Modo súper</button>` : '';
+      return `<div class="view-shop">${ui.pageHead('Compras', 'Lo que necesitas hoy y lo que quieres después.', act)}
+        <div class="shop-tabs">${ui.segmented('shop-tab', [['list', `Lista${n ? ` (${n})` : ''}`], ['wish', `Wishlist${w ? ` (${w})` : ''}`]], tab)}</div>
+        ${tab === 'wish' ? A.Wish.body() : listView()}</div>`;
+    },
+  };
+  SP.show = (t) => { tab = t; if (location.hash === '#compras') A.render(); else location.hash = '#compras'; };
+  A.act('shop-open', () => SP.show('list'));
+
+  /** Aviso en Inicio: solo si hay algo pendiente. */
+  SP.homeCard = () => {
+    const open = SP.open().sort((a, b) => a.createdAt - b.createdAt); if (!open.length) return '';
+    return `<button class="card shop-home" data-action="shop-open">${A.icon('cart', 18)}<span><strong>${U.plural(open.length, 'cosa', 'cosas')} por comprar</strong><span class="muted small">${U.esc(open.slice(0, 4).map((i) => i.title).join(', '))}${open.length > 4 ? '…' : ''}</span></span>${A.icon('chevronRight', 16)}</button>`;
+  };
+  A.Shop = SP;
 })(window.App);
 
 </script>
@@ -6827,6 +7222,7 @@ window.App = window.App || {};
     tasks: ['Tareas', ['id', 'title', 'description', 'due', 'time', 'priority', 'category', 'status', 'estimateMin', 'pomoEst', 'pomoDone', 'subtasks', 'notes', 'completedAt', 'createdAt']],
     habits: ['Hábitos', ['id', 'name', 'description', 'category', 'freq', 'days', 'perWeek', 'every', 'target', 'unit', 'time', 'reminder', 'startDate', 'archived']],
     habitLogs: ['Registro de hábitos', ['habitId', 'date', 'count']],
+    shopItems: ['Lista de compras', ['id', 'title', 'qty', 'group', 'price', 'note', 'done', 'createdAt', 'doneAt']],
     wishes: ['Wishlist', ['id', 'title', 'url', 'price', 'note', 'done', 'createdAt', 'doneAt']],
     sessions: ['Sesiones Pomodoro', ['id', 'type', 'start', 'end', 'focusMs', 'plannedMs', 'completed', 'taskId', 'taskTitle', 'category', 'tagName']],
     events: ['Eventos', ['id', 'title', 'description', 'date', 'start', 'end', 'allDay', 'category']],
@@ -6841,7 +7237,8 @@ window.App = window.App || {};
       const o = { ...r };
       for (const k of ['start', 'end', 'ts', 'completedAt', 'createdAt']) if (typeof o[k] === 'number' && (key !== 'events')) o[k] = new Date(o[k]).toISOString();
       if (o.focusMs != null) o.focusMs = Math.round(o.focusMs / 1000) + ' s';
-      if (key === 'wishes') { if (o.price != null) o.price = (o.price / 100).toFixed(2); if (o.doneAt) o.doneAt = new Date(o.doneAt).toISOString(); }
+      if (key === 'shopItems') o.group = ((S.settings.shopGroups || []).find((g) => g.id === o.group) || {}).name || '';
+      if (key === 'wishes' || key === 'shopItems') { if (o.price != null) o.price = (o.price / 100).toFixed(2); if (o.doneAt) o.doneAt = new Date(o.doneAt).toISOString(); }
       if (Array.isArray(o.subtasks)) o.subtasks = o.subtasks.map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ');
       if (Array.isArray(o.days)) o.days = o.days.map((d) => U.DAY_SHORT[d]).join(' ');
       return o;
@@ -9790,7 +10187,7 @@ window.App = window.App || {};
     { path: 'universidad', view: 'uni', label: 'Universidad', icon: 'book' },
     { path: 'calendario', view: 'calendar', label: 'Calendario', icon: 'calendar' },
     { path: 'objetivos', view: 'goals', label: 'Objetivos', icon: 'target' },
-    { path: 'wishlist', view: 'wishlist', label: 'Wishlist', icon: 'gift' },
+    { path: 'compras', view: 'shopping', label: 'Compras', icon: 'cart' }, // incluye la Wishlist
     { path: 'finanzas', view: 'finance', label: 'Finanzas', icon: 'wallet' },
     { path: 'estadisticas', view: 'stats', label: 'Estadísticas', icon: 'chart' },
     { path: 'historial', view: 'history', label: 'Historial', icon: 'history', hidden: true },
@@ -9799,7 +10196,7 @@ window.App = window.App || {};
   const $ = (s) => document.querySelector(s);
   let current = null, lastDay = null, renderQueued = false;
 
-  const route = () => { const p = (location.hash || '').replace(/^#\/?/, '').split('?')[0]; return ROUTES.find((r) => r.path === p) || ROUTES[0]; };
+  const route = () => { const p = (location.hash || '').replace(/^#\/?/, '').split('?')[0].replace(/^wishlist$/, 'compras'); return ROUTES.find((r) => r.path === p) || ROUTES[0]; };
 
   /* ---------- Tema ---------- */
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -9817,7 +10214,7 @@ window.App = window.App || {};
   /** Secciones en el orden elegido. Una sección nueva aparece junto a la que le precede en el orden original. */
   A.navItems = () => {
     const { order, hidden } = navCfg();
-    const list = [...new Set(order)].map((p) => MENU.find((r) => r.path === p)).filter(Boolean);
+    const list = [...new Set(order.map((p) => (p === 'wishlist' ? 'compras' : p)))].map((p) => MENU.find((r) => r.path === p)).filter(Boolean);
     MENU.forEach((r, i) => { if (list.includes(r)) return; const prev = i ? list.indexOf(MENU[i - 1]) : -1; list.splice(prev + 1, 0, r); });
     return list.map((r) => ({ ...r, off: r.path !== 'ajustes' && hidden.includes(r.path) })); // Ajustes siempre visible
   };
@@ -9844,6 +10241,7 @@ window.App = window.App || {};
     { label: 'Nuevo hábito', icon: 'repeat', fn: () => A.F.habit() },
     { label: 'Nuevo evento', icon: 'calendar', fn: () => A.F.event() },
     { label: 'Nuevo objetivo', icon: 'target', fn: () => A.F.goal() },
+    { label: 'Añadir a compras', icon: 'cart', fn: () => A.F.shopQuick() },
     { label: 'Añadir a la wishlist', icon: 'gift', fn: () => A.F.wish() },
   ]));
   A.act('mini-toggle', () => T.toggle());
@@ -10002,6 +10400,7 @@ window.App = window.App || {};
     T.init(); N.init(); A.Push.init();
     S.on('sync', () => { if (route().view === 'settings') A.render(); });
     const syncing = A.Sync.start();
+    syncing.then(() => A.Shop.refresh());
     S.on('account', () => A.render());
     // App instalable: la primera vez, ofrece iniciar sesión para sincronizar.
     syncing.then((on) => { if (A.Sync.backend === 'firebase' && !on && !U.ls.get('enfoque.localOnly')) A.F.login({ gate: true }); else if (A.Sync.backend === 'firebase' && !on) A.Sync.disabled = true; });

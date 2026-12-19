@@ -1,7 +1,7 @@
 /* Service worker de Stellom: permite abrir la app sin conexión y mostrar notificaciones.
    La página principal se pide primero a la red (para recibir actualizaciones) y, sin conexión,
    se sirve la copia guardada. Las librerías, la fuente del reloj y los íconos se sirven desde la caché. */
-const VERSION = '20261219091109';
+const VERSION = '20261219171355';
 const CACHE = 'enfoque-' + VERSION;
 // Ilustraciones de ejercicios (archivo grande que casi nunca cambia): caché propia que sobrevive a las actualizaciones.
 // Al cambiar las ilustraciones se sube el ?v= del archivo en js/training/model.js y aquí ASSETS.

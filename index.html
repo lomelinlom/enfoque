@@ -399,8 +399,6 @@ body.flash .main::before { content: ""; position: fixed; inset: 0; pointer-event
 .summary { display: grid; grid-template-columns: auto 1fr 1fr; gap: 28px; align-items: center; margin-bottom: 16px; padding: 22px; }
 .summary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 16px; }
 .summary-break { display: flex; flex-direction: column; gap: 14px; padding-left: 24px; border-left: 1px solid var(--border); }
-.dash-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
-.dash-grid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .up-row { display: flex; gap: 12px; padding: 9px 6px; border-radius: var(--r-sm); cursor: pointer; }
 .up-row:hover { background: var(--hover); }
 .up-row + .up-row { border-top: 1px solid var(--border); }
@@ -615,7 +613,7 @@ body.flash .main::before { content: ""; position: fixed; inset: 0; pointer-event
 }
 @media (max-width: 1080px) {
   .main { padding: 28px 28px 64px; }
-  .dash-grid, .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: 1fr; }
+  .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
   .kpis.five { grid-template-columns: repeat(3, 1fr); }
 }
@@ -1713,7 +1711,7 @@ button.hbar-task:focus-visible { outline: 2px solid var(--accent); outline-offse
 
 /* En celular nada se sale del ancho de la pantalla */
 .stats-grid > *, .toolbar > * { min-width: 0; max-width: 100%; }
-@media (max-width: 1080px) { .dash-grid, .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) { .focus-layout, .cal-day-layout, .settings-grid, .stats-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .toolbar { flex-wrap: nowrap; } }
 
 /* Racha de Pomodoro */
@@ -1888,6 +1886,106 @@ body.shop-mode .main { margin: 0 auto !important; max-width: 640px; padding: 0 1
 @keyframes st-grow { from { transform: scaleY(0); } }
 @keyframes st-tw { 50% { opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .st-slide > *, .st-bars i, .st-stars i { animation: none; } }
+
+/* Cosas que se tocan para ver el desglose */
+.tap { cursor: pointer; text-align: inherit; font: inherit; color: inherit; }
+button.tap:not(.card):not(.wk-tile) { border: 0; background: none; padding: 0; }
+button.hbar.tap { width: 100%; }
+.tap:disabled { cursor: default; }
+.tap.stat { align-items: stretch; }
+.card.tap, .wk-tile.tap { text-align: left; transition: border-color .15s, background .15s; }
+button.wk-tile { border-style: solid; border-color: transparent; }
+@media (hover: hover) {
+  .tap:not(:disabled):hover .stat-label, .tap:hover .hbar-label, .tap:hover .ring-more, .legend .tap:hover { color: var(--text); }
+  .card.tap:not(:disabled):hover, .hw-tile:hover { border-color: var(--border-strong); }
+  .wk-tile.tap:hover { background: var(--hover); }
+  .chart .hit:hover { fill: color-mix(in srgb, var(--text) 5%, transparent); }
+}
+.ring-more { display: inline-flex; align-items: center; gap: 1px; margin-right: -8px; }
+.summary-ring.tap { justify-self: center; border-radius: 50%; }
+.chart .hit, .heatmap .hit { cursor: pointer; }
+.chart .hit:focus { outline: none; } .chart .hit:focus-visible { stroke: var(--accent-text); stroke-width: 1.5; }
+.heatmap .hm.hit:hover { stroke: var(--text); stroke-width: 1.2; }
+.legend li .tap { display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px 0; }
+.legend li .tap > span:nth-child(2) { flex: 1; min-width: 0; }
+.legend li .tap > i { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.tap.link { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+
+/* Ventana de desglose */
+.drill { display: flex; flex-direction: column; gap: 12px; }
+.drill p { margin: 0; }
+.dr-top { display: flex; align-items: center; gap: 18px; margin-bottom: 4px; }
+.dr-top > div:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dr-big { font-size: 21px; font-variant-numeric: tabular-nums; }
+.dr-sum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.dr-sum strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dr-sum .ic { align-self: center; color: var(--muted-2); } .dr-sum.lit .ic { color: #F28C38; }
+.dr-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 8px 0 0; font-size: 13.5px; }
+.dr-list { display: flex; flex-direction: column; }
+.dr-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 7px 4px; border: 0; border-top: 1px solid var(--border); background: none; font: inherit; font-size: 14px; color: var(--text); text-align: left; }
+.dr-row:first-child { border-top: 0; }
+button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover); }
+.dr-row > .ic { flex: none; color: var(--muted-2); }
+.dr-ic { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.dr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dr-title { overflow-wrap: anywhere; }
+.dr-val { flex: none; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dr-plus { color: var(--ok); }
+.dr-done { color: var(--ok); }
+.dr-streak { display: flex; flex-direction: column; gap: 10px; }
+.dr-streak p { margin: 0; }
+.dr-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 340px; text-align: center; }
+.dr-cal button { height: 34px; padding: 0; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.dr-cal .on { background: #F28C38; color: #2A1403; font-weight: 650; }
+.dr-cal .now { box-shadow: inset 0 0 0 2px #F28C38; }
+
+/* Inicio: tarjetas con tamaño */
+.home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.home-grid.fit { row-gap: 0; grid-auto-rows: 4px; }
+.hw { min-width: 0; grid-column-end: span 6; } .hw.s { grid-column-end: span 3; } .hw.l { grid-column-end: span 12; }
+.hw > .card { margin: 0; }
+.hw.m .summary { grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 18px; }
+.hw.m .summary-stats { gap: 14px 12px; } .hw.m .summary-stats .stat-label { white-space: normal; line-height: 1.25; }
+.hw.m .summary-stats .stat { justify-content: space-between; }
+.hw.m .summary-break { grid-column: 1 / -1; padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+.hw-tile { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 108px; padding: 14px; overflow: hidden; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.hw-tile-top { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.hw-tile-top .ic { flex: none; color: var(--accent-text); }
+.hw-tile > strong { margin-top: auto; font-size: 24px; line-height: 1.15; font-weight: 640; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-tile > strong small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.hw-tile .hw-text { font-size: 17px; }
+.hw-tile > .xsmall { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-turtle > svg { flex: 1; min-height: 0; width: 100%; }
+.hw-none { margin: 0; }
+.hw-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.hw-line > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.hw-week { margin-top: 12px; }
+.hw-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; font-size: 14px; }
+.hw-item + .hw-item { border-top: 1px solid var(--border) !important; }
+.hw-item > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hw-medal { display: flex; align-items: center; gap: 14px; width: 100%; }
+.hw-medal > span:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+@media (min-width: 1081px) { .hw.l .hw-habits { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } }
+@media (max-width: 1080px) { .hw { grid-column-end: span 12; } .hw.s { grid-column-end: span 6; } }
+@media (max-width: 767px) { .home-grid { column-gap: 12px; } .hw.m .summary { grid-template-columns: minmax(0, 1fr); gap: 18px; } .summary-stats .tap { align-items: center; } .summary-stats .stat-streak { justify-content: center; } }
+
+/* Editor de Inicio */
+.home-edit { grid-column: 1 / -1; }
+.home-edit > .segmented { margin: 10px 0 4px; }
+.home-edit-cols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; }
+.home-edit .nav-edit-name { display: flex; flex-direction: column; }
+.hw-size .segmented button { height: 26px; padding: 0 9px; font-size: 12.5px; }
+.home-add { margin-top: 10px; } .home-add .chip { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; }
+.home-prev { margin-top: 12px; }
+.home-prev > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; padding: 9px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.home-prev.phone > div { width: 150px; margin: 0 auto; border-radius: 20px; padding: 14px 9px; }
+.home-prev span { grid-column-end: span 6; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 44px; padding: 0 5px; border-radius: 7px; background: var(--surface-2); color: var(--muted); }
+.home-prev span.s { grid-column-end: span 3; height: 26px; } .home-prev span.l { grid-column-end: span 12; }
+.home-prev.phone span { grid-column-end: span 12; } .home-prev.phone span.s { grid-column-end: span 6; } .home-prev.phone span.l { height: 56px; }
+.home-prev b { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .home-prev .s b { display: none; }
+.home-prev .ic { flex: none; } .home-prev p { margin: 8px 0 0; }
+@media (max-width: 900px) { .home-edit-cols { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+@media (max-width: 600px) { .home-edit .nav-edit-row { flex-wrap: wrap; padding: 8px 0; } .hw-size { order: 9; width: 100%; padding-left: 40px; } .hw-size .segmented button { height: 32px; } }
 </style>
 </head>
 <body>
@@ -2230,6 +2328,7 @@ window.App = window.App || {};
     motivation: true,
     habitsShowDone: true,
     nav: { order: [], hidden: [] }, // orden y secciones ocultas de la barra (vacío = orden original)
+    home: { desk: { v: 0, list: [] }, phone: { v: 0, list: [] } }, // tarjetas de Inicio por dispositivo (v 0 = acomodo original)
     names: [],
     medals: {}, // niveles ganados: { 'id-nivel': fecha }
     // Grupos de la lista de compras (editables), en el orden en que se muestran.
@@ -2983,7 +3082,7 @@ window.App = window.App || {};
     const pct = comps.length ? U.sum(comps) / comps.length : 0;
     return {
       key: k, focusMin, pomodoros, sessions,
-      tasksCompleted: completed.length, tasksDue: due.length, tasksDueDone: dueDone, tasksPct: tasksDen ? tasksNum / tasksDen : null,
+      tasksNum, tasksDen, tasksCompleted: completed.length, tasksDue: due.length, tasksDueDone: dueDone, tasksPct: tasksDen ? tasksNum / tasksDen : null,
       habitsScheduled: habits.length, habitsDone, habitsPct: habits.length ? habitsDone / habits.length : null,
       focusPct: goal > 0 ? Math.min(1, focusMin / goal) : null, pct,
     };
@@ -3898,18 +3997,24 @@ window.App = window.App || {};
 (function (A) {
   const U = A.U;
   const C = {};
-  const W = 640;
+  let W = 640; // ancho del dibujo: menor en pantallas o tarjetas angostas, para que las letras no queden diminutas
+  const setW = (w) => { W = w || (window.innerWidth < 768 ? 380 : 640); };
 
   function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
   function labelEvery(n, max = 10) { return Math.max(1, Math.ceil(n / max)); }
 
-  /** Barras verticales. data: [{label, value, tip, highlight}] */
-  C.bars = (data, { height = 200, fmt = (v) => v, color = 'var(--accent)', goal = null, maxLabels = 10 } = {}) => {
+  /** Atributos de un punto que se puede tocar (d.act = atributos data-action). */
+  const tap = (d, tip, n) => (d.act ? `${d.act} class="hit" role="button" aria-label="${U.esc(tip)}"${n <= 31 ? ' tabindex="0"' : ''}` : '');
+  const role = (data) => (data.some((d) => d.act) ? 'group' : 'img');
+
+  /** Barras verticales. data: [{label, value, tip, highlight, act}] */
+  C.bars = (data, { height = 200, fmt = (v) => v, color = 'var(--accent)', goal = null, maxLabels = 10, width = 0 } = {}) => {
+    setW(width); if (W < 500) maxLabels = Math.min(maxLabels, 8);
     if (!data.length) return '';
     const padL = 36, padB = 24, padT = 10, h = height, iw = W - padL - 6, ih = h - padB - padT;
     const max = niceMax(Math.max(...data.map((d) => d.value), goal || 0));
     const bw = iw / data.length, gap = Math.min(6, bw * 0.25), every = labelEvery(data.length, maxLabels);
-    let s = `<svg class="chart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="img">`;
+    let s = `<svg class="chart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="${role(data)}">`;
     for (let i = 0; i <= 4; i++) {
       const y = padT + ih - (ih * i) / 4;
       s += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" class="grid"/><text x="${padL - 6}" y="${y + 3}" class="axis" text-anchor="end">${fmt((max * i) / 4)}</text>`;
@@ -3917,6 +4022,7 @@ window.App = window.App || {};
     data.forEach((d, i) => {
       const bh = max ? (d.value / max) * ih : 0, x = padL + i * bw + gap / 2, y = padT + ih - bh;
       s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${Math.max(0, bh).toFixed(1)}" rx="${Math.min(4, (bw - gap) / 2).toFixed(1)}" fill="${d.highlight ? 'var(--accent-strong)' : color}" class="bar" data-tip="${U.esc(d.tip || d.label + ': ' + fmt(d.value))}"/>`;
+      if (d.act) { const tip = d.tip || d.label + ': ' + fmt(d.value); s += `<rect x="${(padL + i * bw).toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${ih + padB}" rx="4" fill="transparent" data-tip="${U.esc(tip)}" ${tap(d, tip, data.length)}/>`; }
       if (i % every === 0) s += `<text x="${(x + (bw - gap) / 2).toFixed(1)}" y="${h - 6}" class="axis" text-anchor="middle">${U.esc(d.label)}</text>`;
     });
     if (goal) { const y = padT + ih - (goal / max) * ih; s += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" class="goal-line"/>`; }
@@ -3924,27 +4030,28 @@ window.App = window.App || {};
   };
 
   /** Línea con área. data: [{label, value, tip}] value en [0, max] */
-  C.line = (data, { height = 200, fmt = (v) => v, max = null, maxLabels = 10 } = {}) => {
+  C.line = (data, { height = 200, fmt = (v) => v, max = null, maxLabels = 10, width = 0 } = {}) => {
+    setW(width); if (W < 500) maxLabels = Math.min(maxLabels, 8);
     if (!data.length) return '';
     const padL = 36, padB = 24, padT = 12, h = height, iw = W - padL - 10, ih = h - padB - padT;
     const m = max ?? niceMax(Math.max(...data.map((d) => d.value)));
     const x = (i) => padL + (data.length === 1 ? iw / 2 : (i * iw) / (data.length - 1));
     const y = (v) => padT + ih - (m ? (v / m) * ih : 0);
-    let s = `<svg class="chart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="img">`;
+    let s = `<svg class="chart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="${role(data)}">`;
     for (let i = 0; i <= 4; i++) { const yy = padT + ih - (ih * i) / 4; s += `<line x1="${padL}" x2="${W}" y1="${yy}" y2="${yy}" class="grid"/><text x="${padL - 6}" y="${yy + 3}" class="axis" text-anchor="end">${fmt((m * i) / 4)}</text>`; }
     const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.value).toFixed(1)}`);
     s += `<path d="M${pts[0]} L${pts.join(' L')} L${x(data.length - 1).toFixed(1)},${padT + ih} L${x(0).toFixed(1)},${padT + ih} Z" class="area"/>`;
     s += `<polyline points="${pts.join(' ')}" class="line" vector-effect="non-scaling-stroke"/>`;
     const every = labelEvery(data.length, maxLabels);
     data.forEach((d, i) => {
-      s += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="${data.length > 40 ? 0 : 3}" class="dot"/><rect x="${(x(i) - iw / data.length / 2).toFixed(1)}" y="${padT}" width="${(iw / data.length).toFixed(1)}" height="${ih}" fill="transparent" data-tip="${U.esc(d.tip || d.label + ': ' + fmt(d.value))}"/>`;
+      s += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="${data.length > 40 ? 0 : 3}" class="dot"/><rect x="${(x(i) - iw / data.length / 2).toFixed(1)}" y="${padT}" width="${(iw / data.length).toFixed(1)}" height="${ih}" fill="transparent" data-tip="${U.esc(d.tip || d.label + ': ' + fmt(d.value))}" ${tap(d, d.tip || d.label + ': ' + fmt(d.value), data.length)}/>`;
       if (i % every === 0) s += `<text x="${x(i).toFixed(1)}" y="${h - 6}" class="axis" text-anchor="middle">${U.esc(d.label)}</text>`;
     });
     return s + '</svg>';
   };
 
   /** Mapa de calor tipo calendario: semanas en columnas. values: {key: number}, levels por cuantiles. */
-  C.heatmap = (values, from, to, { firstDay = 1, fmt = (v) => v, label = '' } = {}) => {
+  C.heatmap = (values, from, to, { firstDay = 1, fmt = (v) => v, label = '', act = null } = {}) => {
     const start = U.startOfWeek(from, firstDay);
     const nums = Object.values(values).filter((v) => v > 0).sort((a, b) => a - b);
     const q = (p) => nums.length ? nums[Math.min(nums.length - 1, Math.floor(p * nums.length))] : 1;
@@ -3965,7 +4072,7 @@ window.App = window.App || {};
         if (k < from || k > to) continue;
         if (d === 0 || k === from) { const mo = k.slice(5, 7); if (mo !== lastMonth && (U.parseKey(k).getUTCDate() <= 7 || k === from)) { lastMonth = mo; s += `<text x="${left + wk * (cell + g)}" y="10" class="axis">${U.MONTHS[+mo - 1].slice(0, 3)}</text>`; } }
         const v = values[k] || 0;
-        s += `<rect x="${left + wk * (cell + g)}" y="${top + d * (cell + g)}" width="${cell}" height="${cell}" rx="3" class="hm l${level(v)}" data-tip="${U.esc(U.fmtDay(k) + ' · ' + (v ? fmt(v) : 'Sin actividad') + (label ? '' : ''))}"/>`;
+        s += `<rect x="${left + wk * (cell + g)}" y="${top + d * (cell + g)}" width="${cell}" height="${cell}" rx="3" class="hm l${level(v)}${act && v ? ' hit' : ''}" ${act && v ? act(k) : ''} data-tip="${U.esc(U.fmtDay(k) + ' · ' + (v ? fmt(v) : 'Sin actividad') + (label ? '' : ''))}"/>`;
       }
     }
     return s + '</svg>';
@@ -3985,7 +4092,7 @@ window.App = window.App || {};
   };
 
   /** Barras horizontales. items: [{label, pct (0-1), color, value}] */
-  C.hbars = (items) => `<div class="hbars">${items.map((it) => `<div class="hbar"><div class="hbar-top"><span class="hbar-label">${it.icon ? A.icon(it.icon, 14) : ''}${U.esc(it.label)}</span><span class="hbar-val">${U.esc(it.value)}</span></div>${A.ui.bar(it.pct, it.color)}</div>`).join('')}</div>`;
+  C.hbars = (items) => `<div class="hbars">${items.map((it) => { const t = it.act ? 'button' : 'div'; return `<${t} class="hbar${it.act ? ' tap' : ''}" ${it.act || ''}><span class="hbar-top"><span class="hbar-label">${it.icon ? A.icon(it.icon, 14) : ''}${U.esc(it.label)}</span><span class="hbar-val">${U.esc(it.value)}</span></span>${A.ui.bar(it.pct, it.color)}</${t}>`; }).join('')}</div>`;
 
   /* Tooltip global */
   C.initTooltips = () => {
@@ -3999,6 +4106,7 @@ window.App = window.App || {};
       const x = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 12); tip.style.transform = `translate(${Math.max(8, x)}px, ${e.clientY - tip.offsetHeight - 12}px)`;
     });
     document.addEventListener('scroll', () => tip.classList.remove('show'), true);
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-action]')) tip.classList.remove('show'); }, true);
   };
   A.C = C;
 })(window.App);
@@ -4387,9 +4495,120 @@ window.App = window.App || {};
 
 </script>
 <script>
+/* Desgloses: al tocar un número o una gráfica se abre de qué está hecho. Solo lee; no guarda nada. */
+(function (A) {
+  const U = A.U, S = A.S, D = A.D, ui = A.ui;
+  const X = {};
+  const MAX_ROWS = 120;
+
+  /* ---------- Piezas ---------- */
+  /** Con `act` la fila es un botón: cierra este desglose y ejecuta esa acción. */
+  const row = ({ icon = 'check', color = 'var(--accent)', title, sub = '', val = '', act = '', bar = null }) => {
+    const tag = act ? 'button type="button" data-close' : 'div';
+    return `<${tag} class="dr-row" ${act}><span class="dr-ic" style="--c:${U.esc(color)}">${A.icon(icon, 15)}</span><span class="dr-main"><span class="dr-title">${U.esc(title)}</span>${sub ? `<span class="muted xsmall">${sub}</span>` : ''}${bar == null ? '' : ui.bar(bar)}</span>${val !== '' ? `<strong class="dr-val">${val}</strong>` : ''}${act ? A.icon('chevronRight', 14) : ''}</${act ? 'button' : 'div'}>`;
+  };
+  const edit = (action, id) => `data-action="${action}" data-id="${U.esc(id)}"`;
+  const taskRow = (t, val = '') => row({ icon: 'checkSquare', color: S.category(t.category).color, title: t.title, sub: U.esc(S.category(t.category).name), val, act: edit('task-edit', t.id) });
+  const habitRow = (h, k, val = '') => row({ icon: h.icon, color: h.color, title: h.name, sub: D.dayTarget(h) > 1 ? `${D.count(h, k)} de ${D.dayTarget(h)}` : '', val, act: edit('habit-detail', h.id) });
+  const sessRow = (s, withDay = false) => {
+    const t = s.taskId ? S.get('tasks', s.taskId) : null, sub = D.subject(s.subjectId), tag = D.tag(s.tag), n = D.pomosOf(s);
+    const title = t ? t.title : s.taskTitle || (sub ? sub.name : tag ? tag.name : 'Concentración');
+    return row({ icon: 'timer', color: sub ? sub.color : tag ? tag.color : 'var(--accent)', title, val: U.fmtMin((s.focusMs || 0) / 60000), act: t ? edit('task-edit', t.id) : '',
+      sub: [withDay ? U.fmtDay(U.keyOf(s.end)) : '', `${U.fmtTs(s.start)} – ${U.fmtTs(s.end)}`, n ? U.plural(n, 'pomodoro', 'pomodoros') : ''].filter(Boolean).join(' · ') });
+  };
+  const workRow = (w) => row({ icon: 'dumbbell', title: w.name || 'Entreno', sub: [U.fmtMin(Math.round(A.TR.durationSec(w) / 60)), w.volume ? A.TR.fmtVol(w.volume) : ''].filter(Boolean).join(' · '), act: `data-action="go" data-to="#entreno?w=${U.esc(w.id)}"` });
+  const tasksOn = (k) => S.data.tasks.filter((t) => t.status === 'done' && t.completedAt && U.keyOf(t.completedAt) === k);
+  const workoutsOn = (k) => S.data.workouts.filter((w) => w.status === 'done' && w.date === k);
+  const section = (title, rows, extra = '') => (rows.length ? `<h4 class="dr-h">${title}${extra}</h4><div class="dr-list">${rows.join('')}</div>` : '');
+  const dayTitle = (k) => (k === U.today() ? 'Tu día' : U.cap(U.fmtDayLong(k)));
+  const open = (title, body) => ui.modal({ title, cancelLabel: 'Cerrar', body: `<div class="drill">${body}</div>` });
+
+  /* ---------- Un día: de dónde sale el porcentaje, qué falta y qué se hizo ---------- */
+  X.parts = (m) => [
+    m.tasksDen ? { id: 'tasks', icon: 'checkSquare', name: 'Tareas', pct: m.tasksNum / m.tasksDen, text: `${m.tasksNum} de ${m.tasksDen}` } : null,
+    m.habitsScheduled ? { id: 'habits', icon: 'repeat', name: 'Hábitos', pct: m.habitsDone / m.habitsScheduled, text: `${m.habitsDone} de ${m.habitsScheduled}` } : null,
+    m.focusPct != null ? { id: 'focus', icon: 'timer', name: 'Enfoque', pct: m.focusPct, text: `${U.fmtMin(m.focusMin)} de ${U.fmtMin(S.settings.dailyFocusGoal)}` } : null,
+  ].filter(Boolean);
+  X.day = (k) => {
+    if (k > U.today()) return;
+    const m = D.dayMetrics(k), today = k === U.today(), parts = X.parts(m), n = parts.length;
+    const out = [m.tasksDen ? '' : 'tareas con esa fecha', m.habitsScheduled ? '' : 'hábitos programados'].filter(Boolean);
+    const plus = (x) => `<span class="dr-plus">+${Math.max(1, Math.round(x * 100))}%</span>`;
+    const missing = [];
+    if (today && n) {
+      for (const t of S.data.tasks.filter((t) => t.due === k && t.status !== 'done').sort(D.taskSort)) missing.push(taskRow(t, plus(1 / m.tasksDen / n)));
+      for (const h of D.habitsForDay(k).filter((h) => !D.isDone(h, k))) missing.push(habitRow(h, k, plus(1 / m.habitsScheduled / n)));
+      if (m.focusPct != null && m.focusPct < 1) missing.push(row({ icon: 'play', title: `${U.fmtMin(Math.ceil(S.settings.dailyFocusGoal - m.focusMin))} de enfoque`, sub: 'Para llegar a tu meta diaria', val: plus((1 - m.focusPct) / n), act: 'data-action="go" data-to="#enfoque"' }));
+    }
+    const late = today ? S.data.tasks.filter((t) => t.status !== 'done' && t.due && t.due < k).length : 0;
+    const sum = parts.map((p) => U.pct(p.pct)).join(' + ');
+    const did = [...m.sessions.slice().sort((a, b) => a.start - b.start).map((s) => sessRow(s)), ...tasksOn(k).map((t) => taskRow(t)), ...D.habitsForDay(k).filter((h) => D.isDone(h, k)).map((h) => habitRow(h, k)), ...workoutsOn(k).map(workRow)];
+    open(dayTitle(k), `
+      <div class="dr-top">${ui.ring(m.pct, { size: 96, stroke: 9, inner: `<strong class="dr-big">${U.pct(m.pct)}</strong>` })}
+        <div><strong>${n > 1 ? `Es el promedio de ${n} partes` : n ? `Solo cuenta una parte: ${parts[0].name.toLowerCase()}` : 'Sin nada que medir'}</strong>${n > 1 ? `<span class="muted small">(${sum}) ÷ ${n} = ${U.pct(m.pct)}</span>` : ''}</div></div>
+      ${parts.map((p) => `<div class="hbar"><div class="hbar-top"><span class="hbar-label">${A.icon(p.icon, 14)}${p.name} <span class="muted small">${p.text}</span></span><span class="hbar-val">${U.pct(p.pct)}</span></div>${ui.bar(p.pct)}</div>`).join('')}
+      ${out.length ? `<p class="muted xsmall">${today ? 'Hoy' : 'Ese día'} no ${today ? 'tienes' : 'tenías'} ${out.join(' ni ')}, así que no ${today ? 'cuentan' : 'contaron'}.</p>` : ''}
+      ${late ? `<p class="muted xsmall">${late === 1 ? 'Tu tarea atrasada no baja' : `Tus ${late} tareas atrasadas no bajan`} el porcentaje; si ${late === 1 ? 'la terminas' : 'las terminas'} hoy, ${late === 1 ? 'suma' : 'suman'}.</p>` : ''}
+      ${today && n && !missing.length ? '<p class="small dr-done">Cumpliste todo lo de hoy.</p>' : ''}
+      ${section('Te falta', missing, '<span class="muted xsmall">lo que sube cada cosa</span>')}
+      ${section(today ? 'Lo que llevas' : 'Lo que hiciste', did)}
+      ${!did.length && !today ? '<p class="muted small">No hay actividad registrada ese día.</p>' : ''}`);
+  };
+
+  /* ---------- Un dato en un periodo: día por día ---------- */
+  const METRICS = {
+    focus: { title: 'Concentración', val: (m) => m.focusMin, fmt: (v) => U.fmtMin(v), items: (m) => m.sessions.map((s) => sessRow(s)) },
+    pomos: { title: 'Pomodoros', val: (m) => m.pomodoros, fmt: String, items: (m) => m.sessions.filter((s) => D.pomosOf(s)).map((s) => sessRow(s)) },
+    tasks: { title: 'Tareas completadas', val: (m) => m.tasksCompleted, fmt: String, items: (m) => tasksOn(m.key).map((t) => taskRow(t)) },
+    habits: { title: 'Hábitos cumplidos', val: (m) => m.habitsDone, fmt: String, row: (m) => `${m.habitsDone} de ${m.habitsScheduled}`, items: (m) => D.habitsForDay(m.key).map((h) => habitRow(h, m.key, D.isDone(h, m.key) ? A.icon('check', 15) : '<span class="muted xsmall">pendiente</span>')) },
+    pct: { title: 'Productividad', val: (m) => m.pct, fmt: (v) => U.pct(v), avg: true },
+    workouts: { title: 'Entrenos', val: (m) => workoutsOn(m.key).length, fmt: String, items: (m) => workoutsOn(m.key).map(workRow) },
+  };
+  const span = (a, b) => (a === b ? (a === U.today() ? 'Hoy' : U.fmtDayLong(a)) : `${U.fmtDay(a)} – ${U.fmtDay(b)}`);
+  X.metric = (id, from, to, { wd = null } = {}) => {
+    const M = METRICS[id], today = U.today(); if (!M) return; if (to > today) to = today; if (from > to) return;
+    if (from === to && M.items) {
+      const m = D.dayMetrics(from), rows = M.items(m);
+      open(M.title, `<div class="dr-sum"><strong>${(M.row || ((x) => M.fmt(M.val(x))))(m)}</strong><span class="muted small">${span(from, to)}</span></div>${rows.length ? `<div class="dr-list">${rows.join('')}</div>` : '<p class="muted small">Todavía no hay nada registrado.</p>'}
+        ${id === 'pomos' && rows.length && S.settings.pomodoro.pool !== false ? `<p class="muted xsmall">Tus minutos se juntan: cada ${D.poolMin()} min cuentan como un pomodoro, aunque vengan de varias sesiones.</p>` : ''}`);
+      return;
+    }
+    if (from === to) { X.day(from); return; }
+    const ms = U.range(from, to).filter((k) => wd == null || U.weekday(k) === wd).map(D.dayMetrics), on = ms.filter((m) => M.val(m) > 0).reverse();
+    const total = U.sum(on, M.val), max = Math.max(...on.map(M.val), 0.0001);
+    open(wd == null ? M.title : `${M.title} · ${U.DAY_NAMES[wd]}`, `<div class="dr-sum"><strong>${M.fmt(M.avg ? total / Math.max(1, on.length) : total)}</strong><span class="muted small">${M.avg ? `de media en ${U.plural(on.length, 'día con actividad', 'días con actividad')}` : `en ${U.plural(on.length, 'día', 'días')}`} · ${span(from, to)}</span></div>
+      ${on.length ? `<div class="dr-list">${on.slice(0, MAX_ROWS).map((m) => row({ icon: 'calendar', title: U.cap(U.fmtDayLong(m.key)), val: (M.row || ((x) => M.fmt(M.val(x))))(m), bar: M.val(m) / max, act: `data-action="drill-day" data-date="${m.key}"` })).join('')}</div>${on.length > MAX_ROWS ? `<p class="muted xsmall">Se muestran los ${MAX_ROWS} días más recientes.</p>` : ''}` : '<p class="muted small">No hay nada registrado en este periodo.</p>'}`);
+  };
+  /** Sesiones de una categoría ('_none' = sin tarea). */
+  X.category = (id, from, to) => {
+    const xs = S.data.sessions.filter((s) => { if (s.type !== 'work') return false; const k = U.keyOf(s.end); if (k < from || k > to) return false; const t = s.taskId ? S.get('tasks', s.taskId) : null; return (s.category || (t && t.category) || '_none') === id; }).sort((a, b) => b.end - a.end);
+    open(id === '_none' ? 'Sin tarea' : S.category(id).name, `<div class="dr-sum"><strong>${U.fmtMin(U.sum(xs, (s) => s.focusMs || 0) / 60000)}</strong><span class="muted small">en ${U.plural(xs.length, 'sesión', 'sesiones')} · ${span(from, to)}</span></div><div class="dr-list">${xs.slice(0, MAX_ROWS).map((s) => sessRow(s, true)).join('')}</div>${xs.length > MAX_ROWS ? `<p class="muted xsmall">Se muestran las ${MAX_ROWS} sesiones más recientes.</p>` : ''}`);
+  };
+
+  /* ---------- Racha ---------- */
+  X.streakBody = (weeks = 5, close = false) => {
+    const st = A.Turtle.stats(), today = U.today(), from = U.addDays(U.startOfWeek(today, S.settings.firstDay), -7 * (weeks - 1));
+    const msg = st.today ? 'Ya hiciste el de hoy.' : st.current ? 'Haz un pomodoro hoy para no perderla.' : 'Empieza una con un pomodoro hoy.';
+    return `<div class="dr-streak"><div class="dr-sum ${st.today ? 'lit' : ''}">${A.icon('flame', 26)}<strong>${U.plural(st.current, 'día', 'días')}</strong><span class="muted small">Mejor racha: ${U.plural(st.best, 'día', 'días')}</span></div>
+      <p class="muted small">${msg}</p>
+      <div class="dr-cal">${U.weekdaysOrdered(S.settings.firstDay).map((d) => `<span class="muted xsmall">${U.DAY_LETTER[d]}</span>`).join('')}${U.range(from, U.addDays(from, weeks * 7 - 1)).map((k) => { const on = st.days.has(k); return k > today ? '<i></i>' : `<button type="button" ${close ? 'data-close' : ''} class="${on ? 'on' : ''} ${k === today ? 'now' : ''}" data-action="drill-day" data-date="${k}" aria-label="${U.fmtDayLong(k)}: ${on ? 'con pomodoro' : 'sin pomodoro'}">${+k.slice(8)}</button>`; }).join('')}</div></div>`;
+  };
+
+  /* ---------- Acciones y atributos para marcar algo como tocable ---------- */
+  X.attr = (m, from, to = from, extra = '') => `data-action="drill" data-m="${m}" data-from="${from}" data-to="${to}" ${extra}`;
+  X.dayAttr = (k) => (k > U.today() ? '' : `data-action="drill-day" data-date="${k}"`);
+  A.act('drill', (el) => { const d = el.dataset; X.metric(d.m, d.from, d.to, { wd: d.wd == null ? null : +d.wd }); });
+  A.act('drill-day', (el) => X.day(el.dataset.date));
+  A.act('drill-cat', (el) => X.category(el.dataset.cat, el.dataset.from, el.dataset.to));
+  A.act('drill-streak', () => open('Racha de Pomodoro', X.streakBody(5, true)));
+  A.Drill = X;
+})(window.App);
+
+</script>
+<script>
 /* Panel principal: visión general del día. */
 (function (A) {
-  const U = A.U, S = A.S, D = A.D, ui = A.ui, V = A.V;
+  const U = A.U, S = A.S, ui = A.ui;
 
   const LINES = [
     'La constancia vence a la intensidad.',
@@ -4405,64 +4624,11 @@ window.App = window.App || {};
   ];
   const greeting = () => { const m = U.nowMinutes(); return m < 300 ? 'Buenas noches' : m < 720 ? 'Buenos días' : m < 1200 ? 'Buenas tardes' : 'Buenas noches'; };
 
-  function upcoming(limit = 6) {
-    const today = U.today(), now = U.nowMinutes();
-    const items = [];
-    for (const e of S.data.events) {
-      if (e.date < today || e.date > U.addDays(today, 14)) continue;
-      if (e.date === today && !e.allDay && U.timeToMin(e.end) < now) continue;
-      items.push({ kind: 'event', sort: e.date + (e.allDay ? '00:00' : e.start), date: e.date, time: e.allDay ? 'Todo el día' : `${U.fmtTime(e.start)} – ${U.fmtTime(e.end)}`, title: e.title, cat: e.category, id: e.id, live: e.date === today && !e.allDay && U.timeToMin(e.start) <= now });
-    }
-    for (const t of S.data.tasks) {
-      if (t.status === 'done' || !t.due || t.due < today || t.due > U.addDays(today, 14)) continue;
-      if (t.due === today && !t.time) continue; // las de hoy sin hora ya aparecen en "Tareas de hoy"
-      items.push({ kind: 'task', sort: t.due + (t.time || '23:59'), date: t.due, time: t.time ? U.fmtTime(t.time) : 'Sin hora', title: t.title, cat: t.category, id: t.id, overdue: D.isOverdue(t) });
-    }
-    return items.sort((a, b) => a.sort.localeCompare(b.sort)).slice(0, limit);
-  }
-
-  function timerCard() {
-    const st = A.T.state(); const task = st.taskId ? S.get('tasks', st.taskId) : null;
-    const running = st.status === 'running';
-    return `<section class="card timer-card">
-      <div class="card-head"><h3>${A.icon('timer', 16)}Pomodoro</h3><button class="btn btn-ghost btn-sm" data-action="go" data-to="#enfoque">Abrir</button></div>
-      <div class="timer-card-body">
-        ${ui.ring(A.T.progress(), { size: 92, stroke: 7, cls: 'ring-sm', color: st.mode === 'work' ? 'var(--accent)' : 'var(--ok)', inner: `<span class="mono" data-t="clock">${A.T.clockText()}</span>` }).replace('class="ring-bar"', 'class="ring-bar" data-t="ring"')}
-        <div class="timer-card-info">
-          <div class="eyebrow">${A.T.MODES[st.mode]}${st.status === 'paused' ? ' · En pausa' : ''}</div>
-          <div class="timer-task">${task ? U.esc(task.title) : '<span class="muted">Sin tarea asociada</span>'}</div>
-          <div class="btn-row">
-            <button class="btn btn-primary btn-sm" data-action="timer-toggle">${A.icon(running ? 'pause' : 'play', 14)}${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}</button>
-            ${st.status !== 'idle' && A.T.isFree() ? `<button class="btn btn-ghost btn-sm" data-action="timer-finish">${A.icon('check', 14)}Terminar</button>` : st.status !== 'idle' ? `<button class="btn btn-ghost btn-sm" data-action="timer-skip">${A.icon('skip', 14)}Saltar</button>` : ''}
-          </div>
-        </div>
-      </div></section>`;
-  }
-
-  function uniCard(today) {
-    if (!D.classesOn || (!S.data.subjects.length && !S.data.exams.length)) return '';
-    const now = U.nowMinutes();
-    const classes = D.classesOn(today);
-    const exams = D.upcomingExams(21).slice(0, 4);
-    if (!classes.length && !exams.length) return '';
-    return `<section class="card uni-card">
-      <div class="card-head"><h3>${A.icon('book', 16)}Universidad</h3><button class="btn btn-ghost btn-sm" data-action="go" data-to="#universidad">Abrir</button></div>
-      ${exams.length ? `<div class="uni-exams">${exams.map((e) => { const s = D.subject(e.subjectId); const n = U.diffDays(today, e.date); return `<button class="uni-ex u-${D.urgency(e.date)}" style="--c:${s ? s.color : 'var(--accent)'}" data-action="exam-edit" data-id="${e.id}"><span class="uni-ex-n">${n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `<strong>${n}</strong> días`}</span><span class="uni-ex-t">${U.esc(e.title)}</span><span class="muted xsmall">${D.EXAM_TYPES[e.type] || ''}${s ? ' · ' + U.esc(s.name) : ''}</span></button>`; }).join('')}</div>` : ''}
-      ${classes.length ? `<div class="uni-today"><span class="muted xsmall">Clases de hoy</span>${classes.map(({ sub, c }) => { const live = now >= U.timeToMin(c.start) && now < U.timeToMin(c.end); const past = now >= U.timeToMin(c.end); return `<button class="uni-class ${live ? 'live' : ''} ${past ? 'past' : ''}" style="--c:${sub.color}" data-action="subject-edit" data-id="${sub.id}"><span class="mono xsmall">${U.fmtTime(c.start)}</span><span>${U.esc(sub.name)}</span>${live ? '<span class="badge b-live">Ahora</span>' : c.place || sub.room ? `<span class="muted xsmall">${U.esc(c.place || sub.room)}</span>` : ''}</button>`; }).join('')}</div>` : ''}
-    </section>`;
-  }
-
   A.views.dashboard = {
     title: 'Inicio',
     render() {
-      const today = U.today(); const m = D.dayMetrics(today);
-      const pending = D.pendingToday().sort(D.taskSort);
-      const doneToday = S.data.tasks.filter((t) => t.status === 'done' && t.completedAt && U.keyOf(t.completedAt) === today);
-      const habits = D.habitsForDay(today);
-      const habitsShown = S.settings.habitsShowDone ? habits : habits.filter((h) => !D.isDone(h, today));
+      const today = U.today();
       const line = LINES[(U.diffDays('2024-01-01', today) % LINES.length + LINES.length) % LINES.length];
-      const up = upcoming();
-      const goal = S.settings.dailyFocusGoal, streak = A.Turtle.stats();
       const empty = !S.data.tasks.length && !S.data.habits.length && !S.data.sessions.length && !S.data.events.length;
 
       return `<div class="view-dashboard">
@@ -4484,52 +4650,12 @@ window.App = window.App || {};
 
         ${empty ? `<section class="card onboarding"><div><h3>Empieza a organizar tu día</h3><p class="muted">Crea tu primera tarea, define un hábito o inicia una sesión de concentración. Todo lo que registres se guarda, se sincroniza entre tus dispositivos y alimenta tus estadísticas.</p></div></section>` : ''}
 
-        <section class="card summary">
-          <div class="summary-ring">
-            ${ui.ring(m.pct, { size: 132, stroke: 11, inner: `<strong class="big">${Math.round(m.pct * 100)}<small>%</small></strong><span class="muted small">del día</span>` })}
-          </div>
-          <div class="summary-stats">
-            <div class="stat"><span class="stat-label">Tareas completadas</span><span class="stat-value">${m.tasksCompleted}</span></div>
-            <div class="stat"><span class="stat-label">Tareas pendientes</span><span class="stat-value">${pending.length}</span></div>
-            <div class="stat"><span class="stat-label">Hábitos</span><span class="stat-value">${m.habitsDone}<small>/${m.habitsScheduled}</small></span></div>
-            <div class="stat"><span class="stat-label">Concentración</span><span class="stat-value">${Math.round(m.focusMin)}<small> min</small></span></div>
-            <div class="stat"><span class="stat-label">Pomodoros</span><span class="stat-value">${m.pomodoros}</span></div>
-            <div class="stat"><span class="stat-label">Racha Pomodoro</span><span class="stat-value stat-streak ${streak.today ? 'lit' : ''}" ${streak.current && !streak.today ? 'title="Completa un pomodoro hoy para no perderla"' : ''}>${A.icon('flame', 18)}${streak.current}<small> ${streak.current === 1 ? 'día' : 'días'}</small></span></div>
-          </div>
-          <div class="summary-break">
-            ${[['Tareas del día', m.tasksPct, 'checkSquare'], ['Hábitos', m.habitsPct, 'repeat'], [`Enfoque (meta ${U.fmtMin(goal)})`, m.focusPct, 'timer']].filter((x) => x[1] != null).map(([l, p, ic]) => `<div class="hbar"><div class="hbar-top"><span class="hbar-label">${A.icon(ic, 14)}${l}</span><span class="hbar-val">${U.pct(p)}</span></div>${ui.bar(p)}</div>`).join('') || '<p class="muted small">Planifica tareas o hábitos para hoy para ver tu progreso.</p>'}
-          </div>
-        </section>
-
-        <div class="dash-grid">
-          <div class="col">
-            <section class="card">
-              <div class="card-head"><h3>${A.icon('checkSquare', 16)}Tareas de hoy</h3><button class="icon-btn" data-action="new-task" aria-label="Nueva tarea">${A.icon('plus')}</button></div>
-              <div class="list">${pending.length ? pending.slice(0, 8).map((t) => V.taskRow(t, { showDue: t.due !== today })).join('') : ui.empty('inbox', doneToday.length ? 'Todo listo por hoy' : 'Nada pendiente para hoy', doneToday.length ? `Completaste ${U.plural(doneToday.length, 'tarea', 'tareas')}.` : 'Añade una tarea para planificar tu día.')}
-              ${pending.length > 8 ? `<button class="btn btn-ghost btn-sm more-link" data-action="go" data-to="#tareas">Ver ${pending.length - 8} más</button>` : ''}</div>
-              ${doneToday.length && pending.length ? `<details class="done-fold"><summary>${U.plural(doneToday.length, 'completada', 'completadas')} hoy</summary><div class="list">${doneToday.map((t) => V.taskRow(t)).join('')}</div></details>` : ''}
-            </section>
-            ${A.Notes ? A.Notes.homeCard() : ''}
-            <section class="card">
-              <div class="card-head"><h3>${A.icon('clock', 16)}Próximas actividades</h3><button class="icon-btn" data-action="go" data-to="#calendario" aria-label="Abrir calendario">${A.icon('calendar')}</button></div>
-              <div class="list">${up.length ? up.map((it) => `<div class="up-row ${it.live ? 'live' : ''}" data-action="${it.kind === 'event' ? 'event-open' : 'task-edit'}" data-id="${it.id}" role="button" tabindex="0">
-                  <span class="up-bar" style="background:${S.category(it.cat).color}"></span>
-                  <div><div class="up-title">${U.esc(it.title)}</div><div class="task-meta"><span class="meta">${it.kind === 'event' ? A.icon('calendar', 13) : A.icon('checkSquare', 13)}${U.relDay(it.date)} · ${it.time}</span>${it.live ? '<span class="badge b-live">Ahora</span>' : ''}</div></div>
-                </div>`).join('') : ui.empty('calendar', 'Sin actividades próximas', 'Los eventos y tareas con fecha aparecerán aquí.')}</div>
-            </section>
-          </div>
-          <div class="col">
-            ${uniCard(today)}
-            ${timerCard()}
-            <section class="card">
-              <div class="card-head"><h3>${A.icon('repeat', 16)}Hábitos de hoy</h3><button class="icon-btn" data-action="new-habit" aria-label="Nuevo hábito">${A.icon('plus')}</button></div>
-              <div class="list">${habitsShown.length ? habitsShown.map((h) => V.habitRow(h, today)).join('') : ui.empty('repeat', habits.length ? 'Hábitos de hoy completados' : 'Sin hábitos para hoy', habits.length ? 'Buen trabajo manteniendo la constancia.' : 'Crea un hábito para empezar a construir constancia.')}</div>
-            </section>
-          </div>
-        </div>
+        ${A.Home.grid()}
       </div>`;
     },
+    mount(root) { A.Home.mount(root); },
   };
+
   /* ---------- Accesos rápidos (enlaces a plataformas) ---------- */
   const LINK_COLORS = ['#9F1D3F', '#C8323C', '#D6457A', '#D08A2E', '#2E9E6A', '#1F9BA6', '#2F7BF6', '#5E6AD2', '#7C5CC4', '#5B6270'];
   A.F.links = () => {
@@ -4581,6 +4707,224 @@ window.App = window.App || {};
   A.act('links-edit', () => A.F.links());
 
   A.act('event-open', (el) => { const e = S.get('events', el.dataset.id); if (e) A.F.event(e); });
+})(window.App);
+
+</script>
+<script>
+/* Tarjetas de Inicio: catálogo, orden, tamaño y visibilidad, por separado para computadora y celular.
+   settings.home[disp] = { v: 0|1, list: [{ id, s }] }: v 0 = acomodo original; s = tamaño ('s' chica, 'm' mediana, 'l' grande). */
+(function (A) {
+  const U = A.U, S = A.S, D = A.D, ui = A.ui, V = A.V;
+  const H = {};
+  const go = (to) => `data-action="go" data-to="${to}"`;
+
+  function upcoming(limit = 6) {
+    const today = U.today(), now = U.nowMinutes();
+    const items = [];
+    for (const e of S.data.events) {
+      if (e.date < today || e.date > U.addDays(today, 14)) continue;
+      if (e.date === today && !e.allDay && U.timeToMin(e.end) < now) continue;
+      items.push({ kind: 'event', sort: e.date + (e.allDay ? '00:00' : e.start), date: e.date, time: e.allDay ? 'Todo el día' : `${U.fmtTime(e.start)} – ${U.fmtTime(e.end)}`, title: e.title, cat: e.category, id: e.id, live: e.date === today && !e.allDay && U.timeToMin(e.start) <= now });
+    }
+    for (const t of S.data.tasks) {
+      if (t.status === 'done' || !t.due || t.due < today || t.due > U.addDays(today, 14)) continue;
+      if (t.due === today && !t.time) continue; // las de hoy sin hora ya aparecen en "Tareas de hoy"
+      items.push({ kind: 'task', sort: t.due + (t.time || '23:59'), date: t.due, time: t.time ? U.fmtTime(t.time) : 'Sin hora', title: t.title, cat: t.category, id: t.id, overdue: D.isOverdue(t) });
+    }
+    return items.sort((a, b) => a.sort.localeCompare(b.sort)).slice(0, limit);
+  }
+
+  function timerCard() {
+    const st = A.T.state(); const task = st.taskId ? S.get('tasks', st.taskId) : null;
+    const running = st.status === 'running';
+    return `<section class="card timer-card">
+      <div class="card-head"><h3>${A.icon('timer', 16)}Pomodoro</h3><button class="btn btn-ghost btn-sm" data-action="go" data-to="#enfoque">Abrir</button></div>
+      <div class="timer-card-body">
+        ${ui.ring(A.T.progress(), { size: 92, stroke: 7, cls: 'ring-sm', color: st.mode === 'work' ? 'var(--accent)' : 'var(--ok)', inner: `<span class="mono" data-t="clock">${A.T.clockText()}</span>` }).replace('class="ring-bar"', 'class="ring-bar" data-t="ring"')}
+        <div class="timer-card-info">
+          <div class="eyebrow">${A.T.MODES[st.mode]}${st.status === 'paused' ? ' · En pausa' : ''}</div>
+          <div class="timer-task">${task ? U.esc(task.title) : '<span class="muted">Sin tarea asociada</span>'}</div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" data-action="timer-toggle">${A.icon(running ? 'pause' : 'play', 14)}${running ? 'Pausar' : st.status === 'paused' ? 'Reanudar' : 'Iniciar'}</button>
+            ${st.status !== 'idle' && A.T.isFree() ? `<button class="btn btn-ghost btn-sm" data-action="timer-finish">${A.icon('check', 14)}Terminar</button>` : st.status !== 'idle' ? `<button class="btn btn-ghost btn-sm" data-action="timer-skip">${A.icon('skip', 14)}Saltar</button>` : ''}
+          </div>
+        </div>
+      </div></section>`;
+  }
+
+  function uniCard(today) {
+    if (!D.classesOn || (!S.data.subjects.length && !S.data.exams.length)) return '';
+    const now = U.nowMinutes();
+    const classes = D.classesOn(today);
+    const exams = D.upcomingExams(21).slice(0, 4);
+    if (!classes.length && !exams.length) return '';
+    return `<section class="card uni-card">
+      <div class="card-head"><h3>${A.icon('book', 16)}Universidad</h3><button class="btn btn-ghost btn-sm" data-action="go" data-to="#universidad">Abrir</button></div>
+      ${exams.length ? `<div class="uni-exams">${exams.map((e) => { const s = D.subject(e.subjectId); const n = U.diffDays(today, e.date); return `<button class="uni-ex u-${D.urgency(e.date)}" style="--c:${s ? s.color : 'var(--accent)'}" data-action="exam-edit" data-id="${e.id}"><span class="uni-ex-n">${n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `<strong>${n}</strong> días`}</span><span class="uni-ex-t">${U.esc(e.title)}</span><span class="muted xsmall">${D.EXAM_TYPES[e.type] || ''}${s ? ' · ' + U.esc(s.name) : ''}</span></button>`; }).join('')}</div>` : ''}
+      ${classes.length ? `<div class="uni-today"><span class="muted xsmall">Clases de hoy</span>${classes.map(({ sub, c }) => { const live = now >= U.timeToMin(c.start) && now < U.timeToMin(c.end); const past = now >= U.timeToMin(c.end); return `<button class="uni-class ${live ? 'live' : ''} ${past ? 'past' : ''}" style="--c:${sub.color}" data-action="subject-edit" data-id="${sub.id}"><span class="mono xsmall">${U.fmtTime(c.start)}</span><span>${U.esc(sub.name)}</span>${live ? '<span class="badge b-live">Ahora</span>' : c.place || sub.room ? `<span class="muted xsmall">${U.esc(c.place || sub.room)}</span>` : ''}</button>`; }).join('')}</div>` : ''}
+    </section>`;
+  }
+
+  /* ---------- Versión chica: un dato y un toque ---------- */
+  const tile = (icon, label, value, sub, act) => `<button class="card hw-tile" ${act}><span class="hw-tile-top">${A.icon(icon, 15)}${label}</span><strong>${value}</strong><span class="muted xsmall">${sub || '&nbsp;'}</span></button>`;
+  const card = (icon, title, body, head = '', cls = '') => `<section class="card ${cls}"><div class="card-head"><h3>${A.icon(icon, 16)}${title}</h3>${head}</div>${body}</section>`;
+  const plusBtn = (action, label) => `<button class="icon-btn" data-action="${action}" aria-label="${label}">${A.icon('plus')}</button>`;
+  const openBtn = (to) => `<button class="btn btn-ghost btn-sm" ${go(to)}>Abrir</button>`;
+  const none = (t) => `<p class="muted small hw-none">${t}</p>`;
+
+  function summary(c) {
+    const m = c.m, X = A.Drill, t = c.today, streak = A.Turtle.stats();
+    const stat = (label, val, act, cls = '', extra = '') => `<button class="stat tap" ${act}><span class="stat-label">${label}</span><span class="stat-value ${cls}" ${extra}>${val}</span></button>`;
+    const bars = [['Tareas del día', m.tasksPct, 'checkSquare', 'tasks'], ['Hábitos', m.habitsPct, 'repeat', 'habits'], [`Enfoque (meta ${U.fmtMin(S.settings.dailyFocusGoal)})`, m.focusPct, 'timer', 'focus']].filter((x) => x[1] != null);
+    return `<section class="card summary">
+      <button class="summary-ring tap" ${X.dayAttr(t)} aria-label="${Math.round(m.pct * 100)}% del día. Ver cómo se calcula">${ui.ring(m.pct, { size: 132, stroke: 11, inner: `<strong class="big">${Math.round(m.pct * 100)}<small>%</small></strong><span class="muted small ring-more">del día${A.icon('chevronRight', 12)}</span>` })}</button>
+      <div class="summary-stats">
+        ${stat('Tareas completadas', m.tasksCompleted, X.attr('tasks', t))}
+        ${stat('Tareas pendientes', c.pending.length, go('#tareas'))}
+        ${stat('Hábitos', `${m.habitsDone}<small>/${m.habitsScheduled}</small>`, X.attr('habits', t))}
+        ${stat('Concentración', `${Math.round(m.focusMin)}<small> min</small>`, X.attr('focus', t))}
+        ${stat('Pomodoros', m.pomodoros, X.attr('pomos', t))}
+        ${stat('Racha Pomodoro', `${A.icon('flame', 18)}${streak.current}<small> ${streak.current === 1 ? 'día' : 'días'}</small>`, 'data-action="drill-streak"', `stat-streak ${streak.today ? 'lit' : ''}`, streak.current && !streak.today ? 'title="Completa un pomodoro hoy para no perderla"' : '')}
+      </div>
+      <div class="summary-break">${bars.map(([l, p, ic, id]) => `<button class="hbar tap" ${X.attr(id, t)}><span class="hbar-top"><span class="hbar-label">${A.icon(ic, 14)}${l}</span><span class="hbar-val">${U.pct(p)}</span></span>${ui.bar(p)}</button>`).join('') || '<p class="muted small">Planifica tareas o hábitos para hoy para ver tu progreso.</p>'}</div>
+    </section>`;
+  }
+  function tasksCard(c, big) {
+    const { pending, doneToday, today } = c, n = big ? 20 : 8;
+    return card('checkSquare', 'Tareas de hoy', `<div class="list">${pending.length ? pending.slice(0, n).map((t) => V.taskRow(t, { showDue: t.due !== today })).join('') : ui.empty('inbox', doneToday.length ? 'Todo listo por hoy' : 'Nada pendiente para hoy', doneToday.length ? `Completaste ${U.plural(doneToday.length, 'tarea', 'tareas')}.` : 'Añade una tarea para planificar tu día.')}
+      ${pending.length > n ? `<button class="btn btn-ghost btn-sm more-link" ${go('#tareas')}>Ver ${pending.length - n} más</button>` : ''}</div>
+      ${doneToday.length && pending.length ? `<details class="done-fold"><summary>${U.plural(doneToday.length, 'completada', 'completadas')} hoy</summary><div class="list">${doneToday.map((t) => V.taskRow(t)).join('')}</div></details>` : ''}`, plusBtn('new-task', 'Nueva tarea'));
+  }
+  const nextCard = (up) => card('clock', 'Próximas actividades', `<div class="list">${up.length ? up.map((it) => `<div class="up-row ${it.live ? 'live' : ''}" data-action="${it.kind === 'event' ? 'event-open' : 'task-edit'}" data-id="${it.id}" role="button" tabindex="0">
+      <span class="up-bar" style="background:${S.category(it.cat).color}"></span>
+      <div><div class="up-title">${U.esc(it.title)}</div><div class="task-meta"><span class="meta">${it.kind === 'event' ? A.icon('calendar', 13) : A.icon('checkSquare', 13)}${U.relDay(it.date)} · ${it.time}</span>${it.live ? '<span class="badge b-live">Ahora</span>' : ''}</div></div>
+    </div>`).join('') : ui.empty('calendar', 'Sin actividades próximas', 'Los eventos y tareas con fecha aparecerán aquí.')}</div>`, `<button class="icon-btn" ${go('#calendario')} aria-label="Abrir calendario">${A.icon('calendar')}</button>`);
+  function habitsCard(c) {
+    const shown = S.settings.habitsShowDone ? c.habits : c.habits.filter((h) => !D.isDone(h, c.today));
+    return card('repeat', 'Hábitos de hoy', shown.length ? `<div class="list hw-habits">${shown.map((h) => V.habitRow(h, c.today)).join('')}</div>` : ui.empty('repeat', c.habits.length ? 'Hábitos de hoy completados' : 'Sin hábitos para hoy', c.habits.length ? 'Buen trabajo manteniendo la constancia.' : 'Crea un hábito para empezar a construir constancia.'), plusBtn('new-habit', 'Nuevo hábito'));
+  }
+  const train = (c) => {
+    const TR = A.TR, act = TR.active(), done = S.data.workouts.filter((w) => w.status === 'done' && w.date === c.today), rs = TR.routinesForDay(c.today);
+    return { act, done, rs, week: TR.weekWorkouts().length, goal: TR.prefs().weeklyGoal };
+  };
+  function trainCard(c) {
+    const x = train(c);
+    const body = x.act ? `<div class="hw-line"><span><strong>${U.esc(x.act.name || 'Entreno')}</strong><span class="muted small">En curso</span></span><button class="btn btn-primary btn-sm" ${go('#entreno?w=' + x.act.id)}>Continuar</button></div>`
+      : x.done.length ? x.done.map((w) => `<div class="hw-line"><span><strong>${U.esc(w.name || 'Entreno')}</strong><span class="muted small">Terminado · ${U.fmtMin(Math.round(A.TR.durationSec(w) / 60))}</span></span><button class="btn btn-ghost btn-sm" ${go('#entreno?w=' + w.id)}>Ver</button></div>`).join('')
+        : x.rs.length ? x.rs.map((r) => `<div class="hw-line"><span><strong>${U.esc(r.name)}</strong><span class="muted small">${U.plural(r.items.length, 'ejercicio', 'ejercicios')}</span></span><button class="btn btn-primary btn-sm" data-action="tr-start" data-routine="${U.esc(r.id)}">${A.icon('play', 13)}Empezar</button></div>`).join('')
+          : `<div class="hw-line"><span class="muted small">No tienes rutina para hoy.</span><button class="btn btn-ghost btn-sm" data-action="tr-start-menu">Empezar</button></div>`;
+    return card('dumbbell', 'Entreno de hoy', `${body}${x.goal ? `<div class="hbar hw-week"><div class="hbar-top"><span class="hbar-label">Esta semana</span><span class="hbar-val">${x.week} de ${x.goal}</span></div>${ui.bar(x.week / x.goal)}</div>` : ''}`, openBtn('#entreno'));
+  }
+  function shopCard(big) {
+    const all = A.Shop.open(), n = big ? 20 : 6, gs = new Map(A.Shop.groups().map((g) => [g.id, g.color]));
+    return card('cart', 'Compras', all.length ? `<div class="list">${all.slice(0, n).map((i) => `<div class="hw-item"><button class="check" style="--cc:${U.esc(gs.get(i.group) || 'var(--accent)')}" data-action="shop-toggle" data-id="${U.esc(i.id)}" aria-label="Marcar como comprado: ${U.esc(i.title)}">${A.icon('check', 13)}</button><span>${U.esc(i.title)}${i.qty ? ` <span class="muted small">${U.esc(i.qty)}</span>` : ''}</span></div>`).join('')}</div>${all.length > n ? `<button class="btn btn-ghost btn-sm more-link" data-action="home-shop">Ver ${all.length - n} más</button>` : ''}` : none('No tienes nada por comprar.'), plusBtn('home-shop-add', 'Añadir a compras'));
+  }
+  function wishCard(big) {
+    const all = S.data.wishes.filter((w) => !w.done), n = big ? 20 : 5;
+    return card('gift', 'Wishlist', all.length ? `<div class="list">${all.slice(0, n).map((w) => `<button class="hw-item tap" data-action="wish-edit" data-id="${U.esc(w.id)}"><span>${U.esc(w.title)}</span>${w.price != null ? `<strong class="small">${U.money(w.price)}</strong>` : ''}</button>`).join('')}</div>${all.length > n ? `<button class="btn btn-ghost btn-sm more-link" data-action="home-wish">Ver ${all.length - n} más</button>` : ''}` : none('Tu wishlist está vacía.'), plusBtn('wish-new', 'Añadir a la wishlist'));
+  }
+  const goals = () => S.data.goals.map((g) => ({ g, p: D.goalProgress(g) })).filter((x) => x.p.status === 'ontrack' || x.p.status === 'behind').sort((a, b) => b.p.pct - a.p.pct);
+  const goalsCard = (big) => { const xs = goals(); return card('target', 'Objetivos', xs.length ? `<div class="hbars">${xs.slice(0, big ? 12 : 4).map(({ g, p }) => `<button class="hbar tap" ${go('#objetivos')}><span class="hbar-top"><span class="hbar-label">${U.esc(g.name)}</span><span class="hbar-val">${D.fmtGoalValue(g, p.current)} de ${g.target} ${U.esc(D.goalUnit(g) || '')}</span></span>${ui.bar(p.pct)}</button>`).join('')}</div>` : none('No tienes objetivos en curso.'), openBtn('#objetivos')); };
+  const week = () => A.Recap.data('week', A.Recap.start('week'));
+  function weekCard() {
+    const d = week();
+    return card('chart', 'Tu semana', `<div class="dr-sum"><strong>${U.fmtMin(d.focusMin)}</strong><span class="muted small">${U.plural(d.pomos, 'pomodoro', 'pomodoros')} en ${U.plural(d.days, 'día', 'días')}</span></div>${A.C.bars(d.bars.map((b) => ({ ...b, act: A.Drill.dayAttr(b.key) })), { height: 170, width: 420, fmt: (v) => String(Math.round(v * 10) / 10).replace('.', ',') + 'h' })}`, '<button class="btn btn-ghost btn-sm" data-action="home-week">Resumen</button>');
+  }
+  function medalCard() {
+    const x = A.Medals.next(); if (!x) return card('medal', 'Próxima medalla', none('Ya ganaste todas las medallas.'));
+    return card('medal', 'Próxima medalla', `<button class="hw-medal tap" data-action="medal-open" data-id="${x.medal.id}">${A.Medals.art(x.medal, 0)}<span><strong>${U.esc(x.medal.name)}</strong><span class="muted small">${x.tierName} · ${x.text}</span>${ui.bar(x.pct)}</span></button>`, '<button class="btn btn-ghost btn-sm" data-action="home-medals">Ver todas</button>');
+  }
+
+  /* ---------- Catálogo ---------- */
+  const W = {
+    resumen: { name: 'Resumen del día', icon: 'target', small: (c) => tile('target', 'Tu día', `${Math.round(c.m.pct * 100)}<small>%</small>`, 'Ver cómo se calcula', A.Drill.dayAttr(c.today)), full: summary },
+    tareas: { name: 'Tareas de hoy', icon: 'checkSquare', small: (c) => tile('checkSquare', 'Tareas', c.pending.length, c.pending.length ? `pendiente${c.pending.length === 1 ? '' : 's'} · ${U.plural(c.doneToday.length, 'hecha', 'hechas')}` : c.doneToday.length ? 'Todo listo por hoy' : 'Nada pendiente', go('#tareas')), full: tasksCard },
+    notas: { name: 'Notas rápidas', icon: 'edit', small: () => { const n = A.Notes.list(); return tile('edit', 'Notas', n.length, n.length ? U.esc(n[0].text.slice(0, 60)) : 'Toca para apuntar', 'data-action="home-note"'); }, full: () => A.Notes.homeCard() },
+    proximas: { name: 'Próximas actividades', icon: 'clock', small: () => { const x = upcoming(1)[0]; return tile('clock', 'Lo próximo', x ? `<span class="hw-text">${U.esc(x.title)}</span>` : '—', x ? `${U.relDay(x.date)} · ${x.time}` : 'Sin actividades', go('#calendario')); }, full: (c, big) => nextCard(upcoming(big ? 14 : 6)) },
+    uni: { name: 'Universidad', icon: 'book', note: 'Se muestra cuando tengas clases hoy o exámenes cerca', small: () => { const e = D.upcomingExams()[0], n = e && U.diffDays(U.today(), e.date); return tile('book', 'Próximo examen', e ? (n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `${n}<small> días</small>`) : '—', e ? U.esc(e.title) : 'Nada pendiente', go('#universidad')); }, full: (c) => uniCard(c.today) },
+    pomodoro: { name: 'Pomodoro', icon: 'timer', small: () => { const st = A.T.state(); return tile('timer', 'Pomodoro', `<span data-t="clock">${A.T.clockText()}</span>`, st.status === 'idle' ? 'Toca para empezar' : `${A.T.MODES[st.mode]}${st.status === 'paused' ? ' · En pausa' : ''}`, go('#enfoque')); }, full: timerCard },
+    habitos: { name: 'Hábitos de hoy', icon: 'repeat', small: (c) => tile('repeat', 'Hábitos', `${c.m.habitsDone}<small>/${c.m.habitsScheduled}</small>`, !c.habits.length ? 'Sin hábitos para hoy' : c.m.habitsDone >= c.habits.length ? 'Completos por hoy' : 'cumplidos hoy', go('#habitos')), full: habitsCard },
+    racha: { name: 'Racha Pomodoro', icon: 'flame', small: () => { const s = A.Turtle.stats(); return tile('flame', 'Racha', `${s.current}<small> ${s.current === 1 ? 'día' : 'días'}</small>`, s.today ? 'Ya hiciste el de hoy' : s.current ? 'Falta el de hoy' : `Mejor: ${s.best}`, 'data-action="drill-streak"'); }, full: (c, big) => card('flame', 'Racha Pomodoro', A.Drill.streakBody(big ? 5 : 2)) },
+    semana: { name: 'Tu semana', icon: 'chart', small: () => { const d = week(); return tile('chart', 'Esta semana', U.fmtMin(d.focusMin), U.plural(d.pomos, 'pomodoro', 'pomodoros'), 'data-action="home-week"'); }, full: weekCard },
+    entreno: { name: 'Entreno de hoy', icon: 'dumbbell', small: (c) => { const x = train(c); return tile('dumbbell', 'Entreno', `${x.week}<small>/${x.goal}</small>`, x.act ? 'En curso' : x.done.length ? 'Ya entrenaste hoy' : x.rs.length ? U.esc(x.rs[0].name) : 'esta semana', go('#entreno')); }, full: trainCard },
+    medalla: { name: 'Próxima medalla', icon: 'medal', small: () => { const x = A.Medals.next(); return tile('medal', 'Próxima medalla', x ? `<span class="hw-text">${U.esc(x.medal.name)}</span>` : 'Todas', x ? x.text : 'Vitrina completa', 'data-action="home-medals"'); }, full: medalCard },
+    tortuga: { name: 'Tu tortuga', icon: 'star', small: () => `<button class="card hw-tile hw-turtle" data-action="turtle-open" aria-label="Personalizar tu tortuga"><span class="hw-tile-top">${A.icon('star', 15)}Tu tortuga</span>${A.Turtle.svg(A.Turtle.equipped(), 'Tu tortuga espacial')}</button>`, full: () => A.Turtle.card() },
+    compras: { name: 'Compras', icon: 'cart', small: () => { const n = A.Shop.open(); return tile('cart', 'Compras', n.length, n.length ? U.esc(n.slice(0, 3).map((i) => i.title).join(', ')) : 'Nada por comprar', 'data-action="home-shop"'); }, full: (c, big) => shopCard(big) },
+    wishlist: { name: 'Wishlist', icon: 'gift', small: () => { const n = S.data.wishes.filter((w) => !w.done); return tile('gift', 'Wishlist', n.length, n.length ? U.esc(n[0].title) : 'Vacía', 'data-action="home-wish"'); }, full: (c, big) => wishCard(big) },
+    objetivos: { name: 'Objetivos', icon: 'flag', small: () => { const x = goals(); return tile('flag', 'Objetivos', x.length, x.length ? `${U.esc(x[0].g.name)} · ${U.pct(x[0].p.pct)}` : 'Ninguno en curso', go('#objetivos')); }, full: (c, big) => goalsCard(big) },
+  };
+  A.act('home-note', () => A.F.note());
+  A.act('home-shop', () => A.Shop.show('list'));
+  A.act('home-wish', () => A.Shop.show('wish'));
+  A.act('home-shop-add', () => A.F.shopQuick());
+  A.act('home-week', () => A.Recap.show('week'));
+  A.act('home-medals', () => A.StatsTab.set('medals'));
+
+  /* ---------- Acomodo ---------- */
+  const DEF = {
+    desk: [['resumen', 'l'], ['tareas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm'], ['notas', 'm'], ['proximas', 'm']],
+    phone: [['resumen', 'l'], ['tareas', 'm'], ['notas', 'm'], ['proximas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm']],
+  };
+  const phoneMq = matchMedia('(max-width: 767px)');
+  phoneMq.addEventListener('change', () => A.render());
+  H.device = () => (phoneMq.matches ? 'phone' : 'desk');
+  H.custom = (dev) => !!(S.settings.home && S.settings.home[dev] && S.settings.home[dev].v);
+  H.list = (dev) => {
+    if (!H.custom(dev)) return DEF[dev].map(([id, s]) => ({ id, s }));
+    const seen = new Set();
+    return S.settings.home[dev].list.filter((x) => x && W[x.id] && !seen.has(x.id) && seen.add(x.id)).map((x) => ({ id: x.id, s: /^[sml]$/.test(x.s) ? x.s : 'm' }));
+  };
+  H.save = (dev, list) => S.setSettings({ home: { [dev]: { v: 1, list } } });
+  H.grid = () => {
+    const today = U.today(), c = { today, m: D.dayMetrics(today), pending: D.pendingToday().sort(D.taskSort), doneToday: S.data.tasks.filter((t) => t.status === 'done' && t.completedAt && U.keyOf(t.completedAt) === today), habits: D.habitsForDay(today) };
+    return `<div class="home-grid">${H.list(H.device()).map(({ id, s }) => {
+      let html; try { html = s === 's' ? W[id].small(c) : W[id].full(c, s === 'l'); } catch (e) { console.error(e); html = card('alert', W[id].name, none('No se pudo mostrar esta tarjeta.')); }
+      return html ? `<div class="hw ${s}" data-w="${id}">${html}</div>` : '';
+    }).join('')}</div>`;
+  };
+  /** Acomoda las tarjetas sin huecos: cada una ocupa tantas filas de 4 px como mide. */
+  let ro = null;
+  H.mount = (root) => {
+    if (ro) ro.disconnect();
+    const g = root.querySelector('.home-grid'); if (!g) return;
+    const fit = (els) => { const hs = els.map((el) => el.firstElementChild ? el.firstElementChild.offsetHeight : 0); els.forEach((el, i) => { const v = `span ${Math.ceil((hs[i] + 16) / 4)}`; if (el.style.gridRowEnd !== v) el.style.gridRowEnd = v; }); };
+    fit([...g.children]); g.classList.add('fit');
+    ro = new ResizeObserver((es) => fit(es.map((e) => e.target.parentElement).filter((x) => x && x.isConnected)));
+    for (const el of g.children) ro.observe(el.firstElementChild);
+  };
+
+  /* ---------- Editor (en Ajustes) ---------- */
+  let dev = null;
+  const SIZES = [['s', 'Chica'], ['m', 'Mediana'], ['l', 'Grande']];
+  const editing = () => dev || H.device();
+  H.saveOrder = (ids) => { const by = new Map(H.list(editing()).map((x) => [x.id, x])); H.save(editing(), ids.map((id) => by.get(id)).filter(Boolean)); };
+  const focusOn = (id, sel) => requestAnimationFrame(() => requestAnimationFrame(() => { const r = document.querySelector(`.home-edit .nav-edit-row[data-path="${id}"]`); if (!r) return; const b = r.querySelector(sel); (b && !b.disabled ? b : r.querySelector('button:not(:disabled)')).focus({ preventScroll: true }); }));
+  A.act('home-dev', (el) => { dev = el.dataset.value; A.render(); });
+  A.act('home-move', (el) => {
+    const l = H.list(editing()), i = l.findIndex((x) => x.id === el.dataset.path), j = i + +el.dataset.dir; if (i < 0 || j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]]; H.save(editing(), l); focusOn(el.dataset.path, `[data-dir="${el.dataset.dir}"]`);
+  });
+  A.act('home-size', (el) => { const id = el.closest('[data-path]').dataset.path; H.save(editing(), H.list(editing()).map((x) => (x.id === id ? { id, s: el.dataset.value } : x))); focusOn(id, `[data-value="${el.dataset.value}"]`); });
+  A.act('home-hide', (el) => H.save(editing(), H.list(editing()).filter((x) => x.id !== el.dataset.path)));
+  A.act('home-add', (el) => { const l = H.list(editing()); if (l.some((x) => x.id === el.dataset.path)) return; H.save(editing(), [...l, { id: el.dataset.path, s: el.dataset.path === 'resumen' ? 'l' : 'm' }]); });
+  A.act('home-reset', () => {
+    const d = editing(), old = H.list(d); S.setSettings({ home: { [d]: { v: 0, list: [] } } });
+    ui.toast('Acomodo original', { action: { label: 'Deshacer', fn: () => H.save(d, old) } });
+  });
+  H.editor = () => {
+    const d = editing(), l = H.list(d), rest = Object.keys(W).filter((id) => !l.some((x) => x.id === id));
+    return `<section class="card home-edit"><div class="card-head"><h3>${A.icon('home', 16)}Inicio</h3>${H.custom(d) ? '<button class="btn btn-ghost btn-sm" data-action="home-reset">Restablecer</button>' : ''}</div>
+      <p class="muted xsmall">Elige qué tarjetas ves en Inicio, en qué orden y de qué tamaño. La computadora y el celular se acomodan por separado.</p>
+      ${ui.segmented('home-dev', [['desk', `${A.icon('monitor', 14)} Computadora`], ['phone', 'Celular']], d)}
+      <div class="home-edit-cols"><div>
+        <div class="nav-edit" data-list="home">${l.map((x, i) => { const w = W[x.id]; return `<div class="nav-edit-row" data-path="${x.id}"><span class="nav-grip" title="Arrastrar" aria-hidden="true">${A.icon('grip', 16)}</span>${A.icon(w.icon, 17)}<span class="nav-edit-name">${w.name}${w.note && x.s !== 's' ? `<span class="muted xsmall">${w.note}</span>` : ''}</span>
+          <div class="hw-size">${ui.segmented('home-size', SIZES, x.s)}</div>
+          <button class="icon-btn sm" data-action="home-move" data-path="${x.id}" data-dir="-1" aria-label="Subir ${w.name}" ${i ? '' : 'disabled'}>${A.icon('arrowUp', 14)}</button><button class="icon-btn sm" data-action="home-move" data-path="${x.id}" data-dir="1" aria-label="Bajar ${w.name}" ${i < l.length - 1 ? '' : 'disabled'}>${A.icon('arrowDown', 14)}</button>
+          <button class="icon-btn sm" data-action="home-hide" data-path="${x.id}" aria-label="Ocultar ${w.name}" title="Ocultar">${A.icon('eye', 16)}</button></div>`; }).join('') || none('No hay tarjetas. Agrega alguna de la lista.')}</div>
+        ${rest.length ? `<h4 class="dr-h">Agregar</h4><div class="chips home-add">${rest.map((id) => `<button class="chip" data-action="home-add" data-path="${id}">${A.icon('plus', 13)}${W[id].name}</button>`).join('')}</div>` : ''}
+      </div><div class="home-prev ${d}" aria-hidden="true"><div>${l.map((x) => `<span class="${x.s}">${A.icon(W[x.id].icon, 13)}<b>${W[x.id].name}</b></span>`).join('')}</div><p class="muted xsmall center">Vista previa</p></div></div></section>`;
+  };
+  A.Home = H;
 })(window.App);
 
 </script>
@@ -5987,7 +6331,7 @@ window.App = window.App || {};
     render() {
       if (tab === 'recap') return `<div class="view-stats">${head('Tu semana, tu mes y tu año.')}${A.Recap.body()}</div>`;
       if (tab === 'medals') return `<div class="view-stats">${head('Lo que has ganado con tus registros.')}${A.Medals.body()}</div>`;
-      const { from, to } = period(); const today = U.today();
+      const { from, to } = period(); const today = U.today(), X = A.Drill;
       const days = U.range(from, to);
       const ms = days.map(D.dayMetrics);
       const tm = D.dayMetrics(today);
@@ -6010,13 +6354,13 @@ window.App = window.App || {};
       const weekly = days.length > 45;
       let focusBars, lineData;
       if (!weekly) {
-        focusBars = ms.map((m) => ({ label: days.length <= 7 ? U.DAY_SHORT[U.weekday(m.key)] : String(U.parseKey(m.key).getUTCDate()), value: m.focusMin / 60, tip: `${U.fmtDayLong(m.key)} · ${U.fmtMin(m.focusMin)}`, highlight: m.key === today }));
-        lineData = ms.map((m) => ({ label: days.length <= 7 ? U.DAY_SHORT[U.weekday(m.key)] : String(U.parseKey(m.key).getUTCDate()), value: Math.round(m.pct * 100), tip: `${U.fmtDayLong(m.key)} · ${U.pct(m.pct)}` }));
+        focusBars = ms.map((m) => ({ label: days.length <= 7 ? U.DAY_SHORT[U.weekday(m.key)] : String(U.parseKey(m.key).getUTCDate()), value: m.focusMin / 60, tip: `${U.fmtDayLong(m.key)} · ${U.fmtMin(m.focusMin)}`, highlight: m.key === today, act: X.dayAttr(m.key) }));
+        lineData = ms.map((m) => ({ label: days.length <= 7 ? U.DAY_SHORT[U.weekday(m.key)] : String(U.parseKey(m.key).getUTCDate()), value: Math.round(m.pct * 100), tip: `${U.fmtDayLong(m.key)} · ${U.pct(m.pct)}`, act: X.dayAttr(m.key) }));
       } else {
         const wk = U.groupBy(ms, (m) => U.startOfWeek(m.key, S.settings.firstDay));
-        const keys = Object.keys(wk).sort();
-        focusBars = keys.map((w) => ({ label: U.fmtDay(w), value: U.sum(wk[w], (m) => m.focusMin) / 60, tip: `Semana del ${U.fmtDay(w)} · ${U.fmtMin(U.sum(wk[w], (m) => m.focusMin))}` }));
-        lineData = keys.map((w) => { const v = U.sum(wk[w], (m) => m.pct) / wk[w].length; return { label: U.fmtDay(w), value: Math.round(v * 100), tip: `Semana del ${U.fmtDay(w)} · ${U.pct(v)}` }; });
+        const keys = Object.keys(wk).sort(), ends = (w, id) => X.attr(id, w < from ? from : w, U.addDays(w, 6) > to ? to : U.addDays(w, 6));
+        focusBars = keys.map((w) => ({ label: U.fmtDay(w), value: U.sum(wk[w], (m) => m.focusMin) / 60, tip: `Semana del ${U.fmtDay(w)} · ${U.fmtMin(U.sum(wk[w], (m) => m.focusMin))}`, act: ends(w, 'focus') }));
+        lineData = keys.map((w) => { const v = U.sum(wk[w], (m) => m.pct) / wk[w].length; return { label: U.fmtDay(w), value: Math.round(v * 100), tip: `Semana del ${U.fmtDay(w)} · ${U.pct(v)}`, act: ends(w, 'pct') }; });
       }
 
       // Heatmap: mínimo 26 semanas para dar contexto
@@ -6029,7 +6373,7 @@ window.App = window.App || {};
 
       // Categorías
       const cats = D.focusByCategory(from, to);
-      const catItems = Object.entries(cats).map(([id, v]) => ({ label: id === '_none' ? 'Sin tarea' : S.category(id).name, value: v, color: id === '_none' ? 'var(--muted-2)' : S.category(id).color })).sort((a, b) => b.value - a.value);
+      const catItems = Object.entries(cats).map(([id, v]) => ({ label: id === '_none' ? 'Sin tarea' : S.category(id).name, id, value: v, color: id === '_none' ? 'var(--muted-2)' : S.category(id).color })).sort((a, b) => b.value - a.value);
 
       // Tareas
       const byTask = D.focusByTask(from, to), taskMax = byTask.length ? byTask[0].min : 1;
@@ -6059,36 +6403,36 @@ window.App = window.App || {};
         <section class="card today-stats">
           <div class="card-head"><h3>Hoy</h3><span class="muted small">${U.fmtDayLong(today)}</span></div>
           <div class="kpis five">
-            <div class="stat"><span class="stat-label">Concentración</span><span class="stat-value">${U.fmtMin(tm.focusMin)}</span></div>
-            <div class="stat"><span class="stat-label">Pomodoros</span><span class="stat-value">${tm.pomodoros}</span></div>
-            <div class="stat"><span class="stat-label">Tareas completadas</span><span class="stat-value">${tm.tasksCompleted}</span></div>
-            <div class="stat"><span class="stat-label">Hábitos cumplidos</span><span class="stat-value">${tm.habitsDone}<small>/${tm.habitsScheduled}</small></span></div>
-            <div class="stat"><span class="stat-label">Productividad</span><span class="stat-value">${U.pct(tm.pct)}</span></div>
+            <button class="stat tap" ${X.attr("focus",today)}><span class="stat-label">Concentración</span><span class="stat-value">${U.fmtMin(tm.focusMin)}</span></button>
+            <button class="stat tap" ${X.attr("pomos",today)}><span class="stat-label">Pomodoros</span><span class="stat-value">${tm.pomodoros}</span></button>
+            <button class="stat tap" ${X.attr("tasks",today)}><span class="stat-label">Tareas completadas</span><span class="stat-value">${tm.tasksCompleted}</span></button>
+            <button class="stat tap" ${X.attr("habits",today)}><span class="stat-label">Hábitos cumplidos</span><span class="stat-value">${tm.habitsDone}<small>/${tm.habitsScheduled}</small></span></button>
+            <button class="stat tap" ${X.dayAttr(today)}><span class="stat-label">Productividad</span><span class="stat-value">${U.pct(tm.pct)}</span></button>
           </div>
         </section>
 
         <div class="kpis six">
-          <div class="card stat"><span class="stat-label">Concentración total</span><span class="stat-value">${U.fmtHours(totalFocus)}</span><span class="stat-sub">${U.fmtMin(totalFocus / nAct)} de media al día</span></div>
-          <div class="card stat"><span class="stat-label">Pomodoros</span><span class="stat-value">${pomos}</span><span class="stat-sub">${(pomos / nAct).toFixed(1).replace(".", ",")} al día</span></div>
-          <div class="card stat"><span class="stat-label">Tareas completadas</span><span class="stat-value">${tasksDone}</span><span class="stat-sub">${(tasksDone / nAct).toFixed(1).replace(".", ",")} al día</span></div>
-          <div class="card stat"><span class="stat-label">Cumplimiento de hábitos</span><span class="stat-value">${hSched ? U.pct(hDone / hSched) : '—'}</span><span class="stat-sub">${hDone} de ${hSched} programados</span></div>
-          <div class="card stat"><span class="stat-label">Productividad media</span><span class="stat-value">${U.pct(avgPct)}</span><span class="stat-sub">Índice diario medio</span></div>
-          <div class="card stat"><span class="stat-label">Mejor día</span><span class="stat-value small-val">${best && best.pct > 0 ? U.fmtDay(best.key) : '—'}</span><span class="stat-sub">${best && best.pct > 0 ? `${U.pct(best.pct)} · ${U.fmtMin(best.focusMin)}` : 'Sin actividad'}</span></div>
+          <button class="card stat tap" ${X.attr("focus",from,to)}><span class="stat-label">Concentración total</span><span class="stat-value">${U.fmtHours(totalFocus)}</span><span class="stat-sub">${U.fmtMin(totalFocus / nAct)} de media al día</span></button>
+          <button class="card stat tap" ${X.attr("pomos",from,to)}><span class="stat-label">Pomodoros</span><span class="stat-value">${pomos}</span><span class="stat-sub">${(pomos / nAct).toFixed(1).replace(".", ",")} al día</span></button>
+          <button class="card stat tap" ${X.attr("tasks",from,to)}><span class="stat-label">Tareas completadas</span><span class="stat-value">${tasksDone}</span><span class="stat-sub">${(tasksDone / nAct).toFixed(1).replace(".", ",")} al día</span></button>
+          <button class="card stat tap" ${X.attr("habits",from,to)}><span class="stat-label">Cumplimiento de hábitos</span><span class="stat-value">${hSched ? U.pct(hDone / hSched) : '—'}</span><span class="stat-sub">${hDone} de ${hSched} programados</span></button>
+          <button class="card stat tap" ${X.attr("pct",from,to)}><span class="stat-label">Productividad media</span><span class="stat-value">${U.pct(avgPct)}</span><span class="stat-sub">Índice diario medio</span></button>
+          <button class="card stat tap" ${best && best.pct > 0 ? X.dayAttr(best.key) : "disabled"}><span class="stat-label">Mejor día</span><span class="stat-value small-val">${best && best.pct > 0 ? U.fmtDay(best.key) : '—'}</span><span class="stat-sub">${best && best.pct > 0 ? `${U.pct(best.pct)} · ${U.fmtMin(best.focusMin)}` : 'Sin actividad'}</span></button>
         </div>
 
         <div class="stats-grid">
           <section class="card span-2"><div class="card-head"><h3>Horas de concentración</h3><span class="muted small">${weekly ? 'por semana' : 'por día'}</span></div>${C.bars(focusBars, { fmt: (v) => String(Math.round(v * 10) / 10).replace(".", ",") + "h", goal: !weekly && S.settings.dailyFocusGoal ? S.settings.dailyFocusGoal / 60 : null })}</section>
           <section class="card span-2"><div class="card-head"><h3>Evolución de la productividad</h3><span class="muted small">índice diario: tareas, hábitos y meta de enfoque</span></div>${C.line(lineData, { max: 100, fmt: (v) => Math.round(v) + '%' })}</section>
-          <section class="card span-2"><div class="card-head"><h3>Calendario de actividad</h3><span class="muted small">${U.fmtDay(hmFrom)} – ${U.fmtDay(to)}</span></div><div class="heatmap-wrap">${C.heatmap(hmVals, hmFrom, to, { firstDay: S.settings.firstDay, fmt: () => 'Con actividad' })}</div>
+          <section class="card span-2"><div class="card-head"><h3>Calendario de actividad</h3><span class="muted small">${U.fmtDay(hmFrom)} – ${U.fmtDay(to)}</span></div><div class="heatmap-wrap">${C.heatmap(hmVals, hmFrom, to, { firstDay: S.settings.firstDay, fmt: () => 'Con actividad', act: X.dayAttr })}</div>
             <div class="hm-legend muted xsmall">Menos<i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i>Más</div></section>
           ${trainingCard(from, to)}
-          <section class="card"><div class="card-head"><h3>Cumplimiento de hábitos</h3></div>${habitRows.length ? C.hbars(habitRows.map(({ h, r }) => ({ label: h.name, icon: h.icon, pct: r.pct, color: h.color, value: `${U.pct(r.pct)} · ${r.done}/${r.expected}` }))) : '<p class="muted small">Sin hábitos programados en este periodo.</p>'}</section>
-          <section class="card"><div class="card-head"><h3>Tiempo por categoría</h3></div>${catItems.length ? `<div class="donut-row">${C.donut(catItems, { center: `<strong>${U.fmtHours(totalFocus)}</strong><span class="muted xsmall">total</span>` })}<ul class="legend">${catItems.map((c) => `<li><i style="background:${c.color}"></i><span>${U.esc(c.label)}</span><span class="muted">${U.fmtMin(c.value)}</span></li>`).join('')}</ul></div>` : '<p class="muted small">Asocia tareas a tus Pomodoros para ver la distribución por categoría.</p>'}</section>
+          <section class="card"><div class="card-head"><h3>Cumplimiento de hábitos</h3></div>${habitRows.length ? C.hbars(habitRows.map(({ h, r }) => ({ label: h.name, icon: h.icon, pct: r.pct, color: h.color, value: `${U.pct(r.pct)} · ${r.done}/${r.expected}`, act: `data-action="habit-detail" data-id="${U.esc(h.id)}"` }))) : '<p class="muted small">Sin hábitos programados en este periodo.</p>'}</section>
+          <section class="card"><div class="card-head"><h3>Tiempo por categoría</h3></div>${catItems.length ? `<div class="donut-row">${C.donut(catItems, { center: `<strong>${U.fmtHours(totalFocus)}</strong><span class="muted xsmall">total</span>` })}<ul class="legend">${catItems.map((c) => `<li><button class="tap" data-action="drill-cat" data-cat="${U.esc(c.id)}" data-from="${from}" data-to="${to}"><i style="background:${c.color}"></i><span>${U.esc(c.label)}</span><span class="muted">${U.fmtMin(c.value)}</span></button></li>`).join('')}</ul></div>` : '<p class="muted small">Asocia tareas a tus Pomodoros para ver la distribución por categoría.</p>'}</section>
           <section class="card"><div class="card-head"><h3>Tiempo por tarea</h3>${byTask.length > 8 ? `<span class="muted small">8 de ${byTask.length}</span>` : ''}</div>${byTask.length ? `<div class="hbars">${byTask.slice(0, 8).map((x) => { const tag = x.task ? 'button' : 'div'; return `<${tag} class="hbar hbar-task"${x.task ? ` data-action="task-edit" data-id="${U.esc(x.id)}"` : ''}><span class="hbar-top"><span class="hbar-label">${x.task && x.task.status === 'done' ? A.icon('check', 14) : ''}${U.esc(x.title)}</span><span class="hbar-val">${U.fmtMin(x.min)}</span></span>${ui.bar(x.min / taskMax)}</${tag}>`; }).join('')}</div>` : '<p class="muted small">Elige una tarea en el Pomodoro para ver aquí cuánto tiempo te lleva.</p>'}</section>
-          <section class="card"><div class="card-head"><h3>Días más productivos</h3>${topWd && topWd.pct > 0 ? `<span class="muted small">Mejor: ${U.DAY_NAMES[topWd.wd]}</span>` : ''}</div>${C.bars(byWd.map((x) => ({ label: U.DAY_SHORT[x.wd], value: Math.round(x.pct * 100), tip: `${U.DAY_NAMES[x.wd]} · productividad media ${U.pct(x.pct)} · ${U.fmtMin(x.focus)} de enfoque medio`, highlight: topWd && x.wd === topWd.wd && x.pct > 0 })), { height: 170, fmt: (v) => Math.round(v) + '%' })}</section>
+          <section class="card"><div class="card-head"><h3>Días más productivos</h3>${topWd && topWd.pct > 0 ? `<span class="muted small">Mejor: ${U.DAY_NAMES[topWd.wd]}</span>` : ''}</div>${C.bars(byWd.map((x) => ({ label: U.DAY_SHORT[x.wd], value: Math.round(x.pct * 100), tip: `${U.DAY_NAMES[x.wd]} · productividad media ${U.pct(x.pct)} · ${U.fmtMin(x.focus)} de enfoque medio`, highlight: topWd && x.wd === topWd.wd && x.pct > 0, act: X.attr('pct', from, to, `data-wd="${x.wd}"`) })), { height: 170, fmt: (v) => Math.round(v) + '%' })}</section>
           <section class="card"><div class="card-head"><h3>Comparación entre semanas</h3></div>
             <div class="table-wrap"><table class="table"><thead><tr><th>Semana</th><th>Enfoque</th><th>Pomodoros</th><th>Tareas</th><th>Hábitos</th><th>Índice</th></tr></thead><tbody>
-            ${wkRows.map((r, i) => { const prev = wkRows[i - 1]; const delta = prev && prev.focus ? (r.focus - prev.focus) / prev.focus : null; return `<tr><td>${U.fmtDay(r.w)}${r.days < 7 ? `<span class="muted xsmall"> (${r.days} d)</span>` : ''}</td><td>${U.fmtHours(r.focus)}${delta != null ? `<span class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${Math.round(delta * 100)}%</span>` : ''}</td><td>${r.pomos}</td><td>${r.tasks}</td><td>${r.habits == null ? '—' : U.pct(r.habits)}</td><td>${U.pct(r.pct)}</td></tr>`; }).reverse().join('')}
+            ${wkRows.map((r, i) => { const prev = wkRows[i - 1]; const delta = prev && prev.focus ? (r.focus - prev.focus) / prev.focus : null; return `<tr><td><button class="tap link" ${X.attr('focus', r.w < from ? from : r.w, U.addDays(r.w, 6) > to ? to : U.addDays(r.w, 6))}>${U.fmtDay(r.w)}</button>${r.days < 7 ? `<span class="muted xsmall"> (${r.days} d)</span>` : ''}</td><td>${U.fmtHours(r.focus)}${delta != null ? `<span class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${Math.round(delta * 100)}%</span>` : ''}</td><td>${r.pomos}</td><td>${r.tasks}</td><td>${r.habits == null ? '—' : U.pct(r.habits)}</td><td>${U.pct(r.pct)}</td></tr>`; }).reverse().join('')}
             </tbody></table></div></section>
         </div>
         <p class="muted xsmall">El índice de productividad diario promedia, según lo que aplique ese día: tareas con vencimiento completadas, hábitos programados cumplidos y avance hacia tu meta diaria de concentración (${U.fmtMin(S.settings.dailyFocusGoal)}).</p>
@@ -6278,6 +6622,8 @@ window.App = window.App || {};
     if (x.tier === 3) return { text: 'Completa', pct: 1 };
     const need = x.medal.need[x.tier]; return { text: `${String(round(Math.min(x.value, need))).replace('.', ',')} de ${need} ${x.medal.unit}`, pct: x.value / need };
   };
+  /** La medalla sin ganar más cercana. */
+  M.next = () => { const x = compute().filter((y) => y.tier < 3).map((y) => ({ medal: y.medal, tierName: TIERS[y.tier], ...progress(y) })).sort((a, b) => b.pct - a.pct)[0]; return x || null; };
   M.body = () => {
     const all = compute(), n = U.sum(all, (x) => x.tier), groups = [...new Set(LIST.map((m) => m.group))], last = M.earned()[0];
     return `<section class="card medals-top"><div><strong>${n}<small class="muted"> de ${LIST.length * 3}</small></strong><span class="muted small">medallas ganadas</span></div>${last ? M.chip(last) : '<p class="muted small">Se ganan solas con lo que registras en la app.</p>'}</section>
@@ -6360,13 +6706,15 @@ window.App = window.App || {};
     const up = cur > prev, p = prev > 0 ? `${Math.round(Math.abs(cur - prev) / prev * 100)}%` : '';
     return `<span class="wk-delta ${up ? 'up' : 'down'}">${up ? '↑' : '↓'} ${p ? `${p} vs. ` : 'antes: '}${fmt(prev)}</span>`;
   }
-  const tile = (label, val, extra = '') => `<div class="wk-tile"><span class="muted xsmall">${label}</span><strong>${val}</strong>${extra}</div>`;
+  const tile = (label, val, extra = '', act = '') => `<button class="wk-tile tap" ${act}><span class="muted xsmall">${label}</span><strong>${val}</strong>${extra}</button>`;
   const list = (xs) => { const max = Math.max(1, ...xs.map((x) => x.min)); return `<div class="tag-bars">${xs.map((x) => `<div class="tag-bar"><div class="tag-bar-top"><span class="tag-dot" style="--c:${x.color || 'var(--accent)'}"></span><span class="small">${U.esc(x.name || x.title)}</span><strong class="small">${U.fmtMin(x.min)}</strong></div><div class="tag-bar-track"><span style="width:${Math.max(2, x.min / max * 100).toFixed(1)}%;--c:${x.color || 'var(--accent)'}"></span></div></div>`).join('')}</div>`; };
   const fmtPct = (x) => `${Math.round(x * 100)}%`;
 
   R.body = () => {
     const cur = R.start(kind); if (!from || from > cur) from = cur;
     const d = R.data(kind, from), p = prevOf(d), first = R.start(kind, firstDay()), hasPrev = !p.empty;
+    const X = A.Drill, at = (m) => X.attr(m, d.from, d.end);
+    const bars = d.bars.map((b) => ({ ...b, act: kind !== 'year' ? X.dayAttr(b.key) : b.key <= U.today().slice(0, 7) ? `data-action="recap-month" data-from="${b.key}-01"` : '' }));
     const dl = (a, b, f) => (hasPrev ? delta(a, b, f) : '');
     const lists = [['Por materia', d.bySubject], ['Por etiqueta', d.byTag], ['Tareas con más tiempo', d.byTask]].filter((x) => x[1].length);
     const facts = [
@@ -6381,14 +6729,14 @@ window.App = window.App || {};
       ${d.empty ? `<p class="muted small center wk-empty">No hay actividad registrada en ${WORD[kind][0]}.</p>` : `
       ${d.partial && hasPrev ? `<p class="muted xsmall center wk-note">Se compara con los mismos días ${("de " + WORD[kind][1]).replace("de el", "del")}.</p>` : ''}
       <div class="wk-tiles">
-        ${tile('Concentración', U.fmtMin(d.focusMin), dl(d.focusMin, p.focusMin, U.fmtMin))}
-        ${tile('Pomodoros', d.pomos, dl(d.pomos, p.pomos))}
-        ${tile('Hábitos cumplidos', d.habitsPct == null ? '—' : fmtPct(d.habitsPct), d.habitsPct == null || p.habitsPct == null ? '' : dl(d.habitsPct * 100, p.habitsPct * 100, (x) => Math.round(x) + '%'))}
-        ${tile('Tareas completadas', d.tasks, dl(d.tasks, p.tasks))}
-        ${tile('Entrenos', d.workouts, d.workouts ? `<span class="wk-delta eq">${U.fmtMin(d.trainMin)}${d.volume ? ` · ${A.TR.fmtVol(d.volume)}` : ''}</span>` : '')}
-        ${tile('Días con enfoque', `${d.days}<small class="muted"> de ${d.nDays}</small>`)}
+        ${tile('Concentración', U.fmtMin(d.focusMin), dl(d.focusMin, p.focusMin, U.fmtMin), at('focus'))}
+        ${tile('Pomodoros', d.pomos, dl(d.pomos, p.pomos), at('pomos'))}
+        ${tile('Hábitos cumplidos', d.habitsPct == null ? '—' : fmtPct(d.habitsPct), d.habitsPct == null || p.habitsPct == null ? '' : dl(d.habitsPct * 100, p.habitsPct * 100, (x) => Math.round(x) + '%'), at('habits'))}
+        ${tile('Tareas completadas', d.tasks, dl(d.tasks, p.tasks), at('tasks'))}
+        ${tile('Entrenos', d.workouts, d.workouts ? `<span class="wk-delta eq">${U.fmtMin(d.trainMin)}${d.volume ? ` · ${A.TR.fmtVol(d.volume)}` : ''}</span>` : '', at('workouts'))}
+        ${tile('Días con enfoque', `${d.days}<small class="muted"> de ${d.nDays}</small>`, '', at('focus'))}
       </div>
-      ${d.focusMin ? `<h4 class="wk-h">Horas de concentración ${kind === 'year' ? 'por mes' : 'por día'}</h4>${C.bars(d.bars, { height: 180, fmt: (v) => String(Math.round(v * 10) / 10).replace('.', ',') + 'h' })}` : ''}
+      ${d.focusMin ? `<h4 class="wk-h">Horas de concentración ${kind === 'year' ? 'por mes' : 'por día'}</h4>${C.bars(bars, { height: 180, fmt: (v) => String(Math.round(v * 10) / 10).replace('.', ',') + 'h' })}` : ''}
       ${facts.length ? `<div class="recap-facts">${facts.map(([ic, t]) => `<p class="small">${A.icon(ic, 15)}<span>${t}</span></p>`).join('')}</div>` : ''}
       ${lists.length ? `<div class="recap-lists">${lists.map(([t, xs]) => `<div><h4 class="wk-h">${t}</h4>${list(xs.slice(0, 5))}</div>`).join('')}</div>` : ''}
       ${d.medals.length ? `<h4 class="wk-h">Medallas ganadas</h4><div class="recap-medals">${d.medals.map((m) => A.Medals.chip(m)).join('')}</div>` : ''}
@@ -6398,6 +6746,7 @@ window.App = window.App || {};
   R.show = (k, f = null) => { if (k) kind = k; from = f; A.StatsTab.set('recap'); };
   A.act('recap-kind', (el) => { kind = el.dataset.value; from = null; A.render(); });
   A.act('recap-move', (el) => { from = R.shift(kind, from, +el.dataset.n); A.render(); });
+  A.act('recap-month', (el) => { kind = 'month'; from = el.dataset.from; A.render(); });
   A.act('recap-story', () => R.story(kind, from));
   A.act('weekly-open', () => R.show('week', R.closing('week') || R.start('week')));
 
@@ -7676,7 +8025,7 @@ window.App = window.App || {};
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
       row.classList.remove('dragging');
       if (!list.isConnected) return;
-      if (ev.type === 'pointercancel') A.render(); else if (moved) saveOrder([...list.children].map((x) => x.dataset.path));
+      if (ev.type === 'pointercancel') A.render(); else if (moved) (list.dataset.list === 'home' ? A.Home.saveOrder : saveOrder)([...list.children].map((x) => x.dataset.path));
     };
     document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   });
@@ -7714,6 +8063,8 @@ window.App = window.App || {};
             ${row('Color de acento', '', `<div class="accent-picker">${ACCENTS.map(([c, n]) => `<button class="swatch ${s.accent === c ? 'active' : ''}" style="background:${c}" data-action="set-accent" data-value="${c}" aria-label="${n}" title="${n}" aria-pressed="${s.accent === c}"></button>`).join('')}</div>`)}
             ${row('Mensaje motivador', 'Frase breve en el panel principal.', tog('motivation', s.motivation))}
           </section>
+
+          ${A.Home.editor()}
 
           ${navCard()}
 
@@ -10693,7 +11044,7 @@ window.App = window.App || {};
     });
     document.addEventListener('keydown', (e) => {
       const el = e.target;
-      if ((e.key === 'Enter' || e.key === ' ') && el.matches && el.matches('[role="button"][data-action]')) { e.preventDefault(); el.click(); return; }
+      if ((e.key === 'Enter' || e.key === ' ') && el.matches && el.matches('[role="button"][data-action]')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return; } // también sirve en las gráficas (SVG)
       if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.modal-backdrop') || /INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable) return;
       if (e.key === 'n') { e.preventDefault(); A.F.task(); }
       else if (e.key === 'h') { e.preventDefault(); A.F.habit(); }

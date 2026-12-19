@@ -1762,11 +1762,6 @@ button.hbar-task:focus-visible { outline: 2px solid var(--accent); outline-offse
 .shop-row.is-done .wish-price { color: var(--muted); font-weight: 500; }
 .wish-buy { display: inline-flex; align-items: center; gap: 5px; padding: 3px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent-text); cursor: pointer; }
 .wish-buy.muted { color: var(--muted); cursor: default; }
-.shop-home { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
-.shop-home > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.shop-home .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shop-home > .ic { flex: none; color: var(--accent-text); }
-.shop-home:hover { border-color: var(--border-strong); }
 .shop-prod { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
 .shop-prod:first-child { border-top: 0; }
 .shop-prod > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
@@ -4407,7 +4402,6 @@ window.App = window.App || {};
               ${pending.length > 8 ? `<button class="btn btn-ghost btn-sm more-link" data-action="go" data-to="#tareas">Ver ${pending.length - 8} más</button>` : ''}</div>
               ${doneToday.length && pending.length ? `<details class="done-fold"><summary>${U.plural(doneToday.length, 'completada', 'completadas')} hoy</summary><div class="list">${doneToday.map((t) => V.taskRow(t)).join('')}</div></details>` : ''}
             </section>
-            ${A.Shop.homeCard()}
             ${A.Notes ? A.Notes.homeCard() : ''}
             <section class="card">
               <div class="card-head"><h3>${A.icon('clock', 16)}Próximas actividades</h3><button class="icon-btn" data-action="go" data-to="#calendario" aria-label="Abrir calendario">${A.icon('calendar')}</button></div>
@@ -6816,13 +6810,7 @@ window.App = window.App || {};
     },
   };
   SP.show = (t) => { tab = t; if (location.hash === '#compras') A.render(); else location.hash = '#compras'; };
-  A.act('shop-open', () => SP.show('list'));
 
-  /** Aviso en Inicio: solo si hay algo pendiente. */
-  SP.homeCard = () => {
-    const open = SP.open().sort((a, b) => a.createdAt - b.createdAt); if (!open.length) return '';
-    return `<button class="card shop-home" data-action="shop-open">${A.icon('cart', 18)}<span><strong>${U.plural(open.length, 'cosa', 'cosas')} por comprar</strong><span class="muted small">${U.esc(open.slice(0, 4).map((i) => i.title).join(', '))}${open.length > 4 ? '…' : ''}</span></span>${A.icon('chevronRight', 16)}</button>`;
-  };
   A.Shop = SP;
 })(window.App);
 

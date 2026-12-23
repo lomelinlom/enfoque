@@ -2050,6 +2050,100 @@ button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover
   .ws-b { height: 10px; }
 }
 </style>
+<style>
+/* Aspecto "Nebulosa": sólo actúa con [data-look="nebula"] */
+[data-look="nebula"] { --nb-glow: var(--accent); --nb-mid: color-mix(in srgb, var(--accent) 88%, #ff7a96); }
+[data-look="nebula"][data-theme="dark"] {
+  --bg: #0A0608; --surface: #140D11; --surface-2: #1D1419; --hover: #22171D; --border: rgba(255, 205, 218, .085); --border-strong: rgba(255, 205, 218, .17); --ring-track: #2A1D23;
+  --muted: #A99CA2; --muted-2: #75686E; --nb-line: #E58AA2; --nb-star: #FFE3EA; --nb-shade: #12060C; --nb-row: rgba(255, 220, 230, .035);
+  --nb-hero: linear-gradient(100deg, #150C11 0%, #1B0D14 48%, #2A0F1B 100%); --nb-hot: linear-gradient(115deg, #2E0F1C 0%, #1D0F16 46%, #140D11 100%);
+}
+[data-look="nebula"][data-theme="light"] {
+  --bg: #FAF6F7; --surface: #FFFFFF; --surface-2: #F7F0F2; --hover: #F6ECEF; --border: #EEE2E6; --border-strong: #E0CFD5; --ring-track: #F2E6EA;
+  --nb-line: #B8506C; --nb-star: #B8506C; --nb-shade: #5A1730; --nb-row: rgba(120, 20, 50, .028);
+  --nb-hero: linear-gradient(100deg, #FFFFFF 0%, #FDF1F4 50%, #F9DDE4 100%); --nb-hot: linear-gradient(115deg, #FBE3E9 0%, #FEF6F8 50%, #FFFFFF 100%);
+}
+[data-look="nebula"] .nav-ind { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent); }
+[data-look="nebula"] .nav-item.active .ic, [data-look="nebula"] .bn-item.active { color: var(--accent-text); }
+
+/* Cabecera */
+[data-look="nebula"] .hello { position: relative; isolation: isolate; overflow: hidden; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 22px; min-height: 232px; margin-bottom: 16px; padding: 26px 28px 22px; border: 1px solid var(--border); border-radius: 20px; background: var(--nb-hero); }
+[data-look="nebula"] .hello h1 { font-size: 34px; margin: 6px 0; }
+[data-look="nebula"] .hello > div:first-of-type { max-width: 62%; }
+.nb-art { position: absolute; z-index: -1; right: 0; top: 0; width: 66%; height: 100%; pointer-events: none; }
+[data-look="nebula"] .qa, [data-look="nebula"] .qlink { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+[data-look="nebula"] .qa:first-child { background: var(--accent); box-shadow: 0 6px 20px -8px var(--accent); }
+[data-look="nebula"] .qa:not(:first-child) .ic { color: var(--accent-text); }
+
+/* Tarjetas: icono en su recuadro y filas un tono más claras */
+[data-look="nebula"] .card { border-radius: 18px; }
+[data-look="nebula"] .card-head h3 { gap: 10px; font-size: 15px; }
+[data-look="nebula"] .card-head h3 > .ic { box-sizing: content-box; padding: 7px; border-radius: 9px; color: var(--accent-text); background: var(--accent-soft); }
+[data-look="nebula"] :is(.task-row, .habit-row, .shop-row, .wish-row, .note-row, .fin-row, .tr-row, .up-row, .past-exam) { padding: 10px 10px; border: 0; border-radius: var(--r); background: var(--nb-row); }
+[data-look="nebula"] :is(.task-row, .habit-row, .shop-row, .wish-row, .note-row, .fin-row, .tr-row, .up-row, .past-exam) + :is(.task-row, .habit-row, .shop-row, .wish-row, .note-row, .fin-row, .tr-row, .up-row, .past-exam) { margin-top: 6px; border-top: 0; }
+[data-look="nebula"] .view-dashboard .hw.l .hw-habits .habit-row { margin: 0 0 6px; }
+@media (hover: hover) { [data-look="nebula"] .task-row:hover { background: var(--hover); } }
+
+/* Cabecera de las secciones */
+.nb-head { position: relative; isolation: isolate; overflow: hidden; align-items: center; min-height: 92px; margin-bottom: 16px; padding: 18px 22px; border: 1px solid var(--border); border-radius: 20px; background: var(--nb-hero); }
+.nb-band { position: absolute; z-index: -1; right: 0; top: 0; width: 64%; height: 100%; opacity: .75; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+.nb-head-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+.nb-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; color: var(--accent-text); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent); }
+.nb-head h1 { font-size: 23px; }
+.nb-head .btn-ghost, .nb-head .icon-btn { background: var(--surface); }
+
+/* Superficies compartidas */
+[data-look="nebula"] :is(.today-progress, .fin-gate, .fin-sum, .nb-hot) { background: var(--nb-hot); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+[data-look="nebula"] .focus-stage { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--surface); }
+[data-look="nebula"] :is(.exam-card, .medal-card) { border-radius: 18px; }
+[data-look="nebula"] .medal-card { background: var(--surface); }
+[data-look="nebula"] .list-card { padding: 14px; }
+[data-look="nebula"] .shop-group h4 { margin-bottom: 8px; }
+[data-look="nebula"] .segmented button.active { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent); }
+[data-look="nebula"] .modal { border-radius: 20px; }
+[data-look="nebula"][data-theme="dark"] .chart .bar { filter: none; fill-opacity: 1; }
+[data-look="nebula"] .goal-card .progress > span { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 50%, #ff9db2)) !important; }
+[data-look="nebula"][data-theme="dark"] .m-cell.out { background: rgba(0, 0, 0, .22); }
+
+/* Resumen del día */
+[data-look="nebula"] .summary { background: var(--nb-hot); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+.nb-say { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; margin-bottom: -8px; }
+.nb-say strong { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+.nb-say span { color: var(--muted); }
+[data-look="nebula"] .summary .ring-bar { stroke: color-mix(in srgb, var(--accent) 62%, #ff9db2); }
+[data-look="nebula"] .summary .progress > span { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 50%, #ff9db2)) !important; }
+
+/* Agenda en línea de tiempo */
+.nb-line { display: flex; flex-direction: column; }
+.nb-day { margin: 10px 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); } .nb-day:first-child { margin-top: 0; }
+.nb-slot { display: grid; grid-template-columns: 62px minmax(0, 1fr); }
+.nb-hour { padding-top: 3px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nb-block { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; margin: 0 0 8px 14px; padding: 8px 12px; border-radius: var(--r); cursor: pointer; background: color-mix(in srgb, var(--c) 20%, var(--surface)); transition: background .15s; }
+.nb-block:hover { background: color-mix(in srgb, var(--c) 28%, var(--surface)); }
+.nb-block::before { content: ""; position: absolute; left: -15px; top: 0; bottom: -8px; width: 1px; background: var(--border-strong); }
+.nb-block::after { content: ""; position: absolute; left: -18px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.nb-slot.live .nb-block { box-shadow: inset 0 0 0 1.5px var(--c); }
+.nb-t { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-m { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); }
+
+@media (max-width: 767px) {
+  .nb-head { min-height: 0; padding: 14px; gap: 12px; border-radius: 18px; }
+  .nb-head-main { gap: 12px; flex: 1 1 auto; }
+  .nb-head .nb-ic { width: 38px; height: 38px; border-radius: 12px; }
+  .nb-head.no-sub h1 { display: block; font-size: 17px; }
+  .nb-head .page-actions { margin-left: auto; }
+  [data-look="nebula"] .modal { border-radius: 20px 20px 0 0; }
+  [data-look="nebula"] .list-card { padding: 10px; }
+  [data-look="nebula"] .hello { min-height: 0; padding: 18px 16px 16px; gap: 16px; border-radius: 18px; }
+  [data-look="nebula"] .hello h1 { font-size: 25px; line-height: 1.15; }
+  [data-look="nebula"] .hello > div:first-of-type { max-width: 100%; }
+  [data-look="nebula"] .hello .eyebrow, [data-look="nebula"] .hello h1, [data-look="nebula"] .hello p.muted { max-width: 62%; }
+  .nb-art { width: 58%; height: 176px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 48%); mask-image: linear-gradient(90deg, transparent, #000 48%); }
+  [data-look="nebula"] .qa { height: 42px; padding: 0 8px; gap: 6px; white-space: nowrap; }
+  .nb-say { margin-bottom: 0; }
+  .nb-slot { grid-template-columns: 56px minmax(0, 1fr); }
+}
+</style>
 </head>
 <body>
   <div id="boot" class="boot" role="status" aria-live="polite"><div class="boot-mark"></div><span>Cargando tus datos…</span></div>
@@ -4049,7 +4143,7 @@ window.App = window.App || {};
   ui.bar = (pct, color = 'var(--accent)') => `<div class="progress"><span style="width:${(U.clamp(pct || 0, 0, 1) * 100).toFixed(1)}%;background:${color}"></span></div>`;
   ui.empty = (icon, title, text = '', action = '') => `<div class="empty">${A.icon(icon, 28)}<h3>${U.esc(title)}</h3>${text ? `<p>${U.esc(text)}</p>` : ''}${action}</div>`;
   ui.catDot = (catId) => { const c = A.S.category(catId); return `<span class="cat-tag"><i style="background:${c.color}"></i>${U.esc(c.name)}</span>`; };
-  ui.pageHead = (title, subtitle = '', actions = '') => `<header class="page-head"><div><h1>${U.esc(title)}</h1>${subtitle ? `<p class="muted">${subtitle}</p>` : ''}</div><div class="page-actions">${actions}</div></header>`;
+  ui.pageHead = (title, subtitle = '', actions = '') => A.Nebula && A.Nebula.on ? A.Nebula.head(title, subtitle, actions) : `<header class="page-head"><div><h1>${U.esc(title)}</h1>${subtitle ? `<p class="muted">${subtitle}</p>` : ''}</div><div class="page-actions">${actions}</div></header>`;
 
   A.ui = ui;
 })(window.App);
@@ -4812,6 +4906,79 @@ window.App = window.App || {};
 
 </script>
 <script>
+/* Aspecto "Nebulosa": cabeceras con cielo y ondas, tarjetas con profundidad y agenda en línea de tiempo.
+   Con ?look=off se vuelve al aspecto anterior en ese navegador; con ?look=nebula, a éste. */
+(function (A) {
+  const U = A.U, S = A.S;
+  const N = (A.Nebula = {});
+  const q = new URLSearchParams(location.search).get('look');
+  if (q) U.ls.set('stellom.look', q === 'off' ? 'off' : 'nebula');
+  N.on = U.ls.get('stellom.look') !== 'off';
+  if (N.on) document.documentElement.dataset.look = 'nebula';
+
+  const STARS = [[60, 60, 1], [118, 34, 1.4], [170, 92, .9], [232, 48, 1.2], [288, 104, .9], [330, 30, 1.5], [372, 84, 1], [408, 44, .9], [428, 122, 1.3], [452, 22, 1.1], [588, 34, 1.6], [606, 128, 1], [618, 74, 1.2], [570, 164, .9], [480, 170, 1.1], [350, 150, .9], [210, 140, 1]];
+  const wave = (i) => {
+    const y = 150 + i * 5.5, a = 34 - i * 2.4, pts = [];
+    for (let x = 0; x <= 640; x += 32) pts.push([x, y + Math.sin(x / 105 + i * 0.16) * a + Math.sin(x / 46 + i * 0.3) * 5]);
+    let d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}`;
+    for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], mx = (x0 + x1) / 2; d += ` C${mx} ${y0.toFixed(1)} ${mx} ${y1.toFixed(1)} ${x1} ${y1.toFixed(1)}`; }
+    return `<path d="${d}" opacity="${(0.5 - i * 0.045).toFixed(2)}"/>`;
+  };
+  const WAVES = Array.from({ length: 9 }, (_, i) => wave(i)).join('');
+  /** Planeta con anillo. Se ilumina como una luna: la sombra se retira conforme avanza el día (pct de 0 a 1). */
+  N.art = (pct) => {
+    const cx = 520, cy = 98, r = 47, off = 26 + U.clamp(pct || 0, 0, 1) * (r * 2 + 6 - 26);
+    const ring = 'M438 98 A82 19 0 0 0 602 98';
+    return `<svg class="nb-art" viewBox="0 0 640 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="nb-halo"><stop offset="0" stop-color="var(--nb-glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--nb-glow)" stop-opacity="0"/></radialGradient>
+        <linearGradient id="nb-body" x1=".15" y1=".05" x2=".85" y2=".95"><stop offset="0" stop-color="#FFC9B8"/><stop offset=".32" stop-color="#EE6F8C"/><stop offset=".68" stop-color="var(--nb-mid)"/><stop offset="1" stop-color="#4A0B24"/></linearGradient>
+        <linearGradient id="nb-ring" x1="0" x2="1"><stop offset="0" stop-color="#F3C27A"/><stop offset=".5" stop-color="#FBDCE3"/><stop offset="1" stop-color="#E77F9A"/></linearGradient>
+        <linearGradient id="nb-fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <mask id="nb-m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="240"><rect width="640" height="240" fill="url(#nb-fade)"/></mask>
+        <clipPath id="nb-c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+      </defs>
+      <g mask="url(#nb-m)"><g fill="none" stroke="var(--nb-line)" stroke-width="1">${WAVES}</g>
+      <g fill="var(--nb-star)">${STARS.map(([x, y, s], i) => `<circle cx="${x}" cy="${y}" r="${s}" opacity="${i % 3 ? 0.55 : 0.95}"/>`).join('')}</g></g>
+      <circle cx="${cx}" cy="${cy}" r="118" fill="url(#nb-halo)" opacity="${(0.45 + 0.55 * U.clamp(pct || 0, 0, 1)).toFixed(2)}"/>
+      <g transform="rotate(-16 ${cx} ${cy})">
+        <path d="M438 98 A82 19 0 0 1 602 98" fill="none" stroke="url(#nb-ring)" stroke-width="3.4" opacity=".55"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#nb-body)"/>
+        <g clip-path="url(#nb-c)"><circle cx="${(cx + off).toFixed(1)}" cy="${cy + 5}" r="${r + 3}" fill="var(--nb-shade)" opacity=".82"/></g>
+        <path d="${ring}" fill="none" stroke="url(#nb-ring)" stroke-width="3.8" stroke-linecap="round"/>
+      </g></svg>`;
+  };
+
+  const ICONS = { Pomodoro: 'timer', Entreno: 'dumbbell', Tareas: 'checkSquare', 'Hábitos': 'repeat', Universidad: 'book', Calendario: 'calendar', Objetivos: 'target', Compras: 'cart', Finanzas: 'wallet', 'Estadísticas': 'chart', Historial: 'history', Ajustes: 'settings' };
+  /** Cabecera de las demás secciones: su icono sobre un cielo con ondas. */
+  const BAND = `<svg class="nb-band" viewBox="0 40 640 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="var(--nb-line)" stroke-width="1">${WAVES}</g><g fill="var(--nb-star)">${STARS.slice(3).map(([x, y, s], i) => `<circle cx="${x}" cy="${y + 20}" r="${s}" opacity="${i % 3 ? 0.5 : 0.9}"/>`).join('')}</g></svg>`;
+  N.head = (title, subtitle, actions) => `<header class="page-head nb-head ${subtitle ? '' : 'no-sub'}">${BAND}<div class="nb-head-main"><span class="nb-ic">${A.icon(ICONS[title] || 'star', 20)}</span><div><h1>${U.esc(title)}</h1>${subtitle ? `<p class="muted">${subtitle}</p>` : ''}</div></div>${actions ? `<div class="page-actions">${actions}</div>` : ''}</header>`;
+
+  /** Frase del día con lo que de verdad falta. */
+  N.say = (c) => {
+    const p = Math.round(c.m.pct * 100), t = c.pending.length, h = Math.max(0, c.m.habitsScheduled - c.m.habitsDone), left = [];
+    if (t) left.push(U.plural(t, 'tarea', 'tareas')); if (h) left.push(U.plural(h, 'hábito', 'hábitos'));
+    const f = Math.round(S.settings.dailyFocusGoal - c.m.focusMin); if (f > 0) left.push(`${U.fmtMin(f)} de concentración`);
+    const title = p >= 100 ? 'Día completo' : p >= 70 ? 'Ya casi lo tienes' : p >= 35 ? 'Vas a buen ritmo' : p > 0 ? 'Ya empezaste' : 'Tu día está por empezar';
+    const list = left.length > 1 ? left.slice(0, -1).join(', ') + ' y ' + left[left.length - 1] : left[0];
+    return `<div class="nb-say"><strong>${title}</strong><span>${list ? `Por hacer: ${list}.` : 'No te queda nada pendiente por hoy.'}</span></div>`;
+  };
+
+  /** Agenda: la hora a la izquierda y un bloque de color cuya altura depende de la duración. */
+  N.timeline = (items) => {
+    const today = U.today(); let day = null, out = '';
+    items.forEach((it) => {
+      if (it.date !== day) { day = it.date; out += `<div class="nb-day">${it.date === today ? 'Hoy' : U.relDay(it.date)}</div>`; }
+      const ev = it.kind === 'event', h = it.min ? U.clamp(Math.round(it.min * 0.72), 48, 104) : 48;
+      out += `<div class="nb-slot ${it.live ? 'live' : ''}" style="--c:${S.category(it.cat).color}"><span class="nb-hour">${it.at || '—'}</span>
+        <div class="nb-block" style="min-height:${h}px" data-action="${ev ? 'event-open' : 'task-edit'}" data-id="${it.id}" role="button" tabindex="0"><span class="nb-t">${U.esc(it.title)}</span><span class="nb-m">${A.icon(ev ? 'calendar' : 'checkSquare', 13)}${it.time}${it.live ? ' · Ahora' : ''}</span></div></div>`;
+    });
+    return `<div class="nb-line">${out}</div>`;
+  };
+})(window.App);
+
+</script>
+<script>
 /* Panel principal: visión general del día. */
 (function (A) {
   const U = A.U, S = A.S, ui = A.ui;
@@ -4838,7 +5005,7 @@ window.App = window.App || {};
       const empty = !S.data.tasks.length && !S.data.habits.length && !S.data.sessions.length && !S.data.events.length;
 
       return `<div class="view-dashboard">
-        <header class="hello">
+        <header class="hello">${A.Nebula.on ? A.Nebula.art(A.D.dayMetrics(today).pct) : ''}
           <div>
             <p class="eyebrow">${U.fmtDayFull(today)}</p>
             <h1>${greeting()}${S.name() ? ', ' + U.esc(S.name()) : ''}</h1>
@@ -4930,12 +5097,12 @@ window.App = window.App || {};
     for (const e of S.data.events) {
       if (e.date < today || e.date > U.addDays(today, 14)) continue;
       if (e.date === today && !e.allDay && U.timeToMin(e.end) < now) continue;
-      items.push({ kind: 'event', sort: e.date + (e.allDay ? '00:00' : e.start), date: e.date, time: e.allDay ? 'Todo el día' : `${U.fmtTime(e.start)} – ${U.fmtTime(e.end)}`, title: e.title, cat: e.category, id: e.id, live: e.date === today && !e.allDay && U.timeToMin(e.start) <= now });
+      items.push({ kind: 'event', sort: e.date + (e.allDay ? '00:00' : e.start), date: e.date, time: e.allDay ? 'Todo el día' : `${U.fmtTime(e.start)} – ${U.fmtTime(e.end)}`, at: e.allDay ? 'Todo el día' : U.fmtTime(e.start), min: e.allDay ? 0 : U.timeToMin(e.end) - U.timeToMin(e.start), title: e.title, cat: e.category, id: e.id, live: e.date === today && !e.allDay && U.timeToMin(e.start) <= now });
     }
     for (const t of S.data.tasks) {
       if (t.status === 'done' || !t.due || t.due < today || t.due > U.addDays(today, 14)) continue;
       if (t.due === today && !t.time) continue; // las de hoy sin hora ya aparecen en "Tareas de hoy"
-      items.push({ kind: 'task', sort: t.due + (t.time || '23:59'), date: t.due, time: t.time ? U.fmtTime(t.time) : 'Sin hora', title: t.title, cat: t.category, id: t.id, overdue: D.isOverdue(t) });
+      items.push({ kind: 'task', sort: t.due + (t.time || '23:59'), date: t.due, time: t.time ? U.fmtTime(t.time) : 'Sin hora', at: t.time ? U.fmtTime(t.time) : '', title: t.title, cat: t.category, id: t.id, overdue: D.isOverdue(t) });
     }
     return items.sort((a, b) => a.sort.localeCompare(b.sort)).slice(0, limit);
   }
@@ -4982,7 +5149,7 @@ window.App = window.App || {};
     const m = c.m, X = A.Drill, t = c.today, streak = A.Turtle.stats();
     const stat = (label, val, act, cls = '', extra = '') => `<button class="stat tap" ${act}><span class="stat-label">${label}</span><span class="stat-value ${cls}" ${extra}>${val}</span></button>`;
     const bars = [['Tareas del día', m.tasksPct, 'checkSquare', 'tasks'], ['Hábitos', m.habitsPct, 'repeat', 'habits'], [`Enfoque (meta ${U.fmtMin(S.settings.dailyFocusGoal)})`, m.focusPct, 'timer', 'focus']].filter((x) => x[1] != null);
-    return `<section class="card summary">
+    return `<section class="card summary">${A.Nebula.on ? A.Nebula.say(c) : ''}
       <button class="summary-ring tap" ${X.dayAttr(t)} aria-label="${Math.round(m.pct * 100)}% del día. Ver cómo se calcula">${ui.ring(m.pct, { size: 132, stroke: 11, inner: `<strong class="big">${Math.round(m.pct * 100)}<small>%</small></strong><span class="muted small ring-more">del día${A.icon('chevronRight', 12)}</span>` })}</button>
       <div class="summary-stats">
         ${stat('Tareas completadas', m.tasksCompleted, X.attr('tasks', t))}
@@ -5001,7 +5168,7 @@ window.App = window.App || {};
       ${pending.length > n ? `<button class="btn btn-ghost btn-sm more-link" ${go('#tareas')}>Ver ${pending.length - n} más</button>` : ''}</div>
       ${doneToday.length && pending.length ? `<details class="done-fold"><summary>${U.plural(doneToday.length, 'completada', 'completadas')} hoy</summary><div class="list">${doneToday.map((t) => V.taskRow(t)).join('')}</div></details>` : ''}`, plusBtn('new-task', 'Nueva tarea'));
   }
-  const nextCard = (up) => card('clock', 'Próximas actividades', `<div class="list">${up.length ? up.map((it) => `<div class="up-row ${it.live ? 'live' : ''}" data-action="${it.kind === 'event' ? 'event-open' : 'task-edit'}" data-id="${it.id}" role="button" tabindex="0">
+  const nextCard = (up) => card('clock', 'Próximas actividades', `<div class="list">${up.length && A.Nebula.on ? A.Nebula.timeline(up) : up.length ? up.map((it) => `<div class="up-row ${it.live ? 'live' : ''}" data-action="${it.kind === 'event' ? 'event-open' : 'task-edit'}" data-id="${it.id}" role="button" tabindex="0">
       <span class="up-bar" style="background:${S.category(it.cat).color}"></span>
       <div><div class="up-title">${U.esc(it.title)}</div><div class="task-meta"><span class="meta">${it.kind === 'event' ? A.icon('calendar', 13) : A.icon('checkSquare', 13)}${U.relDay(it.date)} · ${it.time}</span>${it.live ? '<span class="badge b-live">Ahora</span>' : ''}</div></div>
     </div>`).join('') : ui.empty('calendar', 'Sin actividades próximas', 'Los eventos y tareas con fecha aparecerán aquí.')}</div>`, `<button class="icon-btn" ${go('#calendario')} aria-label="Abrir calendario">${A.icon('calendar')}</button>`);
@@ -6606,7 +6773,7 @@ window.App = window.App || {};
         </div>
         ${!hasData ? `<section class="card">${ui.empty('chart', 'Aún no hay datos suficientes', 'Completa sesiones Pomodoro, tareas y hábitos: tus estadísticas se calcularán automáticamente con esos registros.')}</section>` : ''}
 
-        <section class="card today-stats">
+        <section class="card today-stats nb-hot">
           <div class="card-head"><h3>Hoy</h3><span class="muted small">${U.fmtDayLong(today)}</span></div>
           <div class="kpis five">
             <button class="stat tap" ${X.attr("focus",today)}><span class="stat-label">Concentración</span><span class="stat-value">${U.fmtMin(tm.focusMin)}</span></button>

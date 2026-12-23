@@ -2049,6 +2049,16 @@ button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover
   .ws-day { padding: 10px 0 14px; }
   .ws-b { height: 10px; }
 }
+
+/* Nota rápida: lápiz pequeño junto a Crear (Mac) y junto a + (celular) */
+.create-row { display: flex; align-items: center; gap: 6px; }
+.create-row .quick-add-btn { flex: 1; min-width: 0; width: auto; }
+.note-btn { position: relative; flex: none; }
+.create-row .note-btn { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--r); }
+.topbar .note-btn { margin-left: auto; }
+.note-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.topbar .note-n { top: 3px; right: 3px; }
+[data-note-saved] .dr-h { margin: 16px 0 8px; }
 </style>
 <style>
 /* Aspecto "Nebulosa": sólo actúa con [data-look="nebula"] */
@@ -2151,7 +2161,7 @@ button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover
   <div class="app">
     <aside class="sidebar" aria-label="Navegación principal">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Stellom</span></div>
-      <button class="btn btn-primary btn-block quick-add-btn" data-action="quick-add"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Crear</button>
+      <div class="create-row"><button class="btn btn-primary btn-block quick-add-btn" data-action="quick-add"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Crear</button><button class="icon-btn note-btn" data-action="note-new" data-note-btn aria-label="Nota rápida" title="Nota rápida (Q)"></button></div>
       <nav id="sidebar-nav" class="nav"></nav>
       <div class="sidebar-foot">
         <div class="mini-workout" hidden></div>
@@ -2162,6 +2172,7 @@ button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover
 
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="topbar-title">Stellom</span></div>
+      <button class="icon-btn note-btn" data-action="note-new" data-note-btn aria-label="Nota rápida"></button>
       <button class="icon-btn" data-action="quick-add" aria-label="Crear">
         <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -5235,17 +5246,19 @@ window.App = window.App || {};
 
   /* ---------- Acomodo ---------- */
   const DEF = {
-    desk: [['resumen', 'l'], ['tareas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm'], ['notas', 'm'], ['proximas', 'm']],
-    phone: [['resumen', 'l'], ['tareas', 'm'], ['notas', 'm'], ['proximas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm']],
+    desk: [['resumen', 'l'], ['tareas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm'], ['proximas', 'm']],
+    phone: [['resumen', 'l'], ['tareas', 'm'], ['proximas', 'm'], ['uni', 'm'], ['pomodoro', 'm'], ['habitos', 'm']],
   };
   const phoneMq = matchMedia('(max-width: 767px)');
   phoneMq.addEventListener('change', () => A.render());
   H.device = () => (phoneMq.matches ? 'phone' : 'desk');
   H.custom = (dev) => !!(S.settings.home && S.settings.home[dev] && S.settings.home[dev].v);
+  // Las notas viven ahora en el lápiz de arriba: su tarjeta sólo sale si se agregó después de ese cambio (k: 1).
+  const keep = (x) => (x.k ? { id: x.id, s: x.s, k: 1 } : { id: x.id, s: x.s });
   H.list = (dev) => {
     if (!H.custom(dev)) return DEF[dev].map(([id, s]) => ({ id, s }));
     const seen = new Set();
-    return S.settings.home[dev].list.filter((x) => x && W[x.id] && !seen.has(x.id) && seen.add(x.id)).map((x) => ({ id: x.id, s: /^[sml]$/.test(x.s) ? x.s : 'm' }));
+    return S.settings.home[dev].list.filter((x) => x && W[x.id] && (x.id !== 'notas' || x.k) && !seen.has(x.id) && seen.add(x.id)).map((x) => keep({ ...x, s: /^[sml]$/.test(x.s) ? x.s : 'm' }));
   };
   H.save = (dev, list) => S.setSettings({ home: { [dev]: { v: 1, list } } });
   H.grid = () => {
@@ -5277,9 +5290,9 @@ window.App = window.App || {};
     const l = H.list(editing()), i = l.findIndex((x) => x.id === el.dataset.path), j = i + +el.dataset.dir; if (i < 0 || j < 0 || j >= l.length) return;
     [l[i], l[j]] = [l[j], l[i]]; H.save(editing(), l); focusOn(el.dataset.path, `[data-dir="${el.dataset.dir}"]`);
   });
-  A.act('home-size', (el) => { const id = el.closest('[data-path]').dataset.path; H.save(editing(), H.list(editing()).map((x) => (x.id === id ? { id, s: el.dataset.value } : x))); focusOn(id, `[data-value="${el.dataset.value}"]`); });
+  A.act('home-size', (el) => { const id = el.closest('[data-path]').dataset.path; H.save(editing(), H.list(editing()).map((x) => (x.id === id ? keep({ ...x, s: el.dataset.value }) : x))); focusOn(id, `[data-value="${el.dataset.value}"]`); });
   A.act('home-hide', (el) => H.save(editing(), H.list(editing()).filter((x) => x.id !== el.dataset.path)));
-  A.act('home-add', (el) => { const l = H.list(editing()); if (l.some((x) => x.id === el.dataset.path)) return; H.save(editing(), [...l, { id: el.dataset.path, s: el.dataset.path === 'resumen' ? 'l' : 'm' }]); });
+  A.act('home-add', (el) => { const l = H.list(editing()); if (l.some((x) => x.id === el.dataset.path)) return; H.save(editing(), [...l, keep({ id: el.dataset.path, s: el.dataset.path === 'resumen' ? 'l' : 'm', k: el.dataset.path === 'notas' })]); });
   A.act('home-reset', () => {
     const d = editing(), old = H.list(d); S.setSettings({ home: { [d]: { v: 0, list: [] } } });
     ui.toast('Acomodo original', { action: { label: 'Deshacer', fn: () => H.save(d, old) } });
@@ -7205,8 +7218,8 @@ window.App = window.App || {};
 
 </script>
 <script>
-/* Notas rápidas: apuntar una idea en dos segundos desde cualquier pantalla (tecla Q, botón Crear o la
-   bandeja de Inicio) y ordenarla después: convertirla en tarea, editarla o borrarla. */
+/* Notas rápidas: apuntar una idea en dos segundos desde cualquier pantalla (el lápiz de arriba, la tecla Q o Crear)
+   y ordenarla después ahí mismo: convertirla en tarea, editarla o borrarla. */
 (function (A) {
   const U = A.U, S = A.S, ui = A.ui;
   const NT = {};
@@ -7218,15 +7231,37 @@ window.App = window.App || {};
     return S.create('notes', { text: t });
   };
 
-  /** Ventana de captura: escribe y pulsa Enter (Mayús + Enter para un salto de línea). */
+  const ago = (ts) => { const k = U.keyOf(ts); const t = U.today(); return k === t ? U.fmtTs(ts) : k === U.addDays(t, -1) ? 'ayer' : U.fmtDay(k); };
+  const row = (n) => `<div class="note-row">
+          <button type="button" class="note-text" data-action="note-edit" data-id="${n.id}" title="Editar">${U.esc(n.text)}</button>
+          <span class="muted xsmall note-when">${ago(n.createdAt)}</span>
+          <button type="button" class="icon-btn sm" data-action="note-task" data-id="${n.id}" aria-label="Convertir en tarea" title="Convertir en tarea">${A.icon('checkSquare', 14)}</button>
+          <button type="button" class="icon-btn sm" data-action="note-delete" data-id="${n.id}" aria-label="Borrar nota" title="Borrar">${A.icon('trash', 14)}</button>
+        </div>`;
+  const saved = () => { const all = NT.list(); return all.length ? `<h4 class="dr-h">Guardadas · ${all.length}</h4><div class="note-list">${all.map(row).join('')}</div>` : ''; };
+  /** El lápiz de arriba lleva un número pequeño con las notas por ordenar. */
+  NT.sync = () => {
+    const n = S.data.notes.length, sig = String(n);
+    document.querySelectorAll('[data-note-btn]').forEach((b) => {
+      if (b.dataset.n === sig) return; b.dataset.n = sig;
+      b.innerHTML = A.icon('edit', 17) + (n ? `<span class="note-n" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '');
+      b.setAttribute('aria-label', n ? `Nota rápida, ${U.plural(n, 'guardada', 'guardadas')}` : 'Nota rápida');
+    });
+    const box = document.querySelector('[data-note-saved]'); if (box) box.innerHTML = saved();
+  };
+  S.on('change', () => NT.sync());
+
+  /** Ventana de captura: escribe y pulsa Enter (Mayús + Enter para un salto de línea). Debajo, las guardadas. */
   A.F.note = (note = null) => {
     const m = ui.modal({
       title: note ? 'Editar nota' : 'Nota rápida',
       submitLabel: note ? 'Guardar' : 'Guardar nota',
       body: `<textarea class="input note-input" name="text" rows="3" maxlength="${MAX}" placeholder="Una idea, algo que no quieres olvidar…" aria-label="Nota" autofocus>${U.esc(note ? note.text : '')}</textarea>
-        <p class="muted xsmall">Enter para guardar · Mayús + Enter para otra línea. Después la conviertes en tarea desde Inicio.</p>`,
-      onMount(form) {
+        ${note ? '' : `<div data-note-saved>${saved()}</div>`}`,
+      onMount(form, close) {
         const ta = form.querySelector('textarea');
+        ta.focus(); // dentro del toque: así el iPhone abre el teclado sin otro toque
+        form.addEventListener('click', (e) => { if (e.target.closest('[data-action="note-edit"], [data-action="note-task"]')) close(); });
         setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
         ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
       },
@@ -7234,7 +7269,7 @@ window.App = window.App || {};
         const text = (d.text || '').trim();
         if (!text) return ui.fieldError(form, 'text', 'Escribe algo primero.');
         if (note) { S.update('notes', note.id, { text: text.slice(0, MAX) }); ui.toast('Nota actualizada'); }
-        else { NT.add(text); ui.toast('Nota guardada en Inicio', { action: { label: 'Ver', fn: () => { location.hash = '#inicio'; } } }); }
+        else { NT.add(text); ui.toast('Nota guardada', { action: { label: 'Ver', fn: () => A.F.note() } }); }
       },
     });
     return m;
@@ -7261,16 +7296,10 @@ window.App = window.App || {};
   /** Bandeja en Inicio: una línea para escribir y las notas pendientes de ordenar. */
   NT.homeCard = () => {
     const all = NT.list(); const shown = NT.expanded ? all : all.slice(0, 5);
-    const ago = (ts) => { const k = U.keyOf(ts); const t = U.today(); return k === t ? U.fmtTs(ts) : k === U.addDays(t, -1) ? 'ayer' : U.fmtDay(k); };
     return `<section class="card notes-card">
       <div class="card-head"><h3>${A.icon('edit', 15)}Notas rápidas</h3>${all.length ? `<span class="muted xsmall">${all.length}</span>` : ''}</div>
       <form class="note-quick" data-note-quick autocomplete="off"><input class="input" name="q" maxlength="${MAX}" placeholder="Apunta una idea y pulsa Enter" aria-label="Nueva nota rápida"></form>
-      ${all.length ? `<div class="note-list">${shown.map((n) => `<div class="note-row">
-          <button class="note-text" data-action="note-edit" data-id="${n.id}" title="Editar">${U.esc(n.text)}</button>
-          <span class="muted xsmall note-when">${ago(n.createdAt)}</span>
-          <button class="icon-btn sm" data-action="note-task" data-id="${n.id}" aria-label="Convertir en tarea" title="Convertir en tarea">${A.icon('checkSquare', 14)}</button>
-          <button class="icon-btn sm" data-action="note-delete" data-id="${n.id}" aria-label="Borrar nota" title="Borrar">${A.icon('trash', 14)}</button>
-        </div>`).join('')}</div>${all.length > 5 ? `<button class="btn btn-ghost btn-sm notes-more" data-action="notes-more">${NT.expanded ? 'Ver menos' : `Ver todas (${all.length})`}</button>` : ''}`
+      ${all.length ? `<div class="note-list">${shown.map(row).join('')}</div>${all.length > 5 ? `<button class="btn btn-ghost btn-sm notes-more" data-action="notes-more">${NT.expanded ? 'Ver menos' : `Ver todas (${all.length})`}</button>` : ''}`
         : '<p class="muted xsmall note-hint">Para ideas sueltas, sin fecha ni prioridad. Cuando sepas qué hacer, conviértela en tarea con un toque.</p>'}
     </section>`;
   };
@@ -11318,6 +11347,7 @@ window.App = window.App || {};
     const r = route(); const view = A.views[r.view]; const main = $('#view');
     const changed = current !== r.path;
     if (navSig !== navSigOf()) { shell(); markActive(r); }
+    A.Notes.sync();
     const ae = document.activeElement; const fid = ae && ae !== main && ae.id && main.contains(ae) ? ae.id : null; // nunca la vista entera: Safari la desplazaría
     const selStart = fid && 'selectionStart' in ae ? ae.selectionStart : null;
     // Lo que se está escribiendo aún no está guardado: se conserva si un redibujado llega a media escritura.

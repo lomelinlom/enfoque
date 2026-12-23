@@ -115,7 +115,7 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 4px; border: 1px s
 .quick-add-btn { margin: 0 2px; }
 .sidebar-foot { display: flex; flex-direction: column; gap: 10px; }
 .kbd-hint { padding: 0 8px; }
-.main { margin-left: var(--sidebar); padding: 32px 40px 64px; max-width: calc(1180px + var(--sidebar)); outline: none; }
+.main { margin-left: var(--sidebar); overflow-anchor: none; padding: 32px 40px 64px; max-width: calc(1180px + var(--sidebar)); outline: none; }
 .main.enter > * { animation: enter .28s var(--ease); }
 .main.enter { overflow-x: clip; }
 .main.enter > * { animation-name: slide-in; }
@@ -1987,7 +1987,7 @@ button.dr-row { cursor: pointer; } button.dr-row:hover { background: var(--hover
 /* ---------- Movimiento y pulida general ---------- */
 .m-spark { position: fixed; z-index: 95; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; }
 .m-ghost { position: fixed; z-index: 5; margin: 0; pointer-events: none; border-color: transparent !important; }
-.nav, .bottom-nav { position: relative; }
+.nav { position: relative; } /* la barra del teléfono ya es fija: no cambiar su posición */
 .nav-ind { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 1px var(--border); transition: transform .32s var(--ease), width .32s var(--ease), height .32s var(--ease); }
 .nav-item, .bn-item { position: relative; z-index: 1; }
 .nav-item.active { background: transparent; box-shadow: none; }
@@ -11144,16 +11144,19 @@ window.App = window.App || {};
 
   /* ---------- Renderizado ---------- */
   let enterTimer = 0;
+  /** Deja la página donde estaba. Si ya está ahí no la toca, para no acumular redondeos. */
+  const keepScroll = (y) => { if (Math.abs(window.scrollY - y) >= 1) window.scrollTo(0, y); };
   function doRender() {
     renderQueued = false;
     const r = route(); const view = A.views[r.view]; const main = $('#view');
     const changed = current !== r.path;
     if (navSig !== navSigOf()) { shell(); markActive(r); }
-    const ae = document.activeElement; const fid = ae && ae.id && main.contains(ae) ? ae.id : null;
+    const ae = document.activeElement; const fid = ae && ae !== main && ae.id && main.contains(ae) ? ae.id : null; // nunca la vista entera: Safari la desplazaría
     const selStart = fid && 'selectionStart' in ae ? ae.selectionStart : null;
     // Lo que se está escribiendo aún no está guardado: se conserva si un redibujado llega a media escritura.
     const typing = fid && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !/^(checkbox|radio|file|range|color)$/.test(ae.type))) ? ae.value : null;
     const y = window.scrollY, snap = changed ? null : A.Motion.before(main);
+    if (!changed) main.style.minHeight = main.offsetHeight + 'px'; // la página no se encoge a medio cambio, así no salta
     try { main.innerHTML = view.render(); }
     catch (e) { console.error(e); main.innerHTML = ui.empty('alert', 'No se pudo mostrar esta sección', String(e.message || e)); }
     if (changed) {
@@ -11164,9 +11167,11 @@ window.App = window.App || {};
       clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove('enter'), 340);
       markActive(r);
       $('#topbar-title').textContent = view.title;
-    } else window.scrollTo(0, y);
-    if (fid) { const el = document.getElementById(fid); if (el) { if (typing != null && el.value !== typing) { el.value = typing; el.addEventListener('blur', () => el.dispatchEvent(new Event('change', { bubbles: true })), { once: true }); } el.focus(); if (selStart != null) try { el.setSelectionRange(selStart, selStart); } catch (e) { /* */ } } }
+    } else keepScroll(y);
+    if (fid) { const el = document.getElementById(fid); if (el) { if (typing != null && el.value !== typing) { el.value = typing; el.addEventListener('blur', () => el.dispatchEvent(new Event('change', { bubbles: true })), { once: true }); } el.focus({ preventScroll: true }); if (selStart != null) try { el.setSelectionRange(selStart, selStart); } catch (e) { /* */ } } }
     if (view.mount) view.mount(main);
+    main.style.minHeight = '';
+    if (!changed) keepScroll(y);
     A.Motion.after(main, snap, changed);
     if (celebrateUntil > Date.now()) markCelebrate();
     updateTimerBits();
